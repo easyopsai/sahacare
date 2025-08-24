@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SahaCare - Clinique Niger</title>
+    <meta name="description" content="Système de rendez-vous médical pour le Niger avec support USSD et paiement mobile" />
+    <meta name="theme-color" content="#4F46E5" />
+    
+    <!-- Niger-specific meta tags -->
+    <meta name="language" content="french,hausa" />
+    <meta name="geo.region" content="NE" />
+    <meta name="geo.placename" content="Niger" />
+    
+    <!-- Tailwind CSS CDN for development -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font for better readability on basic devices -->
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+      
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      
+      /* Ensure good contrast for 2G network users */
+      .bg-gradient-to-r {
+        background: linear-gradient(to right, #4F46E5, #7C3AED);
+      }
+      
+      /* Prayer time styling */
+      .prayer-indicator {
+        border-left: 4px solid #059669;
+        background: rgba(5, 150, 105, 0.1);
+      }
+      
+      /* Cultural calendar styling */
+      .islamic-date {
+        background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+      }
+      
+      /* Mobile money styling */
+      .airtel-money {
+        background: linear-gradient(135deg, #E31E24 0%, #FF4D4D 100%);
+      }
+      
+      .moov-money {
+        background: linear-gradient(135deg, #0066CC 0%, #0080FF 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

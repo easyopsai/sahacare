@@ -1,0 +1,63 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "audit-domain",
+  "projectType": "application",
+  "sourceRoot": "apps/audit-domain/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/audit-domain",
+        "main": "apps/audit-domain/src/main.ts",
+        "tsConfig": "apps/audit-domain/tsconfig.app.json",
+        "assets": ["apps/audit-domain/src/assets"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/node:node",
+      "options": {
+        "buildTarget": "audit-domain:build",
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "audit-domain:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/audit-domain/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "coverageReporters": ["text"]
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:eslint",
+      "options": {
+        "lintFilePatterns": ["apps/audit-domain/**/*.ts"]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --project apps/audit-domain/tsconfig.app.json --noEmit"
+      }
+    }
+  },
+  "tags": ["scope:audit", "type:application", "platform:node"],
+  "implicitDependencies": [
+    "shared-types",
+    "database",
+    "monitoring"
+  ]
+}

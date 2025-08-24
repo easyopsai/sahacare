@@ -1,0 +1,62 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "ussd-gateway",
+  "projectType": "application",
+  "sourceRoot": "apps/ussd-gateway/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/ussd-gateway",
+        "main": "apps/ussd-gateway/src/main.ts",
+        "tsConfig": "apps/ussd-gateway/tsconfig.app.json",
+        "assets": ["apps/ussd-gateway/src/assets"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/node:node",
+      "options": {
+        "buildTarget": "ussd-gateway:build",
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "ussd-gateway:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/ussd-gateway/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "coverageReporters": ["text"]
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:eslint",
+      "options": {
+        "lintFilePatterns": ["apps/ussd-gateway/**/*.ts"]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --project apps/ussd-gateway/tsconfig.app.json --noEmit"
+      }
+    }
+  },
+  "tags": ["scope:ussd", "type:application", "platform:node"],
+  "implicitDependencies": [
+    "shared-types",
+    "localization"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@sahacare/shared-types",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types and interfaces for SahaCare Niger healthcare platform",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "nx build shared-types",
+    "test": "nx test shared-types",
+    "lint": "nx lint shared-types",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "typescript",
+    "types",
+    "interfaces",
+    "niger",
+    "healthcare",
+    "shared",
+    "patient",
+    "appointment",
+    "payment"
+  ]
+}

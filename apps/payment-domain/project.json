@@ -1,0 +1,62 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "payment-domain",
+  "projectType": "application",
+  "sourceRoot": "apps/payment-domain/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/payment-domain",
+        "main": "apps/payment-domain/src/main.ts",
+        "tsConfig": "apps/payment-domain/tsconfig.app.json",
+        "assets": ["apps/payment-domain/src/assets"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/node:node",
+      "options": {
+        "buildTarget": "payment-domain:build",
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "payment-domain:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/payment-domain/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "coverageReporters": ["text"]
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:eslint",
+      "options": {
+        "lintFilePatterns": ["apps/payment-domain/**/*.ts"]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --project apps/payment-domain/tsconfig.app.json --noEmit"
+      }
+    }
+  },
+  "tags": ["scope:payment", "type:application", "platform:node"],
+  "implicitDependencies": [
+    "shared-types",
+    "monitoring"
+  ]
+}

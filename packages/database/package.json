@@ -1,0 +1,32 @@
+{
+  "name": "@sahacare/database",
+  "version": "1.0.0",
+  "description": "Database management, migrations, and utilities for SahaCare Niger healthcare platform",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "nx build database",
+    "test": "nx test database",
+    "lint": "nx lint database",
+    "typecheck": "tsc --noEmit",
+    "migrate": "node src/migrations/runner.js",
+    "seed": "node src/seeders/runner.js"
+  },
+  "dependencies": {
+    "pg": "^8.12.0",
+    "@types/pg": "^8.11.0",
+    "uuid": "^9.0.0",
+    "@types/uuid": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "@types/bcryptjs": "^2.4.2"
+  },
+  "keywords": [
+    "postgresql",
+    "database",
+    "migrations",
+    "healthcare",
+    "niger",
+    "patient-data",
+    "appointments",
+    "compliance"
+  ]
+}

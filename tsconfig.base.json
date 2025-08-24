@@ -1,0 +1,40 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2020",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@sahacare/shared-types": ["packages/shared-types/src/index.ts"],
+      "@sahacare/database": ["packages/database/src/index.ts"],
+      "@sahacare/localization": ["packages/localization/src/index.ts"],
+      "@sahacare/monitoring": ["packages/monitoring/src/index.ts"],
+      "@sahacare/testing": ["packages/testing/src/index.ts"]
+    },
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noImplicitThis": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmitOnError": false,
+    "noImplicitOverride": true,
+    "useDefineForClassFields": true
+  },
+  "exclude": ["node_modules", "tmp", "dist", ".nx"]
+}

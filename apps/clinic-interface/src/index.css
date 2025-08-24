@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* Niger-specific font stack supporting Hausa characters */
+@layer base {
+  html {
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Tahoma', 'Verdana', sans-serif;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900;
+    /* Support for Hausa special characters */
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+}
+
+/* Custom styles for Niger healthcare context */
+@layer components {
+  /* USSD Screen styling */
+  .ussd-screen {
+    @apply font-mono;
+    font-family: 'Courier New', monospace;
+    line-height: 1.2;
+  }
+  
+  .ussd-content {
+    @apply text-green-400 bg-black;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  .ussd-key {
+    @apply transition-all duration-150;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  .ussd-key:active {
+    @apply transform scale-95;
+  }
+
+  /* Prayer time indicators */
+  .prayer-time-active {
+    @apply bg-green-600 text-white shadow-lg transform scale-105;
+  }
+  
+  .prayer-time-warning {
+    @apply bg-yellow-100 text-yellow-800 ring-2 ring-yellow-400 animate-pulse;
+  }
+
+  /* Mobile money colors */
+  .airtel-red {
+    @apply bg-red-600;
+    background-color: #DC2626; /* Airtel Money red */
+  }
+  
+  .moov-orange {
+    @apply bg-orange-600;
+    background-color: #D97706; /* Moov Money orange */
+  }
+  
+  .niger-green {
+    @apply bg-green-600;
+    background-color: #059669; /* Islamic/success green */
+  }
+
+  /* Accessibility enhancements for Niger context */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  .focus-visible {
+    @apply ring-2 ring-blue-500 ring-offset-2;
+  }
+  
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    .appointment-block {
+      @apply ring-2 ring-gray-900;
+    }
+    
+    .prayer-time-indicator {
+      @apply border-2 border-gray-900;
+    }
+  }
+  
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pulse {
+      animation: none;
+    }
+    
+    .animate-ping {
+      animation: none;
+    }
+    
+    .transition-all {
+      transition: none;
+    }
+  }
+}
+
+/* Utilities for Niger healthcare specific needs */
+@layer utilities {
+  /* Text direction support for Arabic medical terms */
+  .rtl-support {
+    unicode-bidi: bidi-override;
+  }
+  
+  /* Data usage indicators */
+  .data-usage-high {
+    @apply text-orange-600;
+  }
+  
+  .data-usage-critical {
+    @apply text-red-600 font-bold;
+  }
+  
+  /* Network status indicators */
+  .network-online {
+    @apply text-green-600;
+  }
+  
+  .network-slow {
+    @apply text-orange-600;
+  }
+  
+  .network-offline {
+    @apply text-red-600;
+  }
+  
+  /* Cultural respect indicators */
+  .cultural-sensitive {
+    @apply bg-blue-50 border-blue-200;
+  }
+  
+  .islamic-context {
+    @apply bg-green-50 border-green-200;
+  }
+  
+  /* Performance optimizations for 2G networks */
+  .performance-critical {
+    content-visibility: auto;
+    contain-intrinsic-size: 200px;
+  }
+  
+  /* Hide scrollbars for navigation */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Mobile touch optimizations */
+  @media (max-width: 640px) {
+    /* Ensure touch targets are at least 44px */
+    button {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    
+    /* Smooth horizontal scrolling */
+    .overflow-x-auto {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Prevent zoom on double tap */
+    button, input, select, textarea {
+      touch-action: manipulation;
+    }
+  }
+}
+
+/* Print styles for emergency printing */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .appointment-block {
+    @apply bg-white text-black border border-gray-400;
+    break-inside: avoid;
+  }
+  
+  .prayer-time-indicator {
+    @apply bg-white text-black border border-gray-400;
+  }
+  
+  /* Ensure readability on low-quality printers */
+  body {
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+    color: black !important;
+    background: white !important;
+  }
+}

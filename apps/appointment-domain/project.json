@@ -1,0 +1,63 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "appointment-domain",
+  "projectType": "application",
+  "sourceRoot": "apps/appointment-domain/src",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/appointment-domain",
+        "main": "apps/appointment-domain/src/main.ts",
+        "tsConfig": "apps/appointment-domain/tsconfig.app.json",
+        "assets": ["apps/appointment-domain/src/assets"]
+      }
+    },
+    "serve": {
+      "executor": "@nx/node:node",
+      "options": {
+        "buildTarget": "appointment-domain:build",
+        "watch": true,
+        "inspect": false
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "appointment-domain:build:production"
+        }
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/appointment-domain/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "coverageReporters": ["text"]
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:eslint",
+      "options": {
+        "lintFilePatterns": ["apps/appointment-domain/**/*.ts"]
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc --project apps/appointment-domain/tsconfig.app.json --noEmit"
+      }
+    }
+  },
+  "tags": ["scope:appointment", "type:application", "platform:node"],
+  "implicitDependencies": [
+    "shared-types",
+    "database",
+    "monitoring"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@sahacare/communication-domain",
+  "version": "1.0.0",
+  "description": "SahaCare communication service handling USSD and SMS for Niger healthcare platform",
+  "main": "src/main.ts",
+  "scripts": {
+    "build": "nx build communication-domain",
+    "serve": "nx serve communication-domain",
+    "test": "nx test communication-domain",
+    "lint": "nx lint communication-domain",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "@types/express": "^5.0.3",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "compression": "^1.7.4",
+    "winston": "^3.13.1",
+    "joi": "^17.9.2",
+    "redis": "^4.7.0",
+    "axios": "^1.7.2"
+  },
+  "keywords": [
+    "niger",
+    "healthcare",
+    "ussd",
+    "sms",
+    "communication",
+    "hausa",
+    "french",
+    "2g-optimization"
+  ]
+}
