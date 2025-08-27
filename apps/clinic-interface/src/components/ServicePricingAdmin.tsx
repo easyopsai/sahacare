@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import type { UserRole } from '@sahacare/shared-types';
 import { servicePricing as defaultServicePricing } from '../utils/servicePricing';
 
 interface ServicePricingAdminProps {
   currentLanguage: 'hausa' | 'french';
-  userRole: 'admin' | 'manager' | 'receptionist';
+  userRole: UserRole;
   onPricingUpdate?: (updatedPricing: Record<string, number>) => void;
 }
 

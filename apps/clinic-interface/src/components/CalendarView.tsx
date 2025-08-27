@@ -192,7 +192,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
               <button
                 onClick={() => setViewMode('month')}
                 className={`px-3 py-1.5 text-sm font-medium rounded-r-lg transition-colors ${
-                  viewMode === 'month' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
+                  viewMode === ('month' as const) ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
                 }`}
               >
                 {t.month}
@@ -340,7 +340,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({
             <button
               onClick={() => setViewMode('week')}
               className={`px-3 py-1.5 text-sm font-medium rounded-l-lg transition-colors ${
-                viewMode === 'week' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
+                viewMode === ('week' as const) ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
               {t.week}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import type { PaymentProvider } from '@sahacare/shared-types';
 import PaymentConfirmation from './PaymentConfirmation';
 import ProviderSelection from './ProviderSelection';
 import { usePaymentFlow } from '../hooks/usePaymentFlow';
@@ -20,7 +21,7 @@ interface MobileMoneyPaymentProps {
   allowOfflineQueue?: boolean;
 }
 
-interface PaymentProvider {
+interface PaymentProviderInfo {
   id: 'airtel-money' | 'moov-money';
   name: string;
   colors: {
@@ -50,7 +51,7 @@ type PaymentState =
   | 'failure'
   | 'offline-queued';
 
-const paymentProviders: PaymentProvider[] = [
+const paymentProviders: PaymentProviderInfo[] = [
   {
     id: 'airtel-money',
     name: 'Airtel Money',
@@ -127,14 +128,14 @@ const MobileMoneyPayment: React.FC<MobileMoneyPaymentProps> = ({
   currentLanguage,
   allowOfflineQueue = true
 }) => {
-  const [selectedProvider, setSelectedProvider] = useState<PaymentProvider | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState<PaymentProviderInfo | null>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>('provider-selection');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<PaymentError | null>(null);
   const [transactionId, setTransactionId] = useState<string>('');
   const [networkOffline, setNetworkOffline] = useState(false);
 
-  const { initiatePayment, verifyPayment, queueOfflinePayment } = usePaymentFlow();
+  const { initiatePayment, verifyPayment, queueOfflinePayment } = usePaymentFlow(patientInfo);
   const t = paymentMessages[currentLanguage];
 
   // Auto-detect provider from patient phone number
@@ -175,13 +176,13 @@ const MobileMoneyPayment: React.FC<MobileMoneyPaymentProps> = ({
     }).format(cfaAmount);
   };
 
-  const detectProviderFromPhone = (phoneNumber: string): PaymentProvider | null => {
+  const detectProviderFromPhone = (phoneNumber: string): PaymentProviderInfo | null => {
     return paymentProviders.find(provider => 
       provider.phonePattern.test(phoneNumber)
     ) || null;
   };
 
-  const handleProviderSelect = (provider: PaymentProvider) => {
+  const handleProviderSelect = (provider: PaymentProviderInfo) => {
     setSelectedProvider(provider);
     setPaymentState('amount-confirmation');
     setError(null);
@@ -296,7 +297,7 @@ const MobileMoneyPayment: React.FC<MobileMoneyPaymentProps> = ({
     setPin('');
   };
 
-  const renderProviderButton = (provider: PaymentProvider) => (
+  const renderProviderButton = (provider: PaymentProviderInfo) => (
     <button
       key={provider.id}
       onClick={() => handleProviderSelect(provider)}
@@ -486,8 +487,7 @@ const MobileMoneyPayment: React.FC<MobileMoneyPaymentProps> = ({
               placeholder="••••"
               autoFocus
               style={{
-                borderColor: selectedProvider.colors.primary,
-                '::placeholder': { color: selectedProvider.colors.primary }
+                borderColor: selectedProvider.colors.primary
               }}
             />
           </div>

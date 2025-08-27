@@ -800,7 +800,8 @@ export class AppointmentCacheManager {
       await this.cacheManager['redis'].setex(weekKey, this.availabilityTTL * 2, JSON.stringify(overview));
       
     } catch (error) {
-      console.warn('Failed to update weekly overview:', error.message);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to update weekly overview:', errorMessage);
     }
   }
 
@@ -829,7 +830,8 @@ export class AppointmentCacheManager {
       }
       
     } catch (error) {
-      console.warn('Failed to create availability indices:', error.message);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to create availability indices:', errorMessage);
     }
   }
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import type { UserRole } from '@sahacare/shared-types';
 import { calculatePrayerTimes } from '../utils/islamicCalendar';
 import { getCulturalEventInfo } from '../utils/nigerHolidays';
 
@@ -31,7 +32,7 @@ interface Notification {
 
 interface NotificationCenterProps {
   currentLanguage: 'hausa' | 'french';
-  userRole: 'doctor' | 'nurse' | 'receptionist' | 'admin';
+  userRole: UserRole;
   onNotificationAction: (notificationId: string, action: string) => void;
   isMinimized?: boolean;
   onToggleMinimize?: () => void;
@@ -295,7 +296,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
         isRead: true,
         actionRequired: false,
         actions: [
-          { label: messages.actions.dismiss, action: 'dismiss', style: 'secondary' }
+          { label: messages.actions.dismiss, action: 'dismiss', style: 'secondary' as const }
         ]
       }] : []),
 
@@ -332,8 +333,8 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
           phone: '+227 96 78 90 12'
         },
         actions: [
-          { label: messages.actions.view, action: 'view_medical_record', style: 'primary' },
-          { label: messages.actions.markRead, action: 'mark_read', style: 'secondary' }
+          { label: messages.actions.view, action: 'view_medical_record', style: 'primary' as const },
+          { label: messages.actions.markRead, action: 'mark_read', style: 'secondary' as const }
         ]
       },
 
@@ -350,7 +351,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
         isRead: false,
         actionRequired: true,
         actions: [
-          { label: messages.actions.view, action: 'view_emergency', style: 'danger' }
+          { label: messages.actions.view, action: 'view_emergency', style: 'danger' as const }
         ]
       }
     ];

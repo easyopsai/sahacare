@@ -27,7 +27,7 @@ export interface RedisConfig {
   port: number;
   
   /** Redis password */
-  password?: string;
+  password: string;
   
   /** Redis database number */
   database: number;
@@ -249,7 +249,6 @@ export class RedisCacheManager {
       // Niger 2G network optimizations
       connectTimeout: config.pool.connectionTimeout,
       commandTimeout: config.pool.commandTimeout,
-      retryDelayOnFailover: config.pool.retryDelayMs,
       maxRetriesPerRequest: config.pool.retryAttempts,
       
       // Connection optimization
@@ -257,7 +256,6 @@ export class RedisCacheManager {
       keepAlive: config.nigerOptimizations.keepAlive ? 30000 : 0,
       
       // Error handling for unreliable networks
-      retryDelayOnClusterDown: config.pool.retryDelayMs,
       enableOfflineQueue: false, // Fail fast for 2G networks
       
       // Connection pooling
@@ -304,18 +302,19 @@ export class RedisCacheManager {
         nigerOptimizations: this.config.nigerOptimizations
       });
       
-    } catch (error) {
+    } catch (error: unknown) {
       // Log connection failure
+      const errorMessage = error instanceof Error ? error.message : String(error);
       await this.logCacheEvent('redis_connection_failed', {
         timestamp: new Date(),
-        error: error.message,
+        error: errorMessage,
         retryPolicy: {
           attempts: this.config.pool.retryAttempts,
           delay: this.config.pool.retryDelayMs
         }
       });
       
-      throw new Error(`Redis connection failed: ${error.message}`);
+      throw new Error(`Redis connection failed: ${errorMessage}`);
     }
   }
 
@@ -371,12 +370,13 @@ export class RedisCacheManager {
         compressionRatio
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : String(error);
       
       await this.logCacheEvent('ussd_session_cache_error', {
         sessionId,
-        error: error.message,
+        error: errorMessage,
         duration
       });
       
@@ -432,12 +432,13 @@ export class RedisCacheManager {
         auditLogged: false
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : String(error);
       
       await this.logCacheEvent('ussd_session_retrieval_error', {
         sessionId,
-        error: error.message,
+        error: errorMessage,
         duration
       });
       
@@ -508,12 +509,13 @@ export class RedisCacheManager {
         compressionRatio
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : String(error);
       
       await this.logCacheEvent('patient_cache_error', {
         patientId: patientData.id,
-        error: error.message,
+        error: errorMessage,
         duration
       });
       
@@ -594,13 +596,14 @@ export class RedisCacheManager {
         auditLogged: false
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : String(error);
       
       await this.logCacheEvent('patient_retrieval_error', {
         identifier: identifierType === 'phone' ? this.hashPhoneNumber(identifier) : identifier,
         identifierType,
-        error: error.message,
+        error: errorMessage,
         duration
       });
       
@@ -653,13 +656,14 @@ export class RedisCacheManager {
         compressionRatio: this.compressionEnabled ? serializedData.length / finalData.length : 1
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       const duration = Date.now() - startTime;
+      const errorMessage = error instanceof Error ? error.message : String(error);
       
       await this.logCacheEvent('availability_cache_error', {
         clinicId,
         date,
-        error: error.message,
+        error: errorMessage,
         duration
       });
       
@@ -702,10 +706,11 @@ export class RedisCacheManager {
       
       return deletedCount;
       
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
       await this.logCacheEvent('cache_invalidation_error', {
         pattern,
-        error: error.message,
+        error: errorMessage,
         timestamp: new Date()
       });
       
@@ -747,8 +752,9 @@ export class RedisCacheManager {
         hitRate: Math.round(hitRate * 100) / 100
       };
       
-    } catch (error) {
-      console.warn('Failed to get Redis stats:', error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to get Redis stats:', errorMessage);
       return {
         memoryUsage: 'unknown',
         connectedClients: 0,
@@ -758,6 +764,28 @@ export class RedisCacheManager {
         hitRate: 0
       };
     }
+  }
+
+  /**
+   * Generic get operation for custom cache keys.
+   * 
+   * @param key - Cache key
+   * @returns Promise resolving to cached value or null
+   */
+  async get(key: string): Promise<string | null> {
+    return this.redis.get(key);
+  }
+
+  /**
+   * Generic set operation with expiration for custom cache keys.
+   * 
+   * @param key - Cache key
+   * @param value - Value to cache
+   * @param ttlSeconds - Time to live in seconds
+   * @returns Promise resolving when operation completes
+   */
+  async setex(key: string, value: string, ttlSeconds: number): Promise<void> {
+    await this.redis.setex(key, ttlSeconds, value);
   }
 
   /**
@@ -774,8 +802,9 @@ export class RedisCacheManager {
       
       await this.redis.quit();
       
-    } catch (error) {
-      console.warn('Error during Redis disconnect:', error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Error during Redis disconnect:', errorMessage);
       await this.redis.disconnect();
     }
   }
@@ -807,7 +836,7 @@ export class RedisCacheManager {
       console.warn('[REDIS] Connection closed');
     });
     
-    this.redis.on('reconnecting', (delay) => {
+    this.redis.on('reconnecting', (delay: number) => {
       console.log(`[REDIS] Reconnecting in ${delay}ms (Niger network recovery)`);
     });
   }
@@ -908,8 +937,9 @@ export class RedisCacheManager {
           network_optimization: this.config.nigerOptimizations
         }
       });
-    } catch (error) {
-      console.warn('Failed to log cache event:', error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to log cache event:', errorMessage);
     }
   }
 }
@@ -920,7 +950,7 @@ export class RedisCacheManager {
 export const DEFAULT_REDIS_CONFIG: RedisConfig = {
   host: process.env.REDIS_HOST || 'localhost',
   port: parseInt(process.env.REDIS_PORT || '6379'),
-  password: process.env.REDIS_PASSWORD,
+  password: process.env.REDIS_PASSWORD || '',
   database: parseInt(process.env.REDIS_DB || '0'),
   pool: {
     maxConnections: 20,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import type { UserRole } from '@sahacare/shared-types';
 import { calculatePrayerTimes, isNearPrayerTime } from '../utils/islamicCalendar';
 import { getCulturalEventInfo } from '../utils/nigerHolidays';
 
@@ -49,7 +50,7 @@ interface AppointmentDetailsModalProps {
   onReschedule: (appointmentId: string, newDate: string, newTime: string) => void;
   onCancel: (appointmentId: string, reason: string) => void;
   currentLanguage: 'hausa' | 'french';
-  userRole: 'doctor' | 'nurse' | 'receptionist' | 'admin';
+  userRole: UserRole;
 }
 
 const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({

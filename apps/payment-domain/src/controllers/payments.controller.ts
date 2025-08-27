@@ -17,10 +17,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { 
   AirtelMoneyPaymentRequest, 
-  PaymentResponse, 
   PaymentWebhookNotification,
   PaymentStatus
-} from '../../../shared-types/src/types/payment.types';
+} from '@sahacare/shared-types';
 import { AirtelMoneyClient } from '../integrations/airtel-money.client';
 
 /**
@@ -226,10 +225,11 @@ export class PaymentsController {
       const { transactionId } = req.params;
       
       if (!transactionId) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           error: 'Transaction ID is required'
         });
+        return;
       }
       
       // Retrieve status from mobile money provider
@@ -303,10 +303,11 @@ export class PaymentsController {
       const payload = JSON.stringify(req.body);
       
       if (!signature) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           error: 'Missing webhook signature'
         });
+        return;
       }
       
       // Process webhook with signature verification
@@ -331,8 +332,9 @@ export class PaymentsController {
       
     } catch (error) {
       // Log webhook processing errors
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       await this.logPaymentAudit('webhook_error', 'unknown', {
-        error: error.message,
+        error: errorMessage,
         timestamp: new Date()
       });
       
@@ -353,7 +355,7 @@ export class PaymentsController {
    */
   async getPaymentHistory(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { clinicId, patientId, startDate, endDate, page = 1, limit = 50 } = req.query;
+      const { clinicId: _clinicId, patientId: _patientId, startDate: _startDate, endDate: _endDate, page = 1, limit = 50 } = req.query;
       
       // Implementation would query payment database with filtering and pagination
       // This is a placeholder for the actual database query logic
@@ -380,8 +382,13 @@ export class PaymentsController {
    * @private
    */
   private validatePaymentRequest(request: PaymentInitiationRequest): void {
-    const requiredFields = ['phoneNumber', 'amount', 'appointmentId', 'clinicId', 'patientId'];
-    const missingFields = requiredFields.filter(field => !request[field]);
+    const missingFields: string[] = [];
+    
+    if (!request.phoneNumber) missingFields.push('phoneNumber');
+    if (!request.amount) missingFields.push('amount');
+    if (!request.appointmentId) missingFields.push('appointmentId');
+    if (!request.clinicId) missingFields.push('clinicId');
+    if (!request.patientId) missingFields.push('patientId');
     
     if (missingFields.length > 0) {
       throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
@@ -442,22 +449,28 @@ export class PaymentsController {
    * @private
    */
   private getConfirmationMessage(language: 'hausa' | 'french', status: PaymentStatus): string {
-    const messages = {
+    const messages: Record<'hausa' | 'french', Record<PaymentStatus, string>> = {
       hausa: {
         pending: 'An fara biyan kuɗi. Tabbatar da wayarku.',
         processing: 'Ana sarrafa biyan kuɗi...',
         completed: 'Biyan kuɗi ya yi nasara!',
-        failed: 'Biyan kuɗi ya gaza. Ka sake gwadawa.'
+        failed: 'Biyan kuɗi ya gaza. Ka sake gwadawa.',
+        cancelled: 'An soke biyan kuɗi.',
+        disputed: 'Akwai matsala da biyan kuɗi.',
+        refunded: 'An mayar da kuɗin.'
       },
       french: {
         pending: 'Paiement initié. Confirmez sur votre téléphone.',
         processing: 'Paiement en cours de traitement...',
         completed: 'Paiement réussi!',
-        failed: 'Paiement échoué. Veuillez réessayer.'
+        failed: 'Paiement échoué. Veuillez réessayer.',
+        cancelled: 'Paiement annulé.',
+        disputed: 'Paiement en litige.',
+        refunded: 'Paiement remboursé.'
       }
     };
     
-    return messages[language][status] || messages[language].pending;
+    return messages[language][status];
   }
 
   /**

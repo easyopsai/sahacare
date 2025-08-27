@@ -18,16 +18,15 @@ import {
   MoovMoneyPaymentRequest, 
   PaymentResponse, 
   PaymentWebhookNotification,
-  PaymentStatus,
-  PaymentProvider
-} from '../../../shared-types/src/types/payment.types';
+  PaymentStatus
+} from '@sahacare/shared-types';
 
 /**
  * Moov Money API response wrapper for error handling.
  * 
  * @interface MoovMoneyApiResponse
  */
-interface MoovMoneyApiResponse<T> {
+export interface MoovMoneyApiResponse<T> {
   /** Response success indicator */
   success: boolean;
   
@@ -84,11 +83,14 @@ interface MoovMoneyAuthResponse {
 export class MoovMoneyClient {
   private readonly apiKey: string;
   private readonly apiSecret: string;
-  private readonly apiUrl: string;
+  // @ts-expect-error - Reserved for future HTTP client implementation
+  private readonly _apiUrl: string;
   private readonly webhookSecret: string;
   private authCredentials: MoovMoneyAuthResponse | null = null;
-  private readonly retryAttempts: number = 3;
-  private readonly requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
+  // @ts-expect-error - Reserved for future retry logic implementation
+  private readonly _retryAttempts: number = 3;
+  // @ts-expect-error - Reserved for future HTTP client implementation
+  private readonly _requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
   private readonly rateLimiter = {
     requests: [] as number[],
     maxRequestsPerMinute: 60
@@ -119,7 +121,7 @@ export class MoovMoneyClient {
     this.validateConfig(config);
     this.apiKey = config.apiKey;
     this.apiSecret = config.apiSecret;
-    this.apiUrl = config.apiUrl;
+    this._apiUrl = config.apiUrl;
     this.webhookSecret = config.webhookSecret;
   }
 
@@ -530,7 +532,7 @@ export class MoovMoneyClient {
    * 
    * @private
    */
-  private async makeRequest<T>(method: string, endpoint: string, data?: any): Promise<T> {
+  private async makeRequest<T>(_method: string, _endpoint: string, _data?: any): Promise<T> {
     // Implementation would include actual HTTP client logic with:
     // - Retry logic for Niger network conditions
     // - Rate limiting enforcement

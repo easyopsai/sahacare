@@ -18,16 +18,15 @@ import {
   AirtelMoneyPaymentRequest, 
   PaymentResponse, 
   PaymentWebhookNotification,
-  PaymentStatus,
-  PaymentProvider
-} from '../../../shared-types/src/types/payment.types';
+  PaymentStatus
+} from '@sahacare/shared-types';
 
 /**
  * Airtel Money API response wrapper for error handling and pagination.
  * 
  * @interface AirtelMoneyApiResponse
  */
-interface AirtelMoneyApiResponse<T> {
+export interface AirtelMoneyApiResponse<T> {
   /** Response status code from Airtel Money API */
   status: number;
   
@@ -83,11 +82,14 @@ interface AirtelMoneyAuthToken {
 export class AirtelMoneyClient {
   private readonly clientId: string;
   private readonly clientSecret: string;
-  private readonly apiUrl: string;
+  // @ts-expect-error - Reserved for future HTTP client implementation
+  private readonly _apiUrl: string;
   private readonly webhookSecret: string;
   private authToken: AirtelMoneyAuthToken | null = null;
-  private readonly retryAttempts: number = 3;
-  private readonly requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
+  // @ts-expect-error - Reserved for future retry logic implementation
+  private readonly _retryAttempts: number = 3;
+  // @ts-expect-error - Reserved for future HTTP client implementation
+  private readonly _requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
 
   /**
    * Initializes Airtel Money client with Niger-specific configuration.
@@ -114,7 +116,7 @@ export class AirtelMoneyClient {
     this.validateConfig(config);
     this.clientId = config.clientId;
     this.clientSecret = config.clientSecret;
-    this.apiUrl = config.apiUrl;
+    this._apiUrl = config.apiUrl;
     this.webhookSecret = config.webhookSecret;
   }
 
@@ -471,7 +473,7 @@ export class AirtelMoneyClient {
    * 
    * @private
    */
-  private async makeRequest<T>(method: string, endpoint: string, data?: any): Promise<T> {
+  private async makeRequest<T>(_method: string, _endpoint: string, _data?: any): Promise<T> {
     // Implementation would include actual HTTP client logic with:
     // - Retry logic for Niger network conditions
     // - Connection pooling for performance

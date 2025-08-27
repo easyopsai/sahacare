@@ -148,7 +148,6 @@ export interface UserInteractionContext {
  */
 export class SessionManager {
   private cacheManager: RedisCacheManager;
-  private sessionTimeout: number; // in seconds
   private smsWorkflowTimeout: number; // in seconds
 
   /**
@@ -165,7 +164,6 @@ export class SessionManager {
     } = {}
   ) {
     this.cacheManager = cacheManager;
-    this.sessionTimeout = options.sessionTimeout || 900; // 15 minutes default
     this.smsWorkflowTimeout = options.smsWorkflowTimeout || 3600; // 1 hour for SMS workflows
   }
 
@@ -200,7 +198,11 @@ export class SessionManager {
       }
     };
     
-    return await this.cacheManager.setUSSDSession(sessionId, sessionData);
+    const result = await this.cacheManager.setUSSDSession(sessionId, sessionData);
+    return {
+      ...result,
+      data: sessionData
+    };
   }
 
   /**
@@ -410,7 +412,7 @@ export class SessionManager {
     
     try {
       // Get existing context
-      const existingContext = await this.cacheManager.redis.get(contextKey);
+      const existingContext = await this.cacheManager.get(contextKey);
       let context: UserInteractionContext;
       
       if (existingContext) {
@@ -423,7 +425,7 @@ export class SessionManager {
           history: [],
           preferences: {
             preferredLanguage: interaction.language,
-            preferredMethod: interaction.type,
+            preferredMethod: interaction.type === 'call' ? 'sms' : interaction.type,
             preferredTimes: [],
             frequentClinics: [],
             culturalPreferences: {
@@ -443,15 +445,32 @@ export class SessionManager {
       }
       
       // Add new interaction
-      context.history.push({
+      const historyEntry: {
+        timestamp: Date;
+        type: 'ussd' | 'sms' | 'call';
+        action: string;
+        input?: string;
+        response?: string;
+        language: 'hausa' | 'french';
+        duration?: number;
+      } = {
         timestamp: new Date(),
         type: interaction.type,
         action: interaction.action,
-        input: interaction.input,
-        response: interaction.response,
-        language: interaction.language,
-        duration: interaction.duration
-      });
+        language: interaction.language
+      };
+      
+      if (interaction.input !== undefined) {
+        historyEntry.input = interaction.input;
+      }
+      if (interaction.response !== undefined) {
+        historyEntry.response = interaction.response;
+      }
+      if (interaction.duration !== undefined) {
+        historyEntry.duration = interaction.duration;
+      }
+      
+      context.history.push(historyEntry);
       
       // Update metadata
       context.metadata.lastInteraction = new Date();
@@ -469,7 +488,7 @@ export class SessionManager {
       const serialized = JSON.stringify(context);
       const compressed = await this.cacheManager['compressData'](serialized);
       
-      await this.cacheManager.redis.setex(contextKey, 86400 * 30, compressed); // 30 days
+      await this.cacheManager.setex(contextKey, compressed, 86400 * 30); // 30 days
       
       return {
         success: true,
@@ -478,8 +497,9 @@ export class SessionManager {
         auditLogged: false
       };
       
-    } catch (error) {
-      console.warn('Failed to record user interaction:', error.message);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to record user interaction:', errorMessage);
       return {
         success: false,
         duration: 0,
@@ -500,7 +520,7 @@ export class SessionManager {
     const contextKey = `user:context:${userId}`;
     
     try {
-      const cachedContext = await this.cacheManager.redis.get(contextKey);
+      const cachedContext = await this.cacheManager.get(contextKey);
       
       if (!cachedContext) {
         return {
@@ -548,7 +568,7 @@ export class SessionManager {
     const compressed = await this.cacheManager['compressData'](serialized);
     
     try {
-      await this.cacheManager.redis.setex(key, this.smsWorkflowTimeout, compressed);
+      await this.cacheManager.setex(key, compressed, this.smsWorkflowTimeout);
       
       return {
         success: true,
@@ -578,7 +598,7 @@ export class SessionManager {
     const key = `sms:workflow:${sessionId}`;
     
     try {
-      const cachedData = await this.cacheManager.redis.get(key);
+      const cachedData = await this.cacheManager.get(key);
       
       if (!cachedData) {
         return {

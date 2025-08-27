@@ -1,6 +1,6 @@
 import React from 'react';
 
-interface PaymentProvider {
+interface PaymentProviderInfo {
   id: 'airtel-money' | 'moov-money';
   name: string;
   colors: {
@@ -8,55 +8,28 @@ interface PaymentProvider {
     secondary: string;
     background: string;
   };
-  description: {
+  phonePattern: RegExp;
+  minimumAmount: number; // CFA francs
+  maximumAmount: number;
+  transactionFee: number;
+  description?: {
     hausa: string;
     french: string;
   };
-  commission: number;
-  features: string[];
+  commission?: number;
+  features?: string[];
 }
 
 interface ProviderSelectionProps {
-  detectedCarrier: 'airtel' | 'moov' | null;
+  providers: PaymentProviderInfo[];
+  detectedProvider: PaymentProviderInfo | null;
   currentLanguage: 'hausa' | 'french';
-  onProviderSelect: (provider: PaymentProvider) => void;
+  onProviderSelect: (provider: PaymentProviderInfo) => void;
 }
 
-const providers: PaymentProvider[] = [
-  {
-    id: 'airtel-money',
-    name: 'Airtel Money',
-    colors: {
-      primary: '#E31E24',
-      secondary: '#FFFFFF',
-      background: '#FFF5F5'
-    },
-    description: {
-      hausa: 'Airtel Money - Sauƙin biyan kuɗi ta wayar hannu',
-      french: 'Airtel Money - Paiement mobile simple et sécurisé'
-    },
-    commission: 1.5,
-    features: ['instant_transfer', 'balance_check', 'transaction_history']
-  },
-  {
-    id: 'moov-money',
-    name: 'Moov Money',
-    colors: {
-      primary: '#0066CC',
-      secondary: '#FFFFFF',
-      background: '#F0F8FF'
-    },
-    description: {
-      hausa: 'Moov Money - Amintaccen hanyar biyan kuɗi',
-      french: 'Moov Money - Solution de paiement mobile fiable'
-    },
-    commission: 1.8,
-    features: ['instant_transfer', 'merchant_payment', 'bill_payment']
-  }
-];
-
 const ProviderSelection: React.FC<ProviderSelectionProps> = ({
-  detectedCarrier,
+  providers,
+  detectedProvider,
   currentLanguage,
   onProviderSelect
 }) => {
@@ -112,14 +85,8 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
     return featureTexts[currentLanguage][feature as keyof typeof featureTexts.hausa] || feature;
   };
 
-  const getRecommendedProvider = (): PaymentProvider | null => {
-    if (detectedCarrier === 'airtel') {
-      return providers.find(p => p.id === 'airtel-money') || null;
-    }
-    if (detectedCarrier === 'moov') {
-      return providers.find(p => p.id === 'moov-money') || null;
-    }
-    return null;
+  const getRecommendedProvider = (): PaymentProviderInfo | null => {
+    return detectedProvider;
   };
 
   const recommendedProvider = getRecommendedProvider();
@@ -137,13 +104,13 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
       </div>
 
       {/* Carrier Detection Notice */}
-      {detectedCarrier && (
+      {detectedProvider && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
           <div className="flex items-center text-blue-800">
             <span className="text-2xl mr-3">📱</span>
             <div className="flex-1">
               <p className="font-medium text-sm">
-                {messages.detected}: {detectedCarrier.charAt(0).toUpperCase() + detectedCarrier.slice(1)}
+                {messages.detected}: {detectedProvider.name}
               </p>
               <p className="text-blue-600 text-xs mt-1">
                 {messages.yourCarrier}
@@ -197,7 +164,7 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
                     {provider.name}
                   </h3>
                   <p className="text-gray-600 text-sm truncate">
-                    {provider.description[currentLanguage]}
+                    {provider.description?.[currentLanguage] || ''}
                   </p>
                 </div>
               </div>
@@ -208,7 +175,7 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
                   {messages.commission}:
                 </span>
                 <span className="text-green-600 font-bold">
-                  {formatCommission(provider.commission)}
+                  {formatCommission(provider.commission || 0)}
                 </span>
               </div>
 
@@ -218,7 +185,7 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
                   {messages.features}:
                 </p>
                 <div className="flex flex-wrap gap-1">
-                  {provider.features.slice(0, 2).map((feature) => (
+                  {(provider.features || []).slice(0, 2).map((feature: string) => (
                     <span
                       key={feature}
                       className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full"
@@ -226,9 +193,9 @@ const ProviderSelection: React.FC<ProviderSelectionProps> = ({
                       {getFeatureText(feature)}
                     </span>
                   ))}
-                  {provider.features.length > 2 && (
+                  {(provider.features || []).length > 2 && (
                     <span className="text-gray-500 text-xs px-2 py-1">
-                      +{provider.features.length - 2}
+                      +{(provider.features || []).length - 2}
                     </span>
                   )}
                 </div>

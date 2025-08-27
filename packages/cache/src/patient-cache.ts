@@ -90,7 +90,6 @@ export interface PatientSearchResult {
 export class PatientCacheManager {
   private cacheManager: RedisCacheManager;
   private cacheTTL: number;
-  private encryptionEnabled: boolean;
 
   /**
    * Creates patient cache manager instance.
@@ -107,7 +106,6 @@ export class PatientCacheManager {
   ) {
     this.cacheManager = cacheManager;
     this.cacheTTL = options.cacheTTL || 3600; // 1 hour default
-    this.encryptionEnabled = options.encryptionEnabled ?? true;
   }
 
   /**
@@ -438,18 +436,27 @@ export class PatientCacheManager {
       }
       
       const patient = extendedData.data;
-      const quickInfo = {
+      const quickInfo: {
+        displayName: string;
+        preferredClinic?: string;
+        lastVisit?: string;
+        upcomingAppointments: number;
+        canBookToday: boolean;
+        specialNotes: string[];
+      } = {
         displayName: patient.preferredName,
-        preferredClinic: patient.preferredClinics.length > 0 
-          ? patient.preferredClinics[0].name 
-          : undefined,
-        lastVisit: patient.recentAppointments.length > 0 
-          ? patient.recentAppointments[0].date 
-          : undefined,
         upcomingAppointments: patient.flags.hasUpcomingAppointments ? 1 : 0,
         canBookToday: patient.flags.isActive && !patient.flags.hasUpcomingAppointments,
         specialNotes: this.generateSpecialNotes(patient, language)
       };
+      
+      if (patient.preferredClinics.length > 0) {
+        quickInfo.preferredClinic = patient.preferredClinics[0].name;
+      }
+      
+      if (patient.recentAppointments.length > 0) {
+        quickInfo.lastVisit = patient.recentAppointments[0].date;
+      }
       
       return {
         success: true,
@@ -565,7 +572,8 @@ export class PatientCacheManager {
       }
       
     } catch (error) {
-      console.warn('Failed to update patient search indices:', error.message);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.warn('Failed to update patient search indices:', errorMessage);
     }
   }
 
