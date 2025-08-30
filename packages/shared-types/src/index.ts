@@ -35,3 +35,8 @@ export * from './utils/api-resilience';
 // Cultural and localization types
 export * from './types/cultural-calendar.types';
 export * from './types/localization.types';
+
+// Epic 3: Advanced healthcare features
+export * from './types/provider-network.types';
+// Temporarily disabled due to duplicate exports - needs resolution
+// export * from './types/medical-records.types';

@@ -1,0 +1,1319 @@
+/**
+ * Electronic Medical Records (EMR) Interface
+ * Comprehensive digital health records management with Niger healthcare compliance
+ */
+
+import React, { useState, useEffect } from 'react';
+import {
+  MedicalRecord,
+  PatientMedicalHistory,
+  MedicalRecordType,
+  RecordStatus,
+  VitalSigns,
+  ChronicCondition,
+  Allergy,
+  CurrentMedication,
+  VaccinationRecord,
+  LabResult,
+  ImagingStudy,
+  MedicalAttachment,
+  SeverityLevel,
+  SupportedLanguage,
+  EMRSearchCriteria,
+  EMRAnalytics,
+  UrgencyLevel
+} from '@sahacare/shared-types';
+
+interface EMRInterfaceProps {
+  currentUserId: string;
+  currentFacilityId: string;
+  userRole: 'doctor' | 'nurse' | 'admin' | 'receptionist';
+  language: SupportedLanguage;
+  selectedPatientId?: string;
+}
+
+interface NewRecordForm {
+  patient_id: string;
+  record_type: MedicalRecordType;
+  title: string;
+  description: string;
+  urgency_level: UrgencyLevel;
+  content: {
+    chief_complaint?: string;
+    history_of_present_illness?: string;
+    physical_examination?: string;
+    assessment_and_plan?: string;
+    vital_signs?: Partial<VitalSigns>;
+    medications?: any[];
+    procedures?: any[];
+  };
+}
+
+const ElectronicMedicalRecords: React.FC<EMRInterfaceProps> = ({
+  currentUserId,
+  currentFacilityId,
+  userRole,
+  language,
+  selectedPatientId
+}) => {
+  // State Management
+  const [activeTab, setActiveTab] = useState<'records' | 'history' | 'documents' | 'vitals' | 'analytics' | 'create'>('records');
+  const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[]>([]);
+  const [patientHistory, setPatientHistory] = useState<PatientMedicalHistory | null>(null);
+  const [searchCriteria, setSearchCriteria] = useState<EMRSearchCriteria>({});
+  const [selectedRecord, setSelectedRecord] = useState<MedicalRecord | null>(null);
+  const [showRecordDetails, setShowRecordDetails] = useState(false);
+  const [showNewRecordForm, setShowNewRecordForm] = useState(false);
+  const [analytics, setAnalytics] = useState<EMRAnalytics | null>(null);
+  
+  const [newRecordForm, setNewRecordForm] = useState<NewRecordForm>({
+    patient_id: selectedPatientId || '',
+    record_type: MedicalRecordType.CONSULTATION_NOTE,
+    title: '',
+    description: '',
+    urgency_level: UrgencyLevel.ROUTINE,
+    content: {}
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Translations
+  const t = {
+    title: language === SupportedLanguage.HAUSA ? 'Littattafan Likita na Dijital' : 'Dossiers Médicaux Électroniques',
+    medicalRecords: language === SupportedLanguage.HAUSA ? 'Littattafan Likita' : 'Dossiers Médicaux',
+    patientHistory: language === SupportedLanguage.HAUSA ? 'Tarihin Majiyyaci' : 'Historique Patient',
+    documents: language === SupportedLanguage.HAUSA ? 'Takardodi' : 'Documents',
+    vitalSigns: language === SupportedLanguage.HAUSA ? 'Alamun Rai' : 'Signes Vitaux',
+    analytics: language === SupportedLanguage.HAUSA ? 'Bincike' : 'Analyses',
+    createRecord: language === SupportedLanguage.HAUSA ? 'Kirkiro Sabon Littafi' : 'Créer Nouveau Dossier',
+    searchRecords: language === SupportedLanguage.HAUSA ? 'Nemo Littattafai' : 'Rechercher Dossiers',
+    recordType: language === SupportedLanguage.HAUSA ? 'Nau\'in Littafi' : 'Type de Dossier',
+    recordDate: language === SupportedLanguage.HAUSA ? 'Ranar Littafi' : 'Date du Dossier',
+    provider: language === SupportedLanguage.HAUSA ? 'Likita' : 'Prestataire',
+    facility: language === SupportedLanguage.HAUSA ? 'Asibiti' : 'Établissement',
+    status: language === SupportedLanguage.HAUSA ? 'Yanayi' : 'Statut',
+    urgency: language === SupportedLanguage.HAUSA ? 'Gaggawa' : 'Urgence',
+    chronicConditions: language === SupportedLanguage.HAUSA ? 'Cututtukan Da-da-da' : 'Conditions Chroniques',
+    allergies: language === SupportedLanguage.HAUSA ? 'Rashin Jinin' : 'Allergies',
+    medications: language === SupportedLanguage.HAUSA ? 'Magungunan' : 'Médicaments',
+    vaccinations: language === SupportedLanguage.HAUSA ? 'Allura' : 'Vaccinations',
+    labResults: language === SupportedLanguage.HAUSA ? 'Sakamakon Gwaji' : 'Résultats de Laboratoire',
+    bloodPressure: language === SupportedLanguage.HAUSA ? 'Hawan Jini' : 'Tension Artérielle',
+    heartRate: language === SupportedLanguage.HAUSA ? 'Bugun Zuciya' : 'Fréquence Cardiaque',
+    temperature: language === SupportedLanguage.HAUSA ? 'Zafin Jiki' : 'Température',
+    weight: language === SupportedLanguage.HAUSA ? 'Nauyi' : 'Poids',
+    height: language === SupportedLanguage.HAUSA ? 'Tsayi' : 'Taille'
+  };
+
+  // Load EMR data
+  useEffect(() => {
+    loadMedicalRecords();
+    if (selectedPatientId) {
+      loadPatientHistory(selectedPatientId);
+    }
+    loadAnalytics();
+  }, [selectedPatientId]);
+
+  const loadMedicalRecords = async () => {
+    setLoading(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const sampleRecords: MedicalRecord[] = [
+        {
+          id: 'emr_consultation_001',
+          patient_id: selectedPatientId || 'patient_aminata_001',
+          facility_id: currentFacilityId,
+          provider_id: currentUserId,
+          record_type: MedicalRecordType.CONSULTATION_NOTE,
+          record_date: new Date(),
+          title: language === SupportedLanguage.HAUSA ? 'Consultation na yau da kullun' : 'Consultation de routine',
+          description: language === SupportedLanguage.HAUSA ? 'Dubawa na yau da kullun don hawan jini' : 'Contrôle de routine pour hypertension',
+          status: RecordStatus.ACTIVE,
+          confidentiality_level: 'confidential' as any,
+          language: language,
+          version: 1,
+          metadata: {
+            facility_name: 'Clinique SahaCare Niamey',
+            department: language === SupportedLanguage.HAUSA ? 'Likitancin Gabaɗaya' : 'Médecine Générale',
+            coding_system: {
+              icd_10_codes: ['I10'],
+              snomed_codes: ['38341003'],
+              loinc_codes: [],
+              cpt_codes: ['99213'],
+              local_codes: ['SAHACARE_001']
+            },
+            tags: ['hypertension', 'routine', 'follow-up'],
+            keywords: ['hypertension', 'blood pressure', 'medication'],
+            urgency_level: UrgencyLevel.ROUTINE,
+            follow_up_required: true,
+            follow_up_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+          },
+          content: {
+            chief_complaint: language === SupportedLanguage.HAUSA ? 'Dubawa na hawan jini' : 'Contrôle de la tension artérielle',
+            history_of_present_illness: language === SupportedLanguage.HAUSA ? 
+              'Majiyyaci mai shekaru 45 da hawan jini da aka gano shekaru 2 da suka gabata' : 
+              'Patient de 45 ans avec hypertension diagnostiquée il y a 2 ans',
+            vital_signs: {
+              recorded_at: new Date(),
+              systolic_bp: 135,
+              diastolic_bp: 85,
+              heart_rate: 75,
+              temperature: 36.8,
+              temperature_unit: 'celsius' as const,
+              weight: 68,
+              weight_unit: 'kg' as const,
+              height: 165,
+              height_unit: 'cm' as const,
+              bmi: 25.0,
+              recorded_by: currentUserId
+            }
+          },
+          attachments: [],
+          digital_signature: {
+            signature_id: 'sig_001',
+            signer_id: currentUserId,
+            signer_name: 'Dr. Ibrahim Souley',
+            signer_role: 'Médecin généraliste',
+            signature_date: new Date(),
+            signature_method: 'digital_certificate' as any,
+            certificate_details: {
+              issuer: 'Niger Health Ministry CA',
+              serial_number: '12345',
+              valid_from: new Date(),
+              valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+              thumbprint: 'abc123'
+            },
+            hash_algorithm: 'SHA-256',
+            signature_hash: 'hash123',
+            verification_status: 'valid' as any
+          },
+          audit_trail: [],
+          access_permissions: [],
+          retention_policy: {
+            policy_id: 'niger_healthcare_retention',
+            retention_period_years: 7,
+            destruction_date: new Date(Date.now() + 7 * 365 * 24 * 60 * 60 * 1000),
+            legal_hold: false,
+            compliance_requirements: ['Niger Healthcare Data Protection Act'],
+            archive_requirements: {
+              archive_after_years: 2,
+              archive_location: 'local_storage' as any,
+              format_migration_schedule: 'annual',
+              integrity_check_frequency: 'monthly'
+            },
+            destruction_method: 'secure_delete' as any,
+            certified_destruction: true
+          },
+          created_at: new Date(),
+          updated_at: new Date()
+        }
+      ];
+      
+      setMedicalRecords(sampleRecords);
+    } catch (error) {
+      console.error('Error loading medical records:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadPatientHistory = async (patientId: string) => {
+    try {
+      const sampleHistory: PatientMedicalHistory = {
+        patient_id: patientId,
+        summary: {
+          major_illnesses: [language === SupportedLanguage.HAUSA ? 'Hawan jini' : 'Hypertension artérielle'],
+          surgeries: [],
+          hospitalizations: [],
+          significant_findings: [language === SupportedLanguage.HAUSA ? 
+            'An gano hawan jini a 2023' : 'Hypertension diagnostiquée en 2023'],
+          risk_factors: [
+            language === SupportedLanguage.HAUSA ? 'Tarihin iyali na hawan jini' : 'Antécédents familiaux d\'HTA',
+            language === SupportedLanguage.HAUSA ? 'Rashin motsa jiki' : 'Sédentarité'
+          ],
+          preventive_care_status: {
+            mammography: { status: 'not_applicable' },
+            colonoscopy: { status: 'due', next_due: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000) },
+            pap_smear: { status: 'current', last_performed: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000) },
+            blood_pressure_check: { status: 'current', last_performed: new Date() },
+            cholesterol_check: { status: 'due', next_due: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000) },
+            diabetes_screening: { status: 'current', last_performed: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000) },
+            immunizations: { status: 'current' }
+          },
+          last_comprehensive_exam: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000),
+          care_gaps: [
+            {
+              gap_type: 'preventive_screening',
+              description: language === SupportedLanguage.HAUSA ? 
+                'Gwajin cholesterol ya yi latti' : 'Dépistage du cholestérol en retard',
+              priority: 'medium',
+              recommended_action: language === SupportedLanguage.HAUSA ? 
+                'Shirya gwajin lipids' : 'Programmer bilan lipidique'
+            }
+          ]
+        },
+        chronic_conditions: [
+          {
+            condition_id: 'chronic_hta_001',
+            name: language === SupportedLanguage.HAUSA ? 'Hawan jini na asali' : 'Hypertension artérielle essentielle',
+            icd_10_code: 'I10',
+            diagnosis_date: new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000),
+            severity: SeverityLevel.MODERATE,
+            status: 'active',
+            managing_provider: currentUserId,
+            current_treatment: 'Amlodipine 5mg/jour',
+            last_reviewed: new Date(),
+            complications: [],
+            cultural_management_notes: language === SupportedLanguage.HAUSA ? 
+              'Daidaita magani a lokacin Ramadan' : 'Adaptation du traitement pendant le Ramadan'
+          }
+        ],
+        allergies: [
+          {
+            allergy_id: 'allergy_penicillin_001',
+            allergen: language === SupportedLanguage.HAUSA ? 'Penicillin' : 'Pénicilline',
+            allergy_type: 'medication' as any,
+            severity: SeverityLevel.MODERATE,
+            reaction_symptoms: [
+              language === SupportedLanguage.HAUSA ? 'Kumburi na fata' : 'Rash cutané',
+              language === SupportedLanguage.HAUSA ? 'Urticaria' : 'Urticaire'
+            ],
+            onset_date: new Date(Date.now() - 5 * 365 * 24 * 60 * 60 * 1000),
+            notes: language === SupportedLanguage.HAUSA ? 
+              'An gani lokacin maganin makogwaro' : 'Réaction observée lors d\'un traitement d\'angine',
+            verified_by: currentUserId,
+            verification_date: new Date()
+          }
+        ],
+        medications: [
+          {
+            medication_id: 'med_amlodipine_001',
+            name: 'Amlodipine',
+            generic_name: 'Amlodipine besylate',
+            dosage: '5mg',
+            frequency: 'once_daily' as any,
+            route: 'oral' as any,
+            start_date: new Date(Date.now() - 6 * 30 * 24 * 60 * 60 * 1000),
+            prescribing_provider: currentUserId,
+            indication: language === SupportedLanguage.HAUSA ? 'Hawan jini' : 'Hypertension artérielle',
+            side_effects_experienced: [
+              language === SupportedLanguage.HAUSA ? 'Kumburi na kafar hannu' : 'Légers œdèmes des chevilles'
+            ],
+            adherence_status: 'excellent' as any,
+            cultural_considerations: language === SupportedLanguage.HAUSA ? 
+              'Ana sha daidai da lokacin salla' : 'Prise adaptée aux heures de prière'
+          }
+        ],
+        vaccinations: [
+          {
+            vaccination_id: 'vacc_covid_001',
+            vaccine_name: 'COVID-19 mRNA',
+            vaccine_code: 'CVD001',
+            administration_date: new Date(Date.now() - 180 * 24 * 60 * 60 * 1000),
+            lot_number: 'LOT123456',
+            manufacturer: 'Pfizer-BioNTech',
+            site_of_administration: language === SupportedLanguage.HAUSA ? 'Hannun hagu' : 'Bras gauche',
+            route: 'intramuscular' as any,
+            dose: '0.3 mL',
+            series_status: 'complete' as any,
+            administering_provider: 'nurse_fatima_001',
+            facility: language === SupportedLanguage.HAUSA ? 'Cibiyar Allura Niamey' : 'Centre de Vaccination Niamey',
+            adverse_reactions: [],
+            next_due_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+          }
+        ],
+        family_history: [
+          {
+            relationship: 'mother' as any,
+            condition: language === SupportedLanguage.HAUSA ? 'Hawan jini' : 'Hypertension artérielle',
+            age_of_onset: 50,
+            genetic_risk_factor: true
+          }
+        ],
+        social_history: {
+          smoking_status: 'never' as any,
+          alcohol_use: { status: 'never' },
+          substance_use: [],
+          occupation: language === SupportedLanguage.HAUSA ? 'Malama' : 'Enseignante',
+          education_level: 'university' as any,
+          marital_status: 'married' as any,
+          living_situation: 'with_family' as any,
+          social_support: 'excellent' as any,
+          economic_status: 'comfortable' as any,
+          cultural_practices: [
+            language === SupportedLanguage.HAUSA ? 'Azumin Ramadan' : 'Jeûne du Ramadan',
+            language === SupportedLanguage.HAUSA ? 'Sallar yau da kullun' : 'Prières quotidiennes'
+          ],
+          religious_considerations: ['Halal', language === SupportedLanguage.HAUSA ? 'Lokacin salla' : 'Temps de prière'],
+          language_preferences: [SupportedLanguage.FRENCH, SupportedLanguage.HAUSA]
+        },
+        vital_signs_history: [],
+        lab_results: [],
+        imaging_studies: [],
+        procedures: [],
+        hospitalizations: [],
+        referrals: [],
+        emergency_contacts: [
+          {
+            contact_id: 'emergency_husband_001',
+            name: 'Moussa Abdou',
+            relationship: language === SupportedLanguage.HAUSA ? 'Mijina' : 'Époux',
+            phone_primary: '+227 96 12 34 56',
+            language_preference: SupportedLanguage.HAUSA,
+            priority: 1,
+            verified: true,
+            last_verified: new Date()
+          }
+        ],
+        insurance_info: [],
+        cultural_considerations: {
+          preferred_language: language,
+          interpreter_needed: false,
+          religious_dietary_restrictions: ['Halal'],
+          prayer_time_accommodations: true,
+          family_involvement_preferences: 'moderate' as any,
+          traditional_medicine_use: true,
+          traditional_healers_consulted: [
+            {
+              healer_name: language === SupportedLanguage.HAUSA ? 'Maalam Issaka' : 'Maître Issaka',
+              specialization: language === SupportedLanguage.HAUSA ? 'Magungunan ganyaye' : 'Plantes médicinales',
+              location: 'Niamey',
+              last_consultation: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
+              treatments_received: [language === SupportedLanguage.HAUSA ? 'Shayi don hawan jini' : 'Tisanes pour la tension'],
+              coordination_with_modern_medicine: true
+            }
+          ],
+          cultural_health_beliefs: [
+            language === SupportedLanguage.HAUSA ? 'Muhimmancin daidaiton jiki-ruhi' : 'Importance de l\'équilibre corps-esprit',
+            language === SupportedLanguage.HAUSA ? 'Rawar ruhaniya a warkarwa' : 'Rôle de la spiritualité dans la guérison'
+          ],
+          modesty_requirements: [],
+          end_of_life_preferences: []
+        },
+        last_updated: new Date(),
+        data_completeness_score: 85.5
+      };
+
+      setPatientHistory(sampleHistory);
+    } catch (error) {
+      console.error('Error loading patient history:', error);
+    }
+  };
+
+  const loadAnalytics = async () => {
+    try {
+      const sampleAnalytics: EMRAnalytics = {
+        total_records: 1247,
+        records_by_type: {
+          [MedicalRecordType.CONSULTATION_NOTE]: 456,
+          [MedicalRecordType.PRESCRIPTION]: 234,
+          [MedicalRecordType.LAB_RESULT]: 189,
+          [MedicalRecordType.VITAL_SIGNS]: 178,
+          [MedicalRecordType.VACCINATION_RECORD]: 123,
+          [MedicalRecordType.DIAGNOSIS]: 67
+        },
+        records_by_facility: {
+          [currentFacilityId]: 1247
+        },
+        records_by_provider: {
+          [currentUserId]: 456
+        },
+        records_by_date: {
+          '2024-01-01': 45,
+          '2024-01-02': 52,
+          '2024-01-03': 38
+        },
+        most_common_diagnoses: [
+          {
+            diagnosis_code: 'I10',
+            diagnosis_description: language === SupportedLanguage.HAUSA ? 'Hawan jini na asali' : 'Hypertension artérielle essentielle',
+            frequency: 234,
+            percentage: 18.8,
+            trend: 'increasing'
+          },
+          {
+            diagnosis_code: 'E11',
+            diagnosis_description: language === SupportedLanguage.HAUSA ? 'Ciwon sukari iri na 2' : 'Diabète type 2',
+            frequency: 167,
+            percentage: 13.4,
+            trend: 'stable'
+          }
+        ],
+        patient_demographics: {
+          total_patients: 856,
+          age_distribution: {
+            '0-5': 89,
+            '6-17': 123,
+            '18-35': 234,
+            '36-55': 267,
+            '56-75': 123,
+            '75+': 20
+          },
+          gender_distribution: {
+            male: 412,
+            female: 444,
+            other: 0,
+            not_specified: 0
+          },
+          region_distribution: {
+            'niamey': 1247
+          },
+          language_distribution: {
+            'french': 812,
+            'hausa': 435
+          }
+        },
+        system_performance: {
+          average_response_time_ms: 250,
+          uptime_percentage: 99.8,
+          error_rate_percentage: 0.2,
+          storage_utilization_percentage: 65,
+          backup_success_rate: 99.9,
+          data_integrity_score: 99.5
+        },
+        quality_metrics: {
+          completeness_score: 92.5,
+          accuracy_score: 96.8,
+          timeliness_score: 89.2,
+          consistency_score: 94.1,
+          duplicate_record_rate: 0.5,
+          signature_compliance_rate: 98.7,
+          audit_trail_completeness: 100.0
+        },
+        cultural_insights: {
+          language_preference_trends: {
+            'french': 65,
+            'hausa': 35
+          },
+          traditional_medicine_usage_rate: 42,
+          family_involvement_patterns: {
+            'high': 60,
+            'moderate': 30,
+            'minimal': 10
+          },
+          religious_accommodation_requests: 78,
+          cultural_barrier_indicators: []
+        }
+      };
+
+      setAnalytics(sampleAnalytics);
+    } catch (error) {
+      console.error('Error loading analytics:', error);
+    }
+  };
+
+  const handleCreateRecord = async () => {
+    setLoading(true);
+    try {
+      // Simulate record creation
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const newRecord: MedicalRecord = {
+        id: `emr_${Date.now()}`,
+        patient_id: newRecordForm.patient_id,
+        facility_id: currentFacilityId,
+        provider_id: currentUserId,
+        record_type: newRecordForm.record_type,
+        record_date: new Date(),
+        title: newRecordForm.title,
+        description: newRecordForm.description,
+        status: RecordStatus.DRAFT,
+        confidentiality_level: 'confidential' as any,
+        language: language,
+        version: 1,
+        metadata: {
+          facility_name: 'Clinique SahaCare',
+          department: 'Médecine Générale',
+          coding_system: {
+            icd_10_codes: [],
+            snomed_codes: [],
+            loinc_codes: [],
+            cpt_codes: [],
+            local_codes: []
+          },
+          tags: [],
+          keywords: [],
+          urgency_level: newRecordForm.urgency_level,
+          follow_up_required: false
+        },
+        content: newRecordForm.content,
+        attachments: [],
+        digital_signature: {
+          signature_id: '',
+          signer_id: currentUserId,
+          signer_name: 'Current User',
+          signer_role: userRole,
+          signature_date: new Date(),
+          signature_method: 'digital_certificate' as any,
+          certificate_details: {
+            issuer: 'Niger Health Ministry CA',
+            serial_number: '12345',
+            valid_from: new Date(),
+            valid_until: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+            thumbprint: 'abc123'
+          },
+          hash_algorithm: 'SHA-256',
+          signature_hash: '',
+          verification_status: 'pending' as any
+        },
+        audit_trail: [],
+        access_permissions: [],
+        retention_policy: {
+          policy_id: 'niger_healthcare_retention',
+          retention_period_years: 7,
+          destruction_date: new Date(Date.now() + 7 * 365 * 24 * 60 * 60 * 1000),
+          legal_hold: false,
+          compliance_requirements: ['Niger Healthcare Data Protection Act'],
+          archive_requirements: {
+            archive_after_years: 2,
+            archive_location: 'local_storage' as any,
+            format_migration_schedule: 'annual',
+            integrity_check_frequency: 'monthly'
+          },
+          destruction_method: 'secure_delete' as any,
+          certified_destruction: true
+        },
+        created_at: new Date(),
+        updated_at: new Date()
+      };
+
+      setMedicalRecords(prev => [newRecord, ...prev]);
+      setShowNewRecordForm(false);
+      
+      // Reset form
+      setNewRecordForm({
+        patient_id: selectedPatientId || '',
+        record_type: MedicalRecordType.CONSULTATION_NOTE,
+        title: '',
+        description: '',
+        urgency_level: UrgencyLevel.ROUTINE,
+        content: {}
+      });
+
+    } catch (error) {
+      console.error('Error creating medical record:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredRecords = medicalRecords.filter(record => {
+    if (searchTerm && !record.title.toLowerCase().includes(searchTerm.toLowerCase()) && 
+        !record.description.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return false;
+    }
+    if (searchCriteria.record_types && !searchCriteria.record_types.includes(record.record_type)) {
+      return false;
+    }
+    if (searchCriteria.status && !searchCriteria.status.includes(record.status)) {
+      return false;
+    }
+    return true;
+  });
+
+  const getRecordTypeLabel = (type: MedicalRecordType) => {
+    const labels: Record<MedicalRecordType, string> = {
+      [MedicalRecordType.CONSULTATION_NOTE]: language === SupportedLanguage.HAUSA ? 'Bayanin Consultation' : 'Note de Consultation',
+      [MedicalRecordType.DIAGNOSIS]: language === SupportedLanguage.HAUSA ? 'Gano Cutar' : 'Diagnostic',
+      [MedicalRecordType.PRESCRIPTION]: language === SupportedLanguage.HAUSA ? 'Takarda Magani' : 'Ordonnance',
+      [MedicalRecordType.LAB_RESULT]: language === SupportedLanguage.HAUSA ? 'Sakamakon Gwaji' : 'Résultat de Laboratoire',
+      [MedicalRecordType.VITAL_SIGNS]: language === SupportedLanguage.HAUSA ? 'Alamun Rai' : 'Signes Vitaux',
+      [MedicalRecordType.VACCINATION_RECORD]: language === SupportedLanguage.HAUSA ? 'Tarihin Allura' : 'Dossier de Vaccination'
+    } as any;
+    return labels[type] || type;
+  };
+
+  const getStatusColor = (status: RecordStatus) => {
+    switch (status) {
+      case RecordStatus.ACTIVE: return 'text-green-600 bg-green-100';
+      case RecordStatus.DRAFT: return 'text-yellow-600 bg-yellow-100';
+      case RecordStatus.CANCELLED: return 'text-red-600 bg-red-100';
+      case RecordStatus.ARCHIVED: return 'text-gray-600 bg-gray-100';
+      default: return 'text-blue-600 bg-blue-100';
+    }
+  };
+
+  const getUrgencyColor = (urgency: UrgencyLevel) => {
+    switch (urgency) {
+      case UrgencyLevel.CRITICAL: return 'text-red-600 bg-red-100';
+      case UrgencyLevel.EMERGENT: return 'text-orange-600 bg-orange-100';
+      case UrgencyLevel.URGENT: return 'text-yellow-600 bg-yellow-100';
+      case UrgencyLevel.ROUTINE: return 'text-green-600 bg-green-100';
+      default: return 'text-gray-600 bg-gray-100';
+    }
+  };
+
+  return (
+    <div className="emr-interface p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">{t.title}</h1>
+        <p className="text-gray-600">
+          {language === SupportedLanguage.HAUSA 
+            ? 'Sarrafa littattafan lafiya na dijital tare da bin dokokin Nijar'
+            : 'Gestion des dossiers de santé numériques avec conformité Niger'
+          }
+        </p>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="mb-6 border-b border-gray-200">
+        <nav className="-mb-px flex space-x-8">
+          {[
+            { key: 'records', label: t.medicalRecords, icon: '📋' },
+            { key: 'history', label: t.patientHistory, icon: '📜' },
+            { key: 'documents', label: t.documents, icon: '📎' },
+            { key: 'vitals', label: t.vitalSigns, icon: '💓' },
+            { key: 'analytics', label: t.analytics, icon: '📊' },
+            { key: 'create', label: t.createRecord, icon: '➕' }
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key as any)}
+              className={`py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap ${
+                activeTab === tab.key
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <span className="mr-2">{tab.icon}</span>
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Content based on active tab */}
+      {activeTab === 'records' && (
+        <div className="space-y-6">
+          {/* Search and Filters */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <input
+                type="text"
+                placeholder={language === SupportedLanguage.HAUSA ? 'Nemo littattafai...' : 'Rechercher dossiers...'}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+              
+              <select
+                onChange={(e) => setSearchCriteria({
+                  ...searchCriteria,
+                  record_types: e.target.value ? [e.target.value as MedicalRecordType] : undefined
+                })}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">{t.recordType}</option>
+                <option value={MedicalRecordType.CONSULTATION_NOTE}>
+                  {getRecordTypeLabel(MedicalRecordType.CONSULTATION_NOTE)}
+                </option>
+                <option value={MedicalRecordType.DIAGNOSIS}>
+                  {getRecordTypeLabel(MedicalRecordType.DIAGNOSIS)}
+                </option>
+                <option value={MedicalRecordType.PRESCRIPTION}>
+                  {getRecordTypeLabel(MedicalRecordType.PRESCRIPTION)}
+                </option>
+              </select>
+
+              <select
+                onChange={(e) => setSearchCriteria({
+                  ...searchCriteria,
+                  status: e.target.value ? [e.target.value as RecordStatus] : undefined
+                })}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">{t.status}</option>
+                <option value={RecordStatus.ACTIVE}>
+                  {language === SupportedLanguage.HAUSA ? 'Mai aiki' : 'Actif'}
+                </option>
+                <option value={RecordStatus.DRAFT}>
+                  {language === SupportedLanguage.HAUSA ? 'Daftari' : 'Brouillon'}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          {/* Records List */}
+          <div className="space-y-4">
+            {loading ? (
+              <div className="flex justify-center items-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <span className="ml-3 text-gray-600">
+                  {language === SupportedLanguage.HAUSA ? 'Ana daukar bayanai...' : 'Chargement des données...'}
+                </span>
+              </div>
+            ) : (
+              filteredRecords.map((record) => (
+                <div key={record.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1">
+                      <div className="flex items-center mb-2">
+                        <h3 className="text-xl font-semibold text-gray-900">{record.title}</h3>
+                        <span className={`ml-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(record.status)}`}>
+                          {record.status}
+                        </span>
+                        <span className={`ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getUrgencyColor(record.metadata.urgency_level)}`}>
+                          {record.metadata.urgency_level}
+                        </span>
+                      </div>
+                      
+                      <p className="text-gray-600 mb-3">{record.description}</p>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-500">
+                        <div>
+                          <strong>{t.recordType}:</strong> {getRecordTypeLabel(record.record_type)}
+                        </div>
+                        <div>
+                          <strong>{t.recordDate}:</strong> {record.record_date.toLocaleDateString()}
+                        </div>
+                        <div>
+                          <strong>{t.provider}:</strong> {record.digital_signature.signer_name}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="ml-6">
+                      <button
+                        onClick={() => {
+                          setSelectedRecord(record);
+                          setShowRecordDetails(true);
+                        }}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      >
+                        {language === SupportedLanguage.HAUSA ? 'Duba Bayani' : 'Voir Détails'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Vital Signs Preview */}
+                  {record.content.vital_signs && (
+                    <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                      <h4 className="font-medium mb-2">{t.vitalSigns}:</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <span className="font-medium">{t.bloodPressure}:</span> 
+                          {record.content.vital_signs.systolic_bp}/{record.content.vital_signs.diastolic_bp} mmHg
+                        </div>
+                        <div>
+                          <span className="font-medium">{t.heartRate}:</span> 
+                          {record.content.vital_signs.heart_rate} bpm
+                        </div>
+                        <div>
+                          <span className="font-medium">{t.temperature}:</span> 
+                          {record.content.vital_signs.temperature}°C
+                        </div>
+                        <div>
+                          <span className="font-medium">{t.weight}:</span> 
+                          {record.content.vital_signs.weight} kg
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'history' && patientHistory && (
+        <div className="space-y-6">
+          {/* Patient Summary */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-4">
+              {language === SupportedLanguage.HAUSA ? 'Takamaicin Tarihin Majiyyaci' : 'Résumé de l\'Historique Patient'}
+            </h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="font-medium mb-2">{t.chronicConditions}</h3>
+                <ul className="space-y-2">
+                  {patientHistory.chronic_conditions.map((condition, index) => (
+                    <li key={index} className="flex items-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        condition.severity === SeverityLevel.SEVERE ? 'bg-red-100 text-red-800' :
+                        condition.severity === SeverityLevel.MODERATE ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-green-100 text-green-800'
+                      }`}>
+                        {condition.name}
+                      </span>
+                      <span className="ml-2 text-sm text-gray-500">({condition.status})</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-2">{t.allergies}</h3>
+                <ul className="space-y-2">
+                  {patientHistory.allergies.map((allergy, index) => (
+                    <li key={index} className="flex items-center">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        allergy.severity === SeverityLevel.SEVERE ? 'bg-red-100 text-red-800' :
+                        'bg-orange-100 text-orange-800'
+                      }`}>
+                        {allergy.allergen}
+                      </span>
+                      <span className="ml-2 text-sm text-gray-500">({allergy.allergy_type})</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Current Medications */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-4">{t.medications}</h2>
+            <div className="space-y-4">
+              {patientHistory.medications.map((medication, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-medium">{medication.name}</h3>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      medication.adherence_status === 'excellent' ? 'bg-green-100 text-green-800' :
+                      medication.adherence_status === 'good' ? 'bg-blue-100 text-blue-800' :
+                      'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {medication.adherence_status}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-2">
+                    <strong>
+                      {language === SupportedLanguage.HAUSA ? 'Girma:' : 'Dosage:'}
+                    </strong> {medication.dosage} - {medication.frequency}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    <strong>
+                      {language === SupportedLanguage.HAUSA ? 'Don:' : 'Pour:'}
+                    </strong> {medication.indication}
+                  </p>
+                  {medication.cultural_considerations && (
+                    <p className="text-sm text-blue-600 mt-2">
+                      <strong>
+                        {language === SupportedLanguage.HAUSA ? 'Daidaitawar Al\'ada:' : 'Considérations Culturelles:'}
+                      </strong> {medication.cultural_considerations}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Cultural Considerations */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-4">
+              {language === SupportedLanguage.HAUSA ? 'Daidaitawar Al\'ada' : 'Considérations Culturelles'}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="font-medium mb-2">
+                  {language === SupportedLanguage.HAUSA ? 'Harshen Da Ake So' : 'Préférence Linguistique'}
+                </h3>
+                <p className="text-sm text-gray-600">{patientHistory.cultural_considerations.preferred_language}</p>
+                
+                <h3 className="font-medium mb-2 mt-4">
+                  {language === SupportedLanguage.HAUSA ? 'Takurawa na Addini' : 'Restrictions Religieuses'}
+                </h3>
+                <ul className="text-sm text-gray-600">
+                  {patientHistory.cultural_considerations.religious_dietary_restrictions.map((restriction, index) => (
+                    <li key={index}>• {restriction}</li>
+                  ))}
+                </ul>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-2">
+                  {language === SupportedLanguage.HAUSA ? 'Amfani da Maganin Gargajiya' : 'Usage Médecine Traditionnelle'}
+                </h3>
+                <p className="text-sm text-gray-600">
+                  {patientHistory.cultural_considerations.traditional_medicine_use ? 
+                    (language === SupportedLanguage.HAUSA ? 'I' : 'Oui') : 
+                    (language === SupportedLanguage.HAUSA ? 'A\'a' : 'Non')
+                  }
+                </p>
+                
+                {patientHistory.cultural_considerations.traditional_healers_consulted.length > 0 && (
+                  <div className="mt-4">
+                    <h3 className="font-medium mb-2">
+                      {language === SupportedLanguage.HAUSA ? 'Masu Warkar da Gargajiya' : 'Guérisseurs Traditionnels'}
+                    </h3>
+                    {patientHistory.cultural_considerations.traditional_healers_consulted.map((healer, index) => (
+                      <div key={index} className="text-sm text-gray-600 mb-2">
+                        <strong>{healer.healer_name}</strong> - {healer.specialization}
+                        <br />
+                        <span className="text-xs">
+                          {language === SupportedLanguage.HAUSA ? 'Wurin da ake' : 'Dernière consultation'}: {healer.last_consultation.toLocaleDateString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'analytics' && analytics && (
+        <div className="space-y-6">
+          {/* Key Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Jimlar Littattafai' : 'Total Dossiers'}
+              </h3>
+              <p className="text-3xl font-bold text-blue-600">{analytics.total_records.toLocaleString()}</p>
+            </div>
+            
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Majiyyata' : 'Patients'}
+              </h3>
+              <p className="text-3xl font-bold text-green-600">{analytics.patient_demographics.total_patients.toLocaleString()}</p>
+            </div>
+            
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Cikakken Bayana' : 'Complétude des Données'}
+              </h3>
+              <p className="text-3xl font-bold text-yellow-600">{analytics.quality_metrics.completeness_score}%</p>
+            </div>
+            
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h3 className="text-lg font-semibold mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Daidaito' : 'Conformité'}
+              </h3>
+              <p className="text-3xl font-bold text-purple-600">{analytics.quality_metrics.signature_compliance_rate}%</p>
+            </div>
+          </div>
+
+          {/* Most Common Diagnoses */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-4">
+              {language === SupportedLanguage.HAUSA ? 'Cututtukan Da Suka Fi Yawa' : 'Diagnostics les Plus Fréquents'}
+            </h2>
+            <div className="space-y-4">
+              {analytics.most_common_diagnoses.map((diagnosis, index) => (
+                <div key={index} className="flex items-center justify-between border-b pb-2">
+                  <div>
+                    <h3 className="font-medium">{diagnosis.diagnosis_description}</h3>
+                    <p className="text-sm text-gray-500">Code: {diagnosis.diagnosis_code}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-lg">{diagnosis.frequency}</p>
+                    <p className="text-sm text-gray-500">{diagnosis.percentage}%</p>
+                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                      diagnosis.trend === 'increasing' ? 'bg-red-100 text-red-800' :
+                      diagnosis.trend === 'decreasing' ? 'bg-green-100 text-green-800' :
+                      'bg-gray-100 text-gray-800'
+                    }`}>
+                      {diagnosis.trend}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Cultural Insights */}
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-4">
+              {language === SupportedLanguage.HAUSA ? 'Bayanan Al\'ada' : 'Aperçus Culturels'}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="font-medium mb-3">
+                  {language === SupportedLanguage.HAUSA ? 'Zabin Harshe' : 'Préférences Linguistiques'}
+                </h3>
+                <div className="space-y-2">
+                  {Object.entries(analytics.cultural_insights.language_preference_trends).map(([lang, percentage]) => (
+                    <div key={lang} className="flex items-center justify-between">
+                      <span className="capitalize">{lang}</span>
+                      <span className="font-medium">{percentage}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-3">
+                  {language === SupportedLanguage.HAUSA ? 'Amfani da Maganin Gargajiya' : 'Usage Médecine Traditionnelle'}
+                </h3>
+                <div className="text-center">
+                  <p className="text-3xl font-bold text-green-600">{analytics.cultural_insights.traditional_medicine_usage_rate}%</p>
+                  <p className="text-sm text-gray-500">
+                    {language === SupportedLanguage.HAUSA ? 'Na majiyyata' : 'des patients'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'create' && (
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h2 className="text-xl font-semibold mb-4">{t.createRecord}</h2>
+          
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {language === SupportedLanguage.HAUSA ? 'ID na Majiyyaci' : 'ID du Patient'}
+                </label>
+                <input
+                  type="text"
+                  value={newRecordForm.patient_id}
+                  onChange={(e) => setNewRecordForm({...newRecordForm, patient_id: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder={selectedPatientId || ''}
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  {t.recordType}
+                </label>
+                <select
+                  value={newRecordForm.record_type}
+                  onChange={(e) => setNewRecordForm({...newRecordForm, record_type: e.target.value as MedicalRecordType})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value={MedicalRecordType.CONSULTATION_NOTE}>
+                    {getRecordTypeLabel(MedicalRecordType.CONSULTATION_NOTE)}
+                  </option>
+                  <option value={MedicalRecordType.DIAGNOSIS}>
+                    {getRecordTypeLabel(MedicalRecordType.DIAGNOSIS)}
+                  </option>
+                  <option value={MedicalRecordType.PRESCRIPTION}>
+                    {getRecordTypeLabel(MedicalRecordType.PRESCRIPTION)}
+                  </option>
+                  <option value={MedicalRecordType.VITAL_SIGNS}>
+                    {getRecordTypeLabel(MedicalRecordType.VITAL_SIGNS)}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Taken Littafi' : 'Titre du Dossier'}
+              </label>
+              <input
+                type="text"
+                value={newRecordForm.title}
+                onChange={(e) => setNewRecordForm({...newRecordForm, title: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {language === SupportedLanguage.HAUSA ? 'Bayanin Littafi' : 'Description'}
+              </label>
+              <textarea
+                value={newRecordForm.description}
+                onChange={(e) => setNewRecordForm({...newRecordForm, description: e.target.value})}
+                rows={4}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {t.urgency}
+              </label>
+              <select
+                value={newRecordForm.urgency_level}
+                onChange={(e) => setNewRecordForm({...newRecordForm, urgency_level: e.target.value as UrgencyLevel})}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value={UrgencyLevel.ROUTINE}>
+                  {language === SupportedLanguage.HAUSA ? 'Na yau da kullun' : 'Routine'}
+                </option>
+                <option value={UrgencyLevel.URGENT}>
+                  {language === SupportedLanguage.HAUSA ? 'Mai muhimmanci' : 'Urgent'}
+                </option>
+                <option value={UrgencyLevel.EMERGENT}>
+                  {language === SupportedLanguage.HAUSA ? 'Gaggawa' : 'Urgence'}
+                </option>
+                <option value={UrgencyLevel.CRITICAL}>
+                  {language === SupportedLanguage.HAUSA ? 'Mai tsanani' : 'Critique'}
+                </option>
+              </select>
+            </div>
+
+            {/* Content Fields Based on Record Type */}
+            {newRecordForm.record_type === MedicalRecordType.CONSULTATION_NOTE && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {language === SupportedLanguage.HAUSA ? 'Abin da ya kawo majiyyaci' : 'Motif de consultation'}
+                  </label>
+                  <textarea
+                    value={newRecordForm.content.chief_complaint || ''}
+                    onChange={(e) => setNewRecordForm({
+                      ...newRecordForm,
+                      content: {...newRecordForm.content, chief_complaint: e.target.value}
+                    })}
+                    rows={2}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {language === SupportedLanguage.HAUSA ? 'Tarihin cutar' : 'Histoire de la maladie actuelle'}
+                  </label>
+                  <textarea
+                    value={newRecordForm.content.history_of_present_illness || ''}
+                    onChange={(e) => setNewRecordForm({
+                      ...newRecordForm,
+                      content: {...newRecordForm.content, history_of_present_illness: e.target.value}
+                    })}
+                    rows={3}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {language === SupportedLanguage.HAUSA ? 'Binciken jiki' : 'Examen physique'}
+                  </label>
+                  <textarea
+                    value={newRecordForm.content.physical_examination || ''}
+                    onChange={(e) => setNewRecordForm({
+                      ...newRecordForm,
+                      content: {...newRecordForm.content, physical_examination: e.target.value}
+                    })}
+                    rows={3}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={() => {
+                  setShowNewRecordForm(false);
+                  setActiveTab('records');
+                }}
+                className="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"
+              >
+                {language === SupportedLanguage.HAUSA ? 'Soke' : 'Annuler'}
+              </button>
+              <button
+                onClick={handleCreateRecord}
+                disabled={loading || !newRecordForm.title || !newRecordForm.patient_id}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                {loading ? 
+                  (language === SupportedLanguage.HAUSA ? 'Ana kirkira...' : 'Création...') :
+                  (language === SupportedLanguage.HAUSA ? 'Kirkiro Littafi' : 'Créer Dossier')
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Record Details Modal */}
+      {showRecordDetails && selectedRecord && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-4xl max-h-90vh overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold">{selectedRecord.title}</h2>
+              <button
+                onClick={() => {
+                  setShowRecordDetails(false);
+                  setSelectedRecord(null);
+                }}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div><strong>{t.recordType}:</strong> {getRecordTypeLabel(selectedRecord.record_type)}</div>
+                <div><strong>{t.recordDate}:</strong> {selectedRecord.record_date.toLocaleString()}</div>
+                <div><strong>{t.provider}:</strong> {selectedRecord.digital_signature.signer_name}</div>
+                <div><strong>{t.status}:</strong> 
+                  <span className={`ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(selectedRecord.status)}`}>
+                    {selectedRecord.status}
+                  </span>
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-2">
+                  {language === SupportedLanguage.HAUSA ? 'Bayanin' : 'Description'}
+                </h3>
+                <p className="text-gray-700">{selectedRecord.description}</p>
+              </div>
+              
+              {selectedRecord.content.chief_complaint && (
+                <div>
+                  <h3 className="font-medium mb-2">
+                    {language === SupportedLanguage.HAUSA ? 'Abin da ya kawo majiyyaci' : 'Motif de consultation'}
+                  </h3>
+                  <p className="text-gray-700">{selectedRecord.content.chief_complaint}</p>
+                </div>
+              )}
+              
+              {selectedRecord.content.vital_signs && (
+                <div>
+                  <h3 className="font-medium mb-2">{t.vitalSigns}</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                    <div>
+                      <span className="font-medium">{t.bloodPressure}:</span><br />
+                      {selectedRecord.content.vital_signs.systolic_bp}/{selectedRecord.content.vital_signs.diastolic_bp} mmHg
+                    </div>
+                    <div>
+                      <span className="font-medium">{t.heartRate}:</span><br />
+                      {selectedRecord.content.vital_signs.heart_rate} bpm
+                    </div>
+                    <div>
+                      <span className="font-medium">{t.temperature}:</span><br />
+                      {selectedRecord.content.vital_signs.temperature}°C
+                    </div>
+                    <div>
+                      <span className="font-medium">{t.weight}:</span><br />
+                      {selectedRecord.content.vital_signs.weight} kg
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <div className="border-t pt-4">
+                <h3 className="font-medium mb-2">
+                  {language === SupportedLanguage.HAUSA ? 'Bayanan Sa Hannu' : 'Signature Numérique'}
+                </h3>
+                <div className="text-sm text-gray-600">
+                  <p><strong>
+                    {language === SupportedLanguage.HAUSA ? 'Mai sa hannu' : 'Signataire'}:
+                  </strong> {selectedRecord.digital_signature.signer_name}</p>
+                  <p><strong>
+                    {language === SupportedLanguage.HAUSA ? 'Ranar sa hannu' : 'Date de signature'}:
+                  </strong> {selectedRecord.digital_signature.signature_date.toLocaleString()}</p>
+                  <p><strong>
+                    {language === SupportedLanguage.HAUSA ? 'Yanayin tabbaci' : 'Statut de vérification'}:
+                  </strong> {selectedRecord.digital_signature.verification_status}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ElectronicMedicalRecords;

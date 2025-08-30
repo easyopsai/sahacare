@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { UserRole } from '@sahacare/shared-types';
 import NetworkStatusIndicator from './components/NetworkStatusIndicator';
+import APIHealthDashboard from './components/APIHealthDashboard';
 import WeekGlanceView from './components/WeekGlanceView';
 import PatientSearchInterface from './components/PatientSearchInterface';
-import USSDScreen from './components/USSDScreen';
+import SimpleUSSDInterface from './components/SimpleUSSDInterface';
 import BilingualForm from './components/BilingualForm';
 import CalendarView from './components/CalendarView';
 import MobileMoneyPayment from './components/MobileMoneyPayment';
@@ -14,7 +16,11 @@ import DoctorScheduleManager from './components/DoctorScheduleManager';
 import SimpleDoctorSchedule from './components/SimpleDoctorSchedule';
 import AppointmentDashboard from './components/AppointmentDashboard';
 import ServicePricingAdmin from './components/ServicePricingAdmin';
+import CulturalSchedulingDashboard from './components/CulturalSchedulingDashboard';
+import PatientManagementDashboard from './components/PatientManagementDashboard';
+// import ProviderNetworkDirectory from './components/ProviderNetworkDirectory'; // Temporarily disabled due to compilation issues
 import { getServicePrice, getServiceDisplayName } from './utils/servicePricing';
+import './styles/PatientManagementDashboard.css';
 
 interface AppState {
   currentLanguage: 'hausa' | 'french';
@@ -22,7 +28,7 @@ interface AppState {
   offlineModeEnabled: boolean;
   appointments: any[];
   selectedPatient: any | null;
-  userRole: 'admin' | 'manager' | 'receptionist' | 'doctor';
+  userRole: UserRole;
 }
 
 const App: React.FC = () => {
@@ -35,7 +41,7 @@ const App: React.FC = () => {
     userRole: 'admin' // For demo purposes - in real app this would come from authentication
   });
 
-  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'ussd-test' | 'appointments' | 'calendar' | 'payments' | 'print' | 'schedule' | 'admin'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'ussd-test' | 'appointments' | 'calendar' | 'payments' | 'print' | 'schedule' | 'admin' | 'monitoring' | 'cultural' | 'providers' | 'emr'>('dashboard');
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
   const [showPatientWizard, setShowPatientWizard] = useState(false);
   const [selectedAppointmentForModal, setSelectedAppointmentForModal] = useState<any>(null);
@@ -423,6 +429,17 @@ const App: React.FC = () => {
                 </button>
 
                 <button
+                  onClick={() => setCurrentView('cultural')}
+                  className={`inline-flex items-center px-2 sm:px-3 pt-1 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
+                    currentView === 'cultural'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  ☪️ {appState.currentLanguage === 'hausa' ? 'Al\'ada' : 'Culturel'}
+                </button>
+
+                <button
                   onClick={() => setCurrentView('payments')}
                   className={`inline-flex items-center px-2 sm:px-3 pt-1 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
                     currentView === 'payments'
@@ -453,6 +470,39 @@ const App: React.FC = () => {
                   }`}
                 >
                   📱 USSD
+                </button>
+
+                <button
+                  onClick={() => setCurrentView('monitoring')}
+                  className={`inline-flex items-center px-2 sm:px-3 pt-1 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
+                    currentView === 'monitoring'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  📊 {appState.currentLanguage === 'hausa' ? 'Dubawar API' : 'Monitoring'}
+                </button>
+
+                <button
+                  onClick={() => setCurrentView('providers')}
+                  className={`inline-flex items-center px-2 sm:px-3 pt-1 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
+                    currentView === 'providers'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  🏥 {appState.currentLanguage === 'hausa' ? 'Cibiyoyi' : 'Réseau'}
+                </button>
+
+                <button
+                  onClick={() => setCurrentView('emr')}
+                  className={`inline-flex items-center px-2 sm:px-3 pt-1 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap ${
+                    currentView === 'emr'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  📋 {appState.currentLanguage === 'hausa' ? 'Littafai' : 'EMR'}
                 </button>
 
                 <button
@@ -509,17 +559,10 @@ const App: React.FC = () => {
         )}
 
         {currentView === 'patients' && (
-          <PatientSearchInterface
-            onPatientSelect={handlePatientSelect}
-            onNewPatient={handleNewPatient}
-            onPatientUpdate={handlePatientUpdate}
+          <PatientManagementDashboard
             currentLanguage={appState.currentLanguage}
-            showFamilyRelationships={true}
-            allowVoiceSearch={true}
-            recentPatientsLimit={5}
-            searchMode="appointment-booking"
-            userRole="receptionist"
-            canEditPatients={true}
+            userRole={appState.userRole}
+            onPatientSelect={handlePatientSelect}
           />
         )}
 
@@ -711,48 +754,171 @@ const App: React.FC = () => {
         )}
 
         {currentView === 'ussd-test' && (
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold mb-4 text-center">
-              {appState.currentLanguage === 'hausa' 
-                ? 'Gwajin USSD na SahaCare' 
-                : 'Test USSD SahaCare'
-              }
-            </h2>
-            <p className="text-gray-600 mb-6 text-center">
-              {appState.currentLanguage === 'hausa'
-                ? 'Wannan shi ne gwajin tsarin USSD na Niger (*99#)'
-                : 'Ceci est un test du système USSD Niger (*99#)'
-              }
-            </p>
-            
-            <USSDScreen
-              screenType="menu"
-              title="SAHACARE *99#"
-              content={appState.currentLanguage === 'hausa' 
-                ? "Barka da zuwa SahaCare!\nZaɓi abin da kuke bukata:"
-                : "Bienvenue sur SahaCare!\nChoisissez votre service:"
-              }
-              menuOptions={[
-                {
-                  number: 1,
-                  text: appState.currentLanguage === 'hausa' ? 'Ajiye Aloka' : 'Prendre RDV',
-                  action: () => console.log('Book appointment')
-                },
-                {
-                  number: 2,
-                  text: appState.currentLanguage === 'hausa' ? 'Duba Aloka' : 'Voir RDV',
-                  action: () => console.log('View appointment')
-                },
-                {
-                  number: 3,
-                  text: appState.currentLanguage === 'hausa' ? 'Biyan Kudi' : 'Paiement',
-                  action: () => console.log('Payment')
-                }
-              ]}
-              sessionTimeRemaining={85}
+          <SimpleUSSDInterface
+            currentLanguage={appState.currentLanguage}
+          />
+        )}
+
+        {currentView === 'monitoring' && (
+          <div className="space-y-6">
+            <APIHealthDashboard
               currentLanguage={appState.currentLanguage}
-              networkDelay={appState.networkStatus === 'slow' ? 2000 : 500}
             />
+          </div>
+        )}
+
+        {currentView === 'cultural' && (
+          <div className="space-y-6">
+            <CulturalSchedulingDashboard
+              selectedDate={selectedCalendarDate}
+              region='niamey'
+              language={appState.currentLanguage}
+              permissions={{
+                canViewPrayerTimes: true,
+                canModifySettings: appState.userRole === 'admin',
+                canViewInsights: true,
+                canExportData: appState.userRole === 'admin' || appState.userRole === 'manager'
+              }}
+            />
+          </div>
+        )}
+
+        {currentView === 'providers' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                🏥 Provider Network Directory
+              </h2>
+              <p className="text-gray-600 mb-4">
+                {appState.currentLanguage === 'hausa' 
+                  ? 'Tsarin haɗin cibiyoyin kiwon lafiya na Niger'
+                  : 'Répertoire du réseau de prestataires de santé du Niger'
+                }
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-900 mb-2">
+                    👨‍⚕️ {appState.currentLanguage === 'hausa' ? 'Likitoci' : 'Médecins'}
+                  </h3>
+                  <p className="text-sm text-blue-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Bincika cibiyoyin likitoci'
+                      : 'Recherche dans le réseau médical'
+                    }
+                  </p>
+                </div>
+                
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-green-900 mb-2">
+                    🔄 {appState.currentLanguage === 'hausa' ? 'Turawa Majiyyata' : 'Références'}
+                  </h3>
+                  <p className="text-sm text-green-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Tura majiyyata zuwa wani cibiya'
+                      : 'Système de références entre établissements'
+                    }
+                  </p>
+                </div>
+                
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-purple-900 mb-2">
+                    📊 {appState.currentLanguage === 'hausa' ? 'Kididdigar Cibiya' : 'Statistiques'}
+                  </h3>
+                  <p className="text-sm text-purple-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Kididdigar cibiyoyin lafiya'
+                      : 'Statistiques du réseau de santé'
+                    }
+                  </p>
+                </div>
+              </div>
+              
+              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <h4 className="font-semibold text-yellow-900 mb-2">
+                  🔧 {appState.currentLanguage === 'hausa' ? 'Ana Gyarawa' : 'En Développement'}
+                </h4>
+                <p className="text-sm text-yellow-800">
+                  {appState.currentLanguage === 'hausa' 
+                    ? '⚡ Ana shirya cikakken tsarin haɗin cibiyoyin kiwon lafiya...'
+                    : '⚡ Système de réseau de prestataires complet en préparation...'
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentView === 'emr' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                📋 Electronic Medical Records (EMR)
+              </h2>
+              <p className="text-gray-600 mb-4">
+                {appState.currentLanguage === 'hausa' 
+                  ? 'Tsarin sarrafa littattafan lafiya na dijital don Nijar'
+                  : 'Système de gestion des dossiers médicaux électroniques pour le Niger'
+                }
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-900 mb-2">
+                    📋 {appState.currentLanguage === 'hausa' ? 'Littattafan Likita' : 'Dossiers Médicaux'}
+                  </h3>
+                  <p className="text-sm text-blue-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Sarrafa littattafan lafiya masu aminci'
+                      : 'Gestion sécurisée des dossiers de santé'
+                    }
+                  </p>
+                </div>
+                
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-green-900 mb-2">
+                    💓 {appState.currentLanguage === 'hausa' ? 'Alamun Rai' : 'Signes Vitaux'}
+                  </h3>
+                  <p className="text-sm text-green-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Bincike alamun rayuwar majiyyaci'
+                      : 'Suivi des signes vitaux des patients'
+                    }
+                  </p>
+                </div>
+                
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-purple-900 mb-2">
+                    🔒 {appState.currentLanguage === 'hausa' ? 'Tsaro da Daidaito' : 'Sécurité & Conformité'}
+                  </h3>
+                  <p className="text-sm text-purple-700">
+                    {appState.currentLanguage === 'hausa' 
+                      ? 'Bin dokokin kiwon lafiya na Nijar'
+                      : 'Conformité aux lois sanitaires du Niger'
+                    }
+                  </p>
+                </div>
+              </div>
+              
+              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <h4 className="font-semibold text-yellow-900 mb-2">
+                  🌍 {appState.currentLanguage === 'hausa' ? 'Daidaitawar Al\'ada' : 'Adaptation Culturelle'}
+                </h4>
+                <ul className="text-sm text-yellow-800 space-y-1">
+                  <li>• {appState.currentLanguage === 'hausa' ? 'Harsuna biyu (Hausa/Faransanci)' : 'Support bilingue (Hausa/Français)'}</li>
+                  <li>• {appState.currentLanguage === 'hausa' ? 'Daidaitawar lokacin salla' : 'Accommodation des heures de prière'}</li>
+                  <li>• {appState.currentLanguage === 'hausa' ? 'Haɗa maganin gargajiya' : 'Intégration médecine traditionnelle'}</li>
+                  <li>• {appState.currentLanguage === 'hausa' ? 'Kiyaye asirin majiyyaci' : 'Protection de la vie privée des patients'}</li>
+                </ul>
+              </div>
+              
+              <div className="mt-6 flex justify-center">
+                <span className="text-sm text-gray-500">
+                  {appState.currentLanguage === 'hausa' 
+                    ? '⚡ Ana shirya cikakken tsarin EMR...'
+                    : '⚡ Système EMR complet en préparation...'
+                  }
+                </span>
+              </div>
+            </div>
           </div>
         )}
 
