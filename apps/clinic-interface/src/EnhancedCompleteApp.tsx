@@ -48,9 +48,92 @@ const EnhancedCompleteApp: React.FC = () => {
   const [showPrescriptionForm, setShowPrescriptionForm] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  
+  // Patient management state
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [showPatientDetails, setShowPatientDetails] = useState(false);
+  const [showEditPatient, setShowEditPatient] = useState(false);
+  const [patientSearch, setPatientSearch] = useState('');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'M' | 'F'>('all');
+  const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+  
+  // Appointment management state
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [showAppointmentDetails, setShowAppointmentDetails] = useState(false);
+  const [showEditAppointment, setShowEditAppointment] = useState(false);
+  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  
+  // Prescription management state  
+  const [selectedPrescription, setSelectedPrescription] = useState<any | null>(null);
+  const [showPrescriptionDetails, setShowPrescriptionDetails] = useState(false);
+  const [showEditPrescription, setShowEditPrescription] = useState(false);
+  const [editingPrescription, setEditingPrescription] = useState<any | null>(null);
+  const [prescriptions, setPrescriptions] = useState<any[]>([
+    {
+      id: 'PRE240001',
+      patient: 'Aminatou Abdou',
+      doctor: 'Dr. Mamadou Diallo',
+      date: '2024-12-02 14:30',
+      medications: ['Paracétamol 500mg', 'Amoxicilline 250mg'],
+      status: 'pending'
+    },
+    {
+      id: 'PRE240002',
+      patient: 'Ibrahim Mahaman',
+      doctor: 'Dr. Fatima Ousmane',
+      date: '2024-12-02 11:15',
+      medications: ['Salbutamol inhaleur', 'Prednisolone 5mg'],
+      status: 'dispensed'
+    },
+    {
+      id: 'PRE240003',
+      patient: 'Zeinabou Issoufou',
+      doctor: 'Dr. Ali Hassan',
+      date: '2024-12-01 16:45',
+      medications: ['Metformine 500mg', 'Glibenclamide 5mg'],
+      status: 'dispensed'
+    }
+  ]);
 
-  // Enhanced mock data
-  const [patients] = useState<Patient[]>([
+  // Medication management state
+  interface Medication {
+    id: string;
+    name: string;
+    dosage: string;
+    type: 'tablet' | 'capsule' | 'syrup' | 'injection' | 'cream' | 'inhaler' | 'drops';
+    category: 'antibiotic' | 'painkiller' | 'antihistamine' | 'antihypertensive' | 'antidiabetic' | 'other';
+    stock: number;
+    price: number;
+    description?: string;
+  }
+
+  const [medications, setMedications] = useState<Medication[]>([
+    { id: 'MED001', name: 'Paracétamol', dosage: '500mg', type: 'tablet', category: 'painkiller', stock: 500, price: 50, description: 'Antalgique et antipyrétique' },
+    { id: 'MED002', name: 'Amoxicilline', dosage: '250mg', type: 'capsule', category: 'antibiotic', stock: 200, price: 150, description: 'Antibiotique à large spectre' },
+    { id: 'MED003', name: 'Amoxicilline', dosage: '500mg', type: 'capsule', category: 'antibiotic', stock: 180, price: 250, description: 'Antibiotique à large spectre' },
+    { id: 'MED004', name: 'Salbutamol', dosage: '100mcg', type: 'inhaler', category: 'other', stock: 50, price: 2500, description: 'Bronchodilatateur pour l\'asthme' },
+    { id: 'MED005', name: 'Prednisolone', dosage: '5mg', type: 'tablet', category: 'other', stock: 100, price: 75, description: 'Corticostéroïde anti-inflammatoire' },
+    { id: 'MED006', name: 'Metformine', dosage: '500mg', type: 'tablet', category: 'antidiabetic', stock: 300, price: 100, description: 'Antidiabétique oral' },
+    { id: 'MED007', name: 'Glibenclamide', dosage: '5mg', type: 'tablet', category: 'antidiabetic', stock: 150, price: 80, description: 'Hypoglycémiant oral' },
+    { id: 'MED008', name: 'Aspirine', dosage: '100mg', type: 'tablet', category: 'painkiller', stock: 400, price: 30, description: 'Antiagrégant plaquettaire' },
+    { id: 'MED009', name: 'Ibuprofène', dosage: '200mg', type: 'tablet', category: 'painkiller', stock: 250, price: 60, description: 'Anti-inflammatoire non stéroïdien' },
+    { id: 'MED010', name: 'Amlodipine', dosage: '5mg', type: 'tablet', category: 'antihypertensive', stock: 200, price: 120, description: 'Inhibiteur calcique pour l\'hypertension' },
+    { id: 'MED011', name: 'Losartan', dosage: '50mg', type: 'tablet', category: 'antihypertensive', stock: 180, price: 150, description: 'Antagoniste des récepteurs de l\'angiotensine' },
+    { id: 'MED012', name: 'Cétirizine', dosage: '10mg', type: 'tablet', category: 'antihistamine', stock: 120, price: 90, description: 'Antihistaminique H1' },
+    { id: 'MED013', name: 'Oméprazole', dosage: '20mg', type: 'capsule', category: 'other', stock: 160, price: 110, description: 'Inhibiteur de la pompe à protons' },
+    { id: 'MED014', name: 'Dexaméthasone', dosage: '4mg/ml', type: 'injection', category: 'other', stock: 80, price: 200, description: 'Corticostéroïde injectable' },
+    { id: 'MED015', name: 'Bétaméthasone', dosage: '0.1%', type: 'cream', category: 'other', stock: 60, price: 180, description: 'Corticostéroïde topique' }
+  ]);
+
+  // Medication management state
+  const [showMedicationForm, setShowMedicationForm] = useState(false);
+  const [showEditMedication, setShowEditMedication] = useState(false);
+  const [editingMedication, setEditingMedication] = useState<Medication | null>(null);
+  const [medicationSearch, setMedicationSearch] = useState('');
+  const [medicationCategoryFilter, setMedicationCategoryFilter] = useState<'all' | 'antibiotic' | 'painkiller' | 'antihistamine' | 'antihypertensive' | 'antidiabetic' | 'other'>('all');
+
+  // Enhanced mock data - now dynamic and updatable
+  const [patients, setPatients] = useState<Patient[]>([
     {
       id: '1',
       patientNumber: 'PAT240001',
@@ -123,7 +206,7 @@ const EnhancedCompleteApp: React.FC = () => {
     }
   ]);
 
-  const [appointments] = useState<Appointment[]>([
+  const [appointments, setAppointments] = useState<Appointment[]>([
     {
       id: '1',
       appointmentNumber: 'APT240001',
@@ -200,6 +283,235 @@ const EnhancedCompleteApp: React.FC = () => {
   const handleSuccess = (message: string) => {
     alert(message);
   };
+
+  // Patient management functions
+  const handleViewPatient = (patient: Patient) => {
+    setSelectedPatient(patient);
+    setShowPatientDetails(true);
+  };
+
+  const handleEditPatient = (patient: Patient) => {
+    setEditingPatient(patient);
+    setShowEditPatient(true);
+  };
+
+  const handleDeletePatient = (patient: Patient) => {
+    const confirmMessage = currentLanguage === 'french' 
+      ? `Êtes-vous sûr de vouloir supprimer le patient ${patient.firstName} ${patient.lastName}?`
+      : `Ka tabbatar da cewa kana so ka share majiyyaci ${patient.firstName} ${patient.lastName}?`;
+    
+    if (window.confirm(confirmMessage)) {
+      setPatients(prevPatients => prevPatients.filter(p => p.id !== patient.id));
+      const successMessage = currentLanguage === 'french'
+        ? `Patient ${patient.firstName} ${patient.lastName} supprimé avec succès`
+        : `An share majiyyaci ${patient.firstName} ${patient.lastName} cikin nasara`;
+      handleSuccess(successMessage);
+    }
+  };
+
+  const handleAddPatient = (patientData: Omit<Patient, 'id' | 'patientNumber'>) => {
+    const newId = (patients.length + 1).toString();
+    const newPatientNumber = `PAT${new Date().getFullYear()}${String(patients.length + 1).padStart(4, '0')}`;
+    
+    const newPatient: Patient = {
+      ...patientData,
+      id: newId,
+      patientNumber: newPatientNumber
+    };
+
+    setPatients(prevPatients => [...prevPatients, newPatient]);
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Patient ${newPatient.firstName} ${newPatient.lastName} ajouté avec succès (${newPatient.patientNumber})`
+      : `An kara majiyyaci ${newPatient.firstName} ${newPatient.lastName} cikin nasara (${newPatient.patientNumber})`;
+    handleSuccess(successMessage);
+  };
+
+  const handleUpdatePatient = (updatedPatient: Patient) => {
+    setPatients(prevPatients => 
+      prevPatients.map(p => p.id === updatedPatient.id ? updatedPatient : p)
+    );
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Patient ${updatedPatient.firstName} ${updatedPatient.lastName} modifié avec succès`
+      : `An gyara majiyyaci ${updatedPatient.firstName} ${updatedPatient.lastName} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  // Appointment management functions
+  const handleViewAppointment = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setShowAppointmentDetails(true);
+  };
+
+  const handleEditAppointment = (appointment: Appointment) => {
+    setEditingAppointment(appointment);
+    setShowEditAppointment(true);
+  };
+
+  const handleDeleteAppointment = (appointment: Appointment) => {
+    const confirmMessage = currentLanguage === 'french' 
+      ? `Êtes-vous sûr de vouloir supprimer le rendez-vous ${appointment.appointmentNumber}?`
+      : `Ka tabbatar da cewa kana so ka share aloka ${appointment.appointmentNumber}?`;
+    
+    if (window.confirm(confirmMessage)) {
+      setAppointments(prevAppointments => prevAppointments.filter(a => a.id !== appointment.id));
+      const successMessage = currentLanguage === 'french'
+        ? `Rendez-vous ${appointment.appointmentNumber} supprimé avec succès`
+        : `An share aloka ${appointment.appointmentNumber} cikin nasara`;
+      handleSuccess(successMessage);
+    }
+  };
+
+  const handleAddAppointment = (appointmentData: Omit<Appointment, 'id' | 'appointmentNumber'>) => {
+    const newId = (appointments.length + 1).toString();
+    const newAppointmentNumber = `APT${new Date().getFullYear()}${String(appointments.length + 1).padStart(4, '0')}`;
+    
+    const newAppointment: Appointment = {
+      ...appointmentData,
+      id: newId,
+      appointmentNumber: newAppointmentNumber
+    };
+
+    setAppointments(prevAppointments => [...prevAppointments, newAppointment]);
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Rendez-vous ${newAppointment.appointmentNumber} créé avec succès`
+      : `An kirkiro aloka ${newAppointment.appointmentNumber} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  const handleUpdateAppointment = (updatedAppointment: Appointment) => {
+    setAppointments(prevAppointments => 
+      prevAppointments.map(a => a.id === updatedAppointment.id ? updatedAppointment : a)
+    );
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Rendez-vous ${updatedAppointment.appointmentNumber} modifié avec succès`
+      : `An gyara aloka ${updatedAppointment.appointmentNumber} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  // Prescription management functions
+  const handleViewPrescription = (prescription: any) => {
+    setSelectedPrescription(prescription);
+    setShowPrescriptionDetails(true);
+  };
+
+  const handleEditPrescription = (prescription: any) => {
+    setEditingPrescription(prescription);
+    setShowEditPrescription(true);
+  };
+
+  const handleDeletePrescription = (prescription: any) => {
+    const confirmMessage = currentLanguage === 'french' 
+      ? `Êtes-vous sûr de vouloir supprimer l'ordonnance ${prescription.id}?`
+      : `Ka tabbatar da cewa kana so ka share magani ${prescription.id}?`;
+    
+    if (window.confirm(confirmMessage)) {
+      setPrescriptions(prevPrescriptions => prevPrescriptions.filter(p => p.id !== prescription.id));
+      const successMessage = currentLanguage === 'french'
+        ? `Ordonnance ${prescription.id} supprimée avec succès`
+        : `An share magani ${prescription.id} cikin nasara`;
+      handleSuccess(successMessage);
+    }
+  };
+
+  const handleAddPrescription = (prescriptionData: any) => {
+    const newId = `PRE${new Date().getFullYear()}${String(prescriptions.length + 1).padStart(4, '0')}`;
+    
+    const newPrescription = {
+      ...prescriptionData,
+      id: newId,
+      date: new Date().toISOString()
+    };
+
+    setPrescriptions(prevPrescriptions => [...prevPrescriptions, newPrescription]);
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Ordonnance ${newPrescription.id} créée avec succès`
+      : `An kirkiro magani ${newPrescription.id} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  const handleUpdatePrescription = (updatedPrescription: any) => {
+    setPrescriptions(prevPrescriptions => 
+      prevPrescriptions.map(p => p.id === updatedPrescription.id ? updatedPrescription : p)
+    );
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Ordonnance ${updatedPrescription.id} modifiée avec succès`
+      : `An gyara magani ${updatedPrescription.id} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  // Medication management functions
+  const handleViewMedication = (medication: Medication) => {
+    setEditingMedication(medication);
+    setShowEditMedication(true);
+  };
+
+  const handleAddMedication = (medicationData: Omit<Medication, 'id'>) => {
+    const newId = `MED${String(medications.length + 1).padStart(3, '0')}`;
+    
+    const newMedication: Medication = {
+      ...medicationData,
+      id: newId
+    };
+
+    setMedications(prevMedications => [...prevMedications, newMedication]);
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Médicament ${newMedication.name} ajouté avec succès`
+      : `An kara magani ${newMedication.name} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  const handleUpdateMedication = (updatedMedication: Medication) => {
+    setMedications(prevMedications => 
+      prevMedications.map(m => m.id === updatedMedication.id ? updatedMedication : m)
+    );
+    
+    const successMessage = currentLanguage === 'french'
+      ? `Médicament ${updatedMedication.name} modifié avec succès`
+      : `An gyara magani ${updatedMedication.name} cikin nasara`;
+    handleSuccess(successMessage);
+  };
+
+  const handleDeleteMedication = (medication: Medication) => {
+    const confirmMessage = currentLanguage === 'french'
+      ? `Êtes-vous sûr de vouloir supprimer le médicament ${medication.name}?`
+      : `Shin kun tabbata kuna son share magani ${medication.name}?`;
+      
+    if (window.confirm(confirmMessage)) {
+      setMedications(prevMedications => prevMedications.filter(m => m.id !== medication.id));
+      const successMessage = currentLanguage === 'french'
+        ? `Médicament ${medication.name} supprimé avec succès`
+        : `An share magani ${medication.name} cikin nasara`;
+      handleSuccess(successMessage);
+    }
+  };
+
+  const filteredMedications = medications.filter(medication => {
+    const matchesSearch = medicationSearch === '' || 
+      medication.name.toLowerCase().includes(medicationSearch.toLowerCase()) ||
+      medication.dosage.toLowerCase().includes(medicationSearch.toLowerCase());
+    
+    const matchesCategory = medicationCategoryFilter === 'all' || medication.category === medicationCategoryFilter;
+    
+    return matchesSearch && matchesCategory;
+  });
+
+  const filteredPatients = patients.filter(patient => {
+    const matchesSearch = patientSearch === '' || 
+      patient.firstName.toLowerCase().includes(patientSearch.toLowerCase()) ||
+      patient.lastName.toLowerCase().includes(patientSearch.toLowerCase()) ||
+      patient.patientNumber.toLowerCase().includes(patientSearch.toLowerCase());
+    
+    const matchesGender = genderFilter === 'all' || patient.gender === genderFilter;
+    
+    return matchesSearch && matchesGender;
+  });
 
   const handlePrint = (type: string, data: any) => {
     // Enhanced print functionality
@@ -651,7 +963,23 @@ const EnhancedCompleteApp: React.FC = () => {
         
         <form onSubmit={(e) => {
           e.preventDefault();
-          handleSuccess(currentLanguage === 'french' ? 'Patient enregistré avec succès!' : 'An yi rajista majiyyaci da nasara!');
+          const formData = new FormData(e.target as HTMLFormElement);
+          
+          const newPatientData = {
+            firstName: formData.get('firstName') as string,
+            lastName: formData.get('lastName') as string,
+            dateOfBirth: formData.get('dateOfBirth') as string,
+            gender: formData.get('gender') as 'M' | 'F',
+            phone: formData.get('phone') as string,
+            emergencyContact: formData.get('emergencyContact') as string,
+            address: formData.get('address') as string,
+            preferredLanguage: formData.get('preferredLanguage') as 'french' | 'hausa',
+            medicalHistory: formData.get('medicalHistory') as string || undefined,
+            allergies: formData.get('allergies') as string || undefined,
+            lastVisit: undefined
+          };
+          
+          handleAddPatient(newPatientData);
           setShowPatientForm(false);
         }}>
           <div style={{ display: 'grid', gap: '20px' }}>
@@ -668,6 +996,7 @@ const EnhancedCompleteApp: React.FC = () => {
                   </label>
                   <input
                     type="text"
+                    name="firstName"
                     required
                     style={{
                       width: '100%',
@@ -685,6 +1014,7 @@ const EnhancedCompleteApp: React.FC = () => {
                   </label>
                   <input
                     type="text"
+                    name="lastName"
                     required
                     style={{
                       width: '100%',
@@ -702,6 +1032,7 @@ const EnhancedCompleteApp: React.FC = () => {
                   </label>
                   <input
                     type="date"
+                    name="dateOfBirth"
                     required
                     max={new Date().toISOString().split('T')[0]}
                     style={{
@@ -719,6 +1050,7 @@ const EnhancedCompleteApp: React.FC = () => {
                     {currentLanguage === 'french' ? 'Genre *' : 'Jinsi *'}
                   </label>
                   <select
+                    name="gender"
                     required
                     style={{
                       width: '100%',
@@ -748,6 +1080,7 @@ const EnhancedCompleteApp: React.FC = () => {
                   </label>
                   <input
                     type="tel"
+                    name="phone"
                     required
                     placeholder="+227XXXXXXXX"
                     pattern="^\+227[0-9]{8}$"
@@ -767,6 +1100,7 @@ const EnhancedCompleteApp: React.FC = () => {
                   </label>
                   <input
                     type="tel"
+                    name="emergencyContact"
                     placeholder="+227XXXXXXXX"
                     pattern="^\+227[0-9]{8}$"
                     style={{
@@ -784,7 +1118,9 @@ const EnhancedCompleteApp: React.FC = () => {
                     {currentLanguage === 'french' ? 'Adresse complète' : 'Cikakken adireshi'}
                   </label>
                   <textarea
+                    name="address"
                     rows={3}
+                    required
                     style={{
                       width: '100%',
                       padding: '10px 12px',
@@ -811,6 +1147,7 @@ const EnhancedCompleteApp: React.FC = () => {
                     {currentLanguage === 'french' ? 'Antécédents médicaux' : 'Tarihin lafiya'}
                   </label>
                   <textarea
+                    name="medicalHistory"
                     rows={3}
                     style={{
                       width: '100%',
@@ -829,6 +1166,7 @@ const EnhancedCompleteApp: React.FC = () => {
                     {currentLanguage === 'french' ? 'Allergies connues' : 'Abubuwan da suka cutar'}
                   </label>
                   <textarea
+                    name="allergies"
                     rows={2}
                     style={{
                       width: '100%',
@@ -847,6 +1185,7 @@ const EnhancedCompleteApp: React.FC = () => {
                     {currentLanguage === 'french' ? 'Langue préférée *' : 'Harshen da aka fi so *'}
                   </label>
                   <select
+                    name="preferredLanguage"
                     required
                     style={{
                       width: '100%',
@@ -1422,7 +1761,7 @@ const EnhancedCompleteApp: React.FC = () => {
             fontSize: '16px', 
             fontWeight: '500' 
           }}>
-            {patients.length}
+            {filteredPatients.length}{filteredPatients.length !== patients.length ? ` / ${patients.length}` : ''}
           </span>
         </h2>
         <div style={{ display: 'flex', gap: '12px' }}>
@@ -1465,6 +1804,8 @@ const EnhancedCompleteApp: React.FC = () => {
           <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             <input
               type="text"
+              value={patientSearch}
+              onChange={(e) => setPatientSearch(e.target.value)}
               placeholder={currentLanguage === 'french' ? '🔍 Rechercher des patients...' : '🔍 Neman marasa lafiya...'}
               style={{
                 flex: 1,
@@ -1474,13 +1815,17 @@ const EnhancedCompleteApp: React.FC = () => {
                 fontSize: '16px'
               }}
             />
-            <select style={{
-              padding: '12px 16px',
-              border: '1px solid #d1d5db',
-              borderRadius: '8px',
-              fontSize: '16px'
-            }}>
-              <option value="">{currentLanguage === 'french' ? 'Tous' : 'Duka'}</option>
+            <select 
+              value={genderFilter}
+              onChange={(e) => setGenderFilter(e.target.value as 'all' | 'M' | 'F')}
+              style={{
+                padding: '12px 16px',
+                border: '1px solid #d1d5db',
+                borderRadius: '8px',
+                fontSize: '16px'
+              }}
+            >
+              <option value="all">{currentLanguage === 'french' ? 'Tous' : 'Duka'}</option>
               <option value="M">{currentLanguage === 'french' ? 'Masculin' : 'Namiji'}</option>
               <option value="F">{currentLanguage === 'french' ? 'Féminin' : 'Mace'}</option>
             </select>
@@ -1506,7 +1851,7 @@ const EnhancedCompleteApp: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {patients.map((patient, index) => (
+              {filteredPatients.map((patient, index) => (
                 <tr key={patient.id} style={{ 
                   background: index % 2 === 0 ? 'white' : '#f9fafb',
                   borderBottom: '1px solid #e5e7eb'
@@ -1553,20 +1898,24 @@ const EnhancedCompleteApp: React.FC = () => {
                     </div>
                   </td>
                   <td style={{ padding: '16px', textAlign: 'center' }}>
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
                       <button
-                        onClick={() => alert(`${currentLanguage === 'french' ? 'Voir patient' : 'Duba majiyyaci'}: ${patient.firstName} ${patient.lastName}`)}
+                        onClick={() => handleViewPatient(patient)}
                         style={{
                           background: '#f0f9ff',
                           color: '#2563eb',
                           border: '1px solid #2563eb',
-                          padding: '6px 12px',
+                          padding: '8px 12px',
                           borderRadius: '6px',
                           cursor: 'pointer',
-                          fontSize: '12px'
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px'
                         }}
+                        title={currentLanguage === 'french' ? 'Voir détails' : 'Duba cikakkun bayanai'}
                       >
-                        👁️
+                        👁️ {currentLanguage === 'french' ? 'Voir' : 'Duba'}
                       </button>
                       <button
                         onClick={() => handlePrint('patient', patient)}
@@ -1574,27 +1923,53 @@ const EnhancedCompleteApp: React.FC = () => {
                           background: '#f9fafb',
                           color: '#374151',
                           border: '1px solid #d1d5db',
-                          padding: '6px 12px',
+                          padding: '8px 12px',
                           borderRadius: '6px',
                           cursor: 'pointer',
-                          fontSize: '12px'
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px'
                         }}
+                        title={currentLanguage === 'french' ? 'Imprimer fiche' : 'Buga takarda'}
                       >
-                        🖨️
+                        🖨️ {currentLanguage === 'french' ? 'Imprimer' : 'Buga'}
                       </button>
                       <button
-                        onClick={() => alert(`${currentLanguage === 'french' ? 'Modifier patient' : 'Gyara majiyyaci'}: ${patient.firstName} ${patient.lastName}`)}
+                        onClick={() => handleEditPatient(patient)}
                         style={{
-                          background: '#f0f9ff',
-                          color: '#0369a1',
-                          border: '1px solid #0369a1',
-                          padding: '6px 12px',
+                          background: '#f0fdf4',
+                          color: '#059669',
+                          border: '1px solid #059669',
+                          padding: '8px 12px',
                           borderRadius: '6px',
                           cursor: 'pointer',
-                          fontSize: '12px'
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px'
                         }}
+                        title={currentLanguage === 'french' ? 'Modifier patient' : 'Gyara majiyyaci'}
                       >
-                        ✏️
+                        ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
+                      </button>
+                      <button
+                        onClick={() => handleDeletePatient(patient)}
+                        style={{
+                          background: '#fef2f2',
+                          color: '#dc2626',
+                          border: '1px solid #dc2626',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                        title={currentLanguage === 'french' ? 'Supprimer patient' : 'Share majiyyaci'}
+                      >
+                        🗑️ {currentLanguage === 'french' ? 'Supprimer' : 'Share'}
                       </button>
                     </div>
                   </td>
@@ -1823,12 +2198,13 @@ const EnhancedCompleteApp: React.FC = () => {
                   <td style={{ padding: '16px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
-                        onClick={() => alert(`${currentLanguage === 'french' ? 'Voir' : 'Duba'} ${appointment.appointmentNumber}`)}
+                        onClick={() => handleViewAppointment(appointment)}
                         style={{
                           padding: '6px 12px',
-                          border: '1px solid #d1d5db',
+                          border: '1px solid #2563eb',
                           borderRadius: '6px',
-                          background: 'white',
+                          background: '#f0f9ff',
+                          color: '#2563eb',
                           cursor: 'pointer',
                           fontSize: '12px'
                         }}
@@ -1836,7 +2212,7 @@ const EnhancedCompleteApp: React.FC = () => {
                         👁️ {currentLanguage === 'french' ? 'Voir' : 'Duba'}
                       </button>
                       <button
-                        onClick={() => alert(`${currentLanguage === 'french' ? 'Modifier' : 'Gyara'} ${appointment.appointmentNumber}`)}
+                        onClick={() => handleEditAppointment(appointment)}
                         style={{
                           padding: '6px 12px',
                           border: 'none',
@@ -1848,6 +2224,20 @@ const EnhancedCompleteApp: React.FC = () => {
                         }}
                       >
                         ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteAppointment(appointment)}
+                        style={{
+                          padding: '6px 12px',
+                          border: 'none',
+                          borderRadius: '6px',
+                          background: '#dc2626',
+                          color: 'white',
+                          cursor: 'pointer',
+                          fontSize: '12px'
+                        }}
+                      >
+                        🗑️ {currentLanguage === 'french' ? 'Supprimer' : 'Share'}
                       </button>
                     </div>
                   </td>
@@ -2075,17 +2465,32 @@ const EnhancedCompleteApp: React.FC = () => {
               
               <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                 <button
-                  onClick={() => alert(`${currentLanguage === 'french' ? 'Voir' : 'Duba'} ${prescription.id}`)}
+                  onClick={() => handleViewPrescription(prescription)}
                   style={{
                     padding: '6px 12px',
-                    border: '1px solid #d1d5db',
+                    border: '1px solid #2563eb',
                     borderRadius: '6px',
-                    background: 'white',
+                    background: '#f0f9ff',
+                    color: '#2563eb',
                     cursor: 'pointer',
                     fontSize: '12px'
                   }}
                 >
                   👁️ {currentLanguage === 'french' ? 'Voir' : 'Duba'}
+                </button>
+                <button
+                  onClick={() => handleEditPrescription(prescription)}
+                  style={{
+                    padding: '6px 12px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    background: '#059669',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontSize: '12px'
+                  }}
+                >
+                  ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
                 </button>
                 <button
                   onClick={() => window.print()}
@@ -2100,6 +2505,20 @@ const EnhancedCompleteApp: React.FC = () => {
                   }}
                 >
                   🖨️ {currentLanguage === 'french' ? 'Imprimer' : 'Buga'}
+                </button>
+                <button
+                  onClick={() => handleDeletePrescription(prescription)}
+                  style={{
+                    padding: '6px 12px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    background: '#dc2626',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontSize: '12px'
+                  }}
+                >
+                  🗑️ {currentLanguage === 'french' ? 'Supprimer' : 'Share'}
                 </button>
               </div>
             </div>
@@ -2533,6 +2952,148 @@ const EnhancedCompleteApp: React.FC = () => {
             </div>
           </div>
         </div>
+        
+        {/* Medication Management */}
+        <div style={{ 
+          background: 'white', 
+          borderRadius: '12px', 
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+          overflow: 'hidden'
+        }}>
+          <div style={{ padding: '20px', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              💊 {currentLanguage === 'french' ? 'Gestion Médicaments' : 'Gudanar da Magunguna'}
+            </h3>
+            <button
+              onClick={() => setShowMedicationForm(true)}
+              style={{
+                background: '#7c3aed',
+                color: 'white',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              + {currentLanguage === 'french' ? 'Nouveau' : 'Sabon'}
+            </button>
+          </div>
+          
+          <div style={{ padding: '20px' }}>
+            {/* Search and Filter */}
+            <div style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
+              <input
+                type="text"
+                placeholder={currentLanguage === 'french' ? 'Rechercher médicament...' : 'Nemo magani...'}
+                value={medicationSearch}
+                onChange={(e) => setMedicationSearch(e.target.value)}
+                style={{
+                  flex: 1,
+                  padding: '8px 12px',
+                  border: '1px solid #d1d5db',
+                  borderRadius: '6px',
+                  fontSize: '14px'
+                }}
+              />
+              <select
+                value={medicationCategoryFilter}
+                onChange={(e) => setMedicationCategoryFilter(e.target.value as any)}
+                style={{
+                  padding: '8px 12px',
+                  border: '1px solid #d1d5db',
+                  borderRadius: '6px',
+                  fontSize: '14px'
+                }}
+              >
+                <option value="all">{currentLanguage === 'french' ? 'Toutes catégories' : 'Dukkan nau\'o\'i'}</option>
+                <option value="antibiotic">{currentLanguage === 'french' ? 'Antibiotiques' : 'Maganin cuta'}</option>
+                <option value="painkiller">{currentLanguage === 'french' ? 'Antalgiques' : 'Maganin ciwo'}</option>
+                <option value="antidiabetic">{currentLanguage === 'french' ? 'Antidiabétiques' : 'Maganin sukari'}</option>
+                <option value="antihypertensive">{currentLanguage === 'french' ? 'Antihypertenseurs' : 'Maganin hawan jini'}</option>
+                <option value="antihistamine">{currentLanguage === 'french' ? 'Antihistaminiques' : 'Maganin rashin lafiya'}</option>
+                <option value="other">{currentLanguage === 'french' ? 'Autres' : 'Wasu'}</option>
+              </select>
+            </div>
+            
+            {/* Medications List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '300px', overflowY: 'auto' }}>
+              {filteredMedications.map((medication) => (
+                <div key={medication.id} style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  padding: '12px',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '8px',
+                  background: medication.stock < 50 ? '#fef2f2' : 'transparent'
+                }}>
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#374151' }}>
+                      {medication.name} {medication.dosage}
+                    </div>
+                    <div style={{ fontSize: '12px', color: '#6b7280', display: 'flex', gap: '12px' }}>
+                      <span>{currentLanguage === 'french' ? 'Stock' : 'Yawa'}: {medication.stock}</span>
+                      <span>{medication.price} CFA</span>
+                      <span style={{
+                        padding: '2px 6px',
+                        borderRadius: '10px',
+                        fontSize: '10px',
+                        fontWeight: '500',
+                        background: medication.category === 'antibiotic' ? '#dbeafe' :
+                                   medication.category === 'painkiller' ? '#dcfce7' :
+                                   medication.category === 'antidiabetic' ? '#fef3c7' : '#f3f4f6',
+                        color: medication.category === 'antibiotic' ? '#1d4ed8' :
+                               medication.category === 'painkiller' ? '#15803d' :
+                               medication.category === 'antidiabetic' ? '#d97706' : '#374151'
+                      }}>
+                        {medication.category}
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      onClick={() => handleViewMedication(medication)}
+                      style={{
+                        background: 'none',
+                        border: '1px solid #d1d5db',
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '12px'
+                      }}
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => handleDeleteMedication(medication)}
+                      style={{
+                        background: 'none',
+                        border: '1px solid #ef4444',
+                        color: '#ef4444',
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '12px'
+                      }}
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {filteredMedications.length === 0 && (
+                <div style={{ textAlign: 'center', padding: '20px', color: '#6b7280' }}>
+                  {currentLanguage === 'french' ? 'Aucun médicament trouvé' : 'Ba a sami magani ba'}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Recent Activities */}
@@ -2719,6 +3280,2607 @@ const EnhancedCompleteApp: React.FC = () => {
       {/* Forms and Modals */}
       {showPatientForm && <PatientForm />}
       {showCalendar && <Calendar />}
+      
+      {/* Patient Details Modal */}
+      {showPatientDetails && selectedPatient && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#1f2937' }}>
+                👤 {currentLanguage === 'french' ? 'Détails du Patient' : 'Cikakkun Bayanan Majiyyaci'}
+              </h2>
+              <button
+                onClick={() => setShowPatientDetails(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#6b7280'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div style={{ display: 'grid', gap: '20px' }}>
+              {/* Patient Avatar and Basic Info */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '20px', background: '#f8fafc', borderRadius: '8px' }}>
+                <div style={{
+                  width: '80px',
+                  height: '80px',
+                  borderRadius: '50%',
+                  background: selectedPatient.gender === 'M' ? '#dbeafe' : '#fce7f3',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '40px'
+                }}>
+                  {selectedPatient.gender === 'M' ? '👨' : '👩'}
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '20px', fontWeight: 'bold', margin: '0 0 8px 0', color: '#1f2937' }}>
+                    {selectedPatient.firstName} {selectedPatient.lastName}
+                  </h3>
+                  <p style={{ fontSize: '14px', color: '#6b7280', margin: '0 0 4px 0' }}>
+                    🆔 {selectedPatient.patientNumber}
+                  </p>
+                  <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+                    {selectedPatient.preferredLanguage === 'hausa' ? '🏴 Hausa' : '🇫🇷 Français'}
+                  </p>
+                </div>
+              </div>
+              
+              {/* Personal Information */}
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📋 {currentLanguage === 'french' ? 'Informations Personnelles' : 'Bayanan Sirri'}
+                </h4>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Date de naissance' : 'Ranar haihuwa'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {new Date(selectedPatient.dateOfBirth).toLocaleDateString('fr-FR')}
+                    </p>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Âge' : 'Shekara'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {new Date().getFullYear() - new Date(selectedPatient.dateOfBirth).getFullYear()} {currentLanguage === 'french' ? 'ans' : 'shekara'}
+                    </p>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Genre' : 'Jinsi'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {selectedPatient.gender === 'M' ? (currentLanguage === 'french' ? 'Masculin' : 'Namiji') : (currentLanguage === 'french' ? 'Féminin' : 'Mace')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Contact Information */}
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📞 {currentLanguage === 'french' ? 'Contact' : 'Tuntuɓa'}
+                </h4>
+                <div style={{ display: 'grid', gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Téléphone' : 'Wayar tarho'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {selectedPatient.phone}
+                    </p>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Contact d\'urgence' : 'Lambar gaggawa'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {selectedPatient.emergencyContact}
+                    </p>
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      {currentLanguage === 'french' ? 'Adresse' : 'Adireshi'}
+                    </label>
+                    <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0' }}>
+                      {selectedPatient.address}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Medical Information */}
+              {(selectedPatient.medicalHistory || selectedPatient.allergies) && (
+                <div>
+                  <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                    🏥 {currentLanguage === 'french' ? 'Informations Médicales' : 'Bayanan Lafiya'}
+                  </h4>
+                  <div style={{ display: 'grid', gap: '16px' }}>
+                    {selectedPatient.medicalHistory && (
+                      <div>
+                        <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                          {currentLanguage === 'french' ? 'Antécédents médicaux' : 'Tarihin lafiya'}
+                        </label>
+                        <p style={{ fontSize: '14px', color: '#1f2937', margin: '4px 0 0 0', padding: '8px', background: '#f9fafb', borderRadius: '4px' }}>
+                          {selectedPatient.medicalHistory}
+                        </p>
+                      </div>
+                    )}
+                    {selectedPatient.allergies && (
+                      <div>
+                        <label style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                          {currentLanguage === 'french' ? 'Allergies' : 'Abubuwan da suka cutar'}
+                        </label>
+                        <p style={{ fontSize: '14px', color: '#dc2626', margin: '4px 0 0 0', padding: '8px', background: '#fef2f2', borderRadius: '4px' }}>
+                          ⚠️ {selectedPatient.allergies}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              
+              {/* Last Visit */}
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📅 {currentLanguage === 'french' ? 'Dernière Visite' : 'Ziyara ta Ƙarshe'}
+                </h4>
+                <p style={{ fontSize: '14px', color: '#1f2937', padding: '12px', background: '#f0f9ff', borderRadius: '8px', margin: 0 }}>
+                  {selectedPatient.lastVisit ? 
+                    new Date(selectedPatient.lastVisit).toLocaleDateString('fr-FR') : 
+                    (currentLanguage === 'french' ? 'Aucune visite enregistrée' : 'Babu ziyarar da aka rubuta')
+                  }
+                </p>
+              </div>
+            </div>
+            
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => handlePrint('patient', selectedPatient)}
+                style={{
+                  background: '#f3f4f6',
+                  border: '1px solid #d1d5db',
+                  color: '#374151',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                🖨️ {currentLanguage === 'french' ? 'Imprimer' : 'Buga'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowPatientDetails(false);
+                  handleEditPatient(selectedPatient);
+                }}
+                style={{
+                  background: '#059669',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
+              </button>
+              <button
+                onClick={() => setShowPatientDetails(false)}
+                style={{
+                  background: '#2563eb',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                {currentLanguage === 'french' ? 'Fermer' : 'Rufe'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Patient Edit Modal */}
+      {showEditPatient && editingPatient && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '700px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#1f2937' }}>
+                ✏️ {currentLanguage === 'french' ? 'Modifier Patient' : 'Gyara Majiyyaci'}
+              </h2>
+              <button
+                onClick={() => setShowEditPatient(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#6b7280'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              const updatedPatient = {
+                ...editingPatient,
+                firstName: formData.get('firstName') as string,
+                lastName: formData.get('lastName') as string,
+                phone: formData.get('phone') as string,
+                emergencyContact: formData.get('emergencyContact') as string,
+                address: formData.get('address') as string,
+                medicalHistory: formData.get('medicalHistory') as string,
+                allergies: formData.get('allergies') as string
+              };
+              
+              handleUpdatePatient(updatedPatient);
+              setShowEditPatient(false);
+            }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                    {currentLanguage === 'french' ? 'Prénom *' : 'Suna na farko *'}
+                  </label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    defaultValue={editingPatient.firstName}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '8px',
+                      fontSize: '16px'
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                    {currentLanguage === 'french' ? 'Nom *' : 'Suna na ƙarshe *'}
+                  </label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    defaultValue={editingPatient.lastName}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '8px',
+                      fontSize: '16px'
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                    {currentLanguage === 'french' ? 'Téléphone *' : 'Wayar tarho *'}
+                  </label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    defaultValue={editingPatient.phone}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '8px',
+                      fontSize: '16px'
+                    }}
+                  />
+                </div>
+                
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                    {currentLanguage === 'french' ? 'Contact d\'urgence' : 'Lambar gaggawa'}
+                  </label>
+                  <input
+                    type="tel"
+                    name="emergencyContact"
+                    defaultValue={editingPatient.emergencyContact}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '8px',
+                      fontSize: '16px'
+                    }}
+                  />
+                </div>
+              </div>
+              
+              <div style={{ marginTop: '20px' }}>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                  {currentLanguage === 'french' ? 'Adresse *' : 'Adireshi *'}
+                </label>
+                <textarea
+                  name="address"
+                  defaultValue={editingPatient.address}
+                  required
+                  rows={2}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    fontSize: '16px',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+              
+              <div style={{ marginTop: '20px' }}>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                  {currentLanguage === 'french' ? 'Antécédents médicaux' : 'Tarihin lafiya'}
+                </label>
+                <textarea
+                  name="medicalHistory"
+                  defaultValue={editingPatient.medicalHistory || ''}
+                  rows={3}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    fontSize: '16px',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+              
+              <div style={{ marginTop: '20px' }}>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '6px' }}>
+                  {currentLanguage === 'french' ? 'Allergies' : 'Abubuwan da suka cutar'}
+                </label>
+                <textarea
+                  name="allergies"
+                  defaultValue={editingPatient.allergies || ''}
+                  rows={2}
+                  placeholder={currentLanguage === 'french' ? 'Ex: Pénicilline, Aspirine...' : 'Misali: Penicillin, Aspirin...'}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '8px',
+                    fontSize: '16px',
+                    resize: 'vertical'
+                  }}
+                />
+              </div>
+              
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowEditPatient(false)}
+                  style={{
+                    background: '#f3f4f6',
+                    border: '1px solid #d1d5db',
+                    color: '#374151',
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    background: '#059669',
+                    color: 'white',
+                    border: 'none',
+                    padding: '12px 24px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: '500',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Sauvegarder' : 'Ajiye'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Prescription Form */}
+      {showPrescriptionForm && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '800px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              💊 {currentLanguage === 'french' ? 'Nouvelle Ordonnance' : 'Sabon Magani'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              // Parse medications from form
+              const medications: string[] = [];
+              const medicationInputs = (e.target as HTMLFormElement).querySelectorAll('input[name^="medication"]');
+              medicationInputs.forEach((input: any) => {
+                if (input.value.trim()) {
+                  medications.push(input.value.trim());
+                }
+              });
+              
+              const newPrescriptionData = {
+                patient: formData.get('patient') as string,
+                doctor: formData.get('doctor') as string,
+                date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                medications: medications,
+                status: 'pending' as const,
+                notes: formData.get('notes') as string || undefined
+              };
+              
+              handleAddPrescription(newPrescriptionData);
+              setShowPrescriptionForm(false);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Patient and Doctor Information */}
+                <div style={{ background: '#faf5ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    👥 {currentLanguage === 'french' ? 'Informations Médicales' : 'Bayanan Likitanci'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Patient *' : 'Majiyyaci *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="patient"
+                        required
+                        placeholder={currentLanguage === 'french' ? 'Nom complet du patient' : 'Cikakken sunan majiyyaci'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Médecin *' : 'Likita *'}
+                      </label>
+                      <select
+                        name="doctor"
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Dr. Mamadou Diallo">Dr. Mamadou Diallo</option>
+                        <option value="Dr. Fatima Ousmane">Dr. Fatima Ousmane</option>
+                        <option value="Dr. Ali Hassan">Dr. Ali Hassan</option>
+                        <option value="Dr. Zeinab Moussa">Dr. Zeinab Moussa</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Medications */}
+                <div style={{ background: '#f0fdf4', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    💊 {currentLanguage === 'french' ? 'Médicaments' : 'Magunguna'}
+                  </h3>
+                  
+                  <div id="medications-container">
+                    <div style={{ display: 'grid', gap: '12px' }}>
+                      <div>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? 'Médicament 1 *' : 'Magani 1 *'}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name="medication1-select"
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector('input[name="medication1"]') as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name="medication1"
+                            required
+                            placeholder={currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé...' : 'Ko rubuta wani magani...'}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? 'Médicament 2' : 'Magani 2'}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name="medication2-select"
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector('input[name="medication2"]') as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name="medication2"
+                            placeholder={currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé (optionnel)...' : 'Ko rubuta wani magani (na zaɓi)...'}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? 'Médicament 3' : 'Magani 3'}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name="medication3-select"
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector('input[name="medication3"]') as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name="medication3"
+                            placeholder={currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé (optionnel)...' : 'Ko rubuta wani magani (na zaɓi)...'}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? 'Médicament 4' : 'Magani 4'}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name="medication4-select"
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector('input[name="medication4"]') as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name="medication4"
+                            placeholder={currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé (optionnel)...' : 'Ko rubuta wani magani (na zaɓi)...'}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? 'Médicament 5' : 'Magani 5'}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name="medication5-select"
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector('input[name="medication5"]') as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name="medication5"
+                            placeholder={currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé (optionnel)...' : 'Ko rubuta wani magani (na zaɓi)...'}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Instructions and Notes */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Instructions / Notes' : 'Umarni / Bayanai'}
+                  </label>
+                  <textarea
+                    name="notes"
+                    rows={4}
+                    placeholder={currentLanguage === 'french' ? 'Instructions de prise, posologie, durée du traitement...' : 'Yadda za a sha, adadin da za a sha, tsawon lokacin magani...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowPrescriptionForm(false)}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#7c3aed',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Créer Ordonnance' : 'Kirkiro Magani'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Medication Form */}
+      {showMedicationForm && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              💊 {currentLanguage === 'french' ? 'Nouveau Médicament' : 'Sabon Magani'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              const newMedicationData = {
+                name: formData.get('name') as string,
+                dosage: formData.get('dosage') as string,
+                type: formData.get('type') as 'tablet' | 'capsule' | 'syrup' | 'injection' | 'cream' | 'inhaler' | 'drops',
+                category: formData.get('category') as 'antibiotic' | 'painkiller' | 'antihistamine' | 'antihypertensive' | 'antidiabetic' | 'other',
+                stock: Number(formData.get('stock')),
+                price: Number(formData.get('price')),
+                description: formData.get('description') as string || undefined
+              };
+              
+              handleAddMedication(newMedicationData);
+              setShowMedicationForm(false);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Basic Information */}
+                <div style={{ background: '#faf5ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    📝 {currentLanguage === 'french' ? 'Informations de base' : 'Asalin bayanai'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Nom du médicament *' : 'Sunan magani *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        required
+                        placeholder={currentLanguage === 'french' ? 'ex: Paracétamol' : 'misali: Paracetamol'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Dosage *' : 'Adadin *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="dosage"
+                        required
+                        placeholder={currentLanguage === 'french' ? 'ex: 500mg' : 'misali: 500mg'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Type *' : 'Nau\'i *'}
+                      </label>
+                      <select
+                        name="type"
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="tablet">{currentLanguage === 'french' ? 'Comprimé' : 'Kwambo'}</option>
+                        <option value="capsule">{currentLanguage === 'french' ? 'Gélule' : 'Capsule'}</option>
+                        <option value="syrup">{currentLanguage === 'french' ? 'Sirop' : 'Maganin ruwa'}</option>
+                        <option value="injection">{currentLanguage === 'french' ? 'Injection' : 'Allura'}</option>
+                        <option value="cream">{currentLanguage === 'french' ? 'Crème' : 'Maganin shafa'}</option>
+                        <option value="inhaler">{currentLanguage === 'french' ? 'Inhalateur' : 'Na numfashi'}</option>
+                        <option value="drops">{currentLanguage === 'french' ? 'Gouttes' : 'Ɛigo-Ɛigo'}</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Catégorie *' : 'Nau\'i *'}
+                      </label>
+                      <select
+                        name="category"
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="antibiotic">{currentLanguage === 'french' ? 'Antibiotique' : 'Maganin cuta'}</option>
+                        <option value="painkiller">{currentLanguage === 'french' ? 'Antalgique' : 'Maganin ciwo'}</option>
+                        <option value="antidiabetic">{currentLanguage === 'french' ? 'Antidiabétique' : 'Maganin sukari'}</option>
+                        <option value="antihypertensive">{currentLanguage === 'french' ? 'Antihypertenseur' : 'Maganin hawan jini'}</option>
+                        <option value="antihistamine">{currentLanguage === 'french' ? 'Antihistaminique' : 'Maganin rashin lafiya'}</option>
+                        <option value="other">{currentLanguage === 'french' ? 'Autre' : 'Wani'}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stock and Price */}
+                <div style={{ background: '#f0fdf4', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    💰 {currentLanguage === 'french' ? 'Stock et Prix' : 'Yawa da Farashi'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Stock initial *' : 'Adadin farko *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="stock"
+                        required
+                        min="0"
+                        placeholder="100"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Prix unitaire (CFA) *' : 'Farashin ɗaya (CFA) *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="price"
+                        required
+                        min="1"
+                        step="1"
+                        placeholder="50"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Description (optionnelle)' : 'Bayani (na zaɓi)'}
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={3}
+                    placeholder={currentLanguage === 'french' ? 'Utilisation, contre-indications...' : 'Yadda ake amfani, abubuwan da ya hana...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowMedicationForm(false)}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#7c3aed',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Ajouter Médicament' : 'Kara Magani'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Medication Form */}
+      {showEditMedication && editingMedication && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              ✏️ {currentLanguage === 'french' ? 'Modifier Médicament' : 'Gyara Magani'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              const updatedMedicationData: Medication = {
+                ...editingMedication,
+                name: formData.get('name') as string,
+                dosage: formData.get('dosage') as string,
+                type: formData.get('type') as 'tablet' | 'capsule' | 'syrup' | 'injection' | 'cream' | 'inhaler' | 'drops',
+                category: formData.get('category') as 'antibiotic' | 'painkiller' | 'antihistamine' | 'antihypertensive' | 'antidiabetic' | 'other',
+                stock: Number(formData.get('stock')),
+                price: Number(formData.get('price')),
+                description: formData.get('description') as string || undefined
+              };
+              
+              handleUpdateMedication(updatedMedicationData);
+              setShowEditMedication(false);
+              setEditingMedication(null);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Basic Information */}
+                <div style={{ background: '#faf5ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    📝 {currentLanguage === 'french' ? 'Informations de base' : 'Asalin bayanai'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Nom du médicament *' : 'Sunan magani *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="name"
+                        required
+                        defaultValue={editingMedication.name}
+                        placeholder={currentLanguage === 'french' ? 'ex: Paracétamol' : 'misali: Paracetamol'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Dosage *' : 'Adadin *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="dosage"
+                        required
+                        defaultValue={editingMedication.dosage}
+                        placeholder={currentLanguage === 'french' ? 'ex: 500mg' : 'misali: 500mg'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Type *' : 'Nau\'i *'}
+                      </label>
+                      <select
+                        name="type"
+                        required
+                        defaultValue={editingMedication.type}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="tablet">{currentLanguage === 'french' ? 'Comprimé' : 'Kwambo'}</option>
+                        <option value="capsule">{currentLanguage === 'french' ? 'Gélule' : 'Capsule'}</option>
+                        <option value="syrup">{currentLanguage === 'french' ? 'Sirop' : 'Maganin ruwa'}</option>
+                        <option value="injection">{currentLanguage === 'french' ? 'Injection' : 'Allura'}</option>
+                        <option value="cream">{currentLanguage === 'french' ? 'Crème' : 'Maganin shafa'}</option>
+                        <option value="inhaler">{currentLanguage === 'french' ? 'Inhalateur' : 'Na numfashi'}</option>
+                        <option value="drops">{currentLanguage === 'french' ? 'Gouttes' : 'Ɛigo-Ɛigo'}</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Catégorie *' : 'Nau\'i *'}
+                      </label>
+                      <select
+                        name="category"
+                        required
+                        defaultValue={editingMedication.category}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="antibiotic">{currentLanguage === 'french' ? 'Antibiotique' : 'Maganin cuta'}</option>
+                        <option value="painkiller">{currentLanguage === 'french' ? 'Antalgique' : 'Maganin ciwo'}</option>
+                        <option value="antidiabetic">{currentLanguage === 'french' ? 'Antidiabétique' : 'Maganin sukari'}</option>
+                        <option value="antihypertensive">{currentLanguage === 'french' ? 'Antihypertenseur' : 'Maganin hawan jini'}</option>
+                        <option value="antihistamine">{currentLanguage === 'french' ? 'Antihistaminique' : 'Maganin rashin lafiya'}</option>
+                        <option value="other">{currentLanguage === 'french' ? 'Autre' : 'Wani'}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stock and Price */}
+                <div style={{ background: '#f0fdf4', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    💰 {currentLanguage === 'french' ? 'Stock et Prix' : 'Yawa da Farashi'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Stock actuel *' : 'Adadin yanzu *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="stock"
+                        required
+                        min="0"
+                        defaultValue={editingMedication.stock}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Prix unitaire (CFA) *' : 'Farashin ɗaya (CFA) *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="price"
+                        required
+                        min="1"
+                        step="1"
+                        defaultValue={editingMedication.price}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Description (optionnelle)' : 'Bayani (na zaɓi)'}
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={3}
+                    defaultValue={editingMedication.description || ''}
+                    placeholder={currentLanguage === 'french' ? 'Utilisation, contre-indications...' : 'Yadda ake amfani, abubuwan da ya hana...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditMedication(false);
+                    setEditingMedication(null);
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#7c3aed',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Sauvegarder' : 'Ajiye'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Appointment Form */}
+      {showEditAppointment && editingAppointment && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '700px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              ✏️ {currentLanguage === 'french' ? 'Modifier Rendez-vous' : 'Gyara Aloka'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              const updatedAppointmentData: Appointment = {
+                ...editingAppointment,
+                patientName: formData.get('patientName') as string,
+                doctorName: formData.get('doctorName') as string,
+                serviceName: formData.get('serviceName') as string,
+                appointmentDate: formData.get('appointmentDate') as string,
+                status: formData.get('status') as 'scheduled' | 'confirmed' | 'completed' | 'cancelled',
+                priority: formData.get('priority') as 'normal' | 'high' | 'urgent',
+                totalCost: Number(formData.get('totalCost')),
+                duration: Number(formData.get('duration')),
+                notes: formData.get('notes') as string || undefined
+              };
+              
+              handleUpdateAppointment(updatedAppointmentData);
+              setShowEditAppointment(false);
+              setEditingAppointment(null);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Patient Information */}
+                <div style={{ background: '#f0f9ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    👤 {currentLanguage === 'french' ? 'Informations Patient' : 'Bayanan Majiyyaci'}
+                  </h3>
+                  
+                  <div>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                      {currentLanguage === 'french' ? 'Nom du Patient *' : 'Sunan Majiyyaci *'}
+                    </label>
+                    <input
+                      type="text"
+                      name="patientName"
+                      required
+                      defaultValue={editingAppointment.patientName}
+                      placeholder={currentLanguage === 'french' ? 'Nom complet du patient' : 'Cikakken sunan majiyyaci'}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '16px'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Appointment Details */}
+                <div style={{ background: '#f9fafb', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    📋 {currentLanguage === 'french' ? 'Détails du Rendez-vous' : 'Cikakkun Bayanan Aloka'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Médecin *' : 'Likita *'}
+                      </label>
+                      <select
+                        name="doctorName"
+                        required
+                        defaultValue={editingAppointment.doctorName}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Dr. Mamadou Diallo">Dr. Mamadou Diallo</option>
+                        <option value="Dr. Fatima Ousmane">Dr. Fatima Ousmane</option>
+                        <option value="Dr. Ali Hassan">Dr. Ali Hassan</option>
+                        <option value="Dr. Zeinab Moussa">Dr. Zeinab Moussa</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Service *' : 'Sabis *'}
+                      </label>
+                      <select
+                        name="serviceName"
+                        required
+                        defaultValue={editingAppointment.serviceName}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Consultation générale">Consultation générale</option>
+                        <option value="Pédiatrie">Pédiatrie</option>
+                        <option value="Gynécologie">Gynécologie</option>
+                        <option value="Cardiologie">Cardiologie</option>
+                        <option value="Dermatologie">Dermatologie</option>
+                        <option value="Ophtalmologie">Ophtalmologie</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Date et Heure *' : 'Kwana da Lokaci *'}
+                      </label>
+                      <input
+                        type="datetime-local"
+                        name="appointmentDate"
+                        required
+                        defaultValue={new Date(editingAppointment.appointmentDate).toISOString().slice(0, 16)}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Statut' : 'Matsayi'}
+                      </label>
+                      <select
+                        name="status"
+                        defaultValue={editingAppointment.status}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="scheduled">{currentLanguage === 'french' ? 'Programmé' : 'An shirya'}</option>
+                        <option value="confirmed">{currentLanguage === 'french' ? 'Confirmé' : 'An tabbatar'}</option>
+                        <option value="completed">{currentLanguage === 'french' ? 'Terminé' : 'An gama'}</option>
+                        <option value="cancelled">{currentLanguage === 'french' ? 'Annulé' : 'An soke'}</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Priorité' : 'Muhimmanci'}
+                      </label>
+                      <select
+                        name="priority"
+                        defaultValue={editingAppointment.priority}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="normal">{currentLanguage === 'french' ? 'Normal' : 'Na yau da yau'}</option>
+                        <option value="high">{currentLanguage === 'french' ? 'Élevée' : 'Mai girma'}</option>
+                        <option value="urgent">{currentLanguage === 'french' ? 'Urgent' : 'Gaggawa'}</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Coût (CFA) *' : 'Farashi (CFA) *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="totalCost"
+                        required
+                        min="1000"
+                        step="500"
+                        defaultValue={editingAppointment.totalCost}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Durée (minutes)' : 'Tsawon lokaci (minutes)'}
+                      </label>
+                      <select
+                        name="duration"
+                        defaultValue={editingAppointment.duration}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="30">30 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="60">60 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="90">90 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="120">120 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Notes (optionnel)' : 'Bayanai (na zaɓi)'}
+                  </label>
+                  <textarea
+                    name="notes"
+                    rows={3}
+                    defaultValue={editingAppointment.notes || ''}
+                    placeholder={currentLanguage === 'french' ? 'Notes additionnelles...' : 'Ƙarin bayanai...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditAppointment(false);
+                    setEditingAppointment(null);
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(currentLanguage === 'french' ? 'Supprimer ce rendez-vous?' : 'Share wannan aloka?')) {
+                      handleDeleteAppointment(editingAppointment);
+                      setShowEditAppointment(false);
+                      setEditingAppointment(null);
+                    }
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #ef4444',
+                    borderRadius: '6px',
+                    backgroundColor: '#fef2f2',
+                    color: '#ef4444',
+                    cursor: 'pointer'
+                  }}
+                >
+                  🗑️ {currentLanguage === 'french' ? 'Supprimer' : 'Share'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#059669',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Sauvegarder' : 'Ajiye'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Prescription Form */}
+      {showEditPrescription && editingPrescription && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '800px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              ✏️ {currentLanguage === 'french' ? 'Modifier Ordonnance' : 'Gyara Magani'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              // Parse medications from form
+              const medications: string[] = [];
+              const medicationInputs = (e.target as HTMLFormElement).querySelectorAll('input[name^="medication"]');
+              medicationInputs.forEach((input: any) => {
+                if (input.value.trim()) {
+                  medications.push(input.value.trim());
+                }
+              });
+              
+              const updatedPrescriptionData = {
+                ...editingPrescription,
+                patient: formData.get('patient') as string,
+                doctor: formData.get('doctor') as string,
+                medications: medications,
+                status: formData.get('status') as 'pending' | 'dispensed',
+                notes: formData.get('notes') as string || undefined
+              };
+              
+              handleUpdatePrescription(updatedPrescriptionData);
+              setShowEditPrescription(false);
+              setEditingPrescription(null);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Patient and Doctor Information */}
+                <div style={{ background: '#faf5ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    👥 {currentLanguage === 'french' ? 'Informations Médicales' : 'Bayanan Likitanci'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Patient *' : 'Majiyyaci *'}
+                      </label>
+                      <input
+                        type="text"
+                        name="patient"
+                        required
+                        defaultValue={editingPrescription.patient}
+                        placeholder={currentLanguage === 'french' ? 'Nom complet du patient' : 'Cikakken sunan majiyyaci'}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Médecin *' : 'Likita *'}
+                      </label>
+                      <select
+                        name="doctor"
+                        required
+                        defaultValue={editingPrescription.doctor}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Dr. Mamadou Diallo">Dr. Mamadou Diallo</option>
+                        <option value="Dr. Fatima Ousmane">Dr. Fatima Ousmane</option>
+                        <option value="Dr. Ali Hassan">Dr. Ali Hassan</option>
+                        <option value="Dr. Zeinab Moussa">Dr. Zeinab Moussa</option>
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <div style={{ marginTop: '16px' }}>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                      {currentLanguage === 'french' ? 'Statut' : 'Matsayi'}
+                    </label>
+                    <select
+                      name="status"
+                      defaultValue={editingPrescription.status}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '16px'
+                      }}
+                    >
+                      <option value="pending">{currentLanguage === 'french' ? 'En attente' : 'Ana jira'}</option>
+                      <option value="dispensed">{currentLanguage === 'french' ? 'Dispensée' : 'An bayar'}</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Medications */}
+                <div style={{ background: '#f0fdf4', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    💊 {currentLanguage === 'french' ? 'Médicaments' : 'Magunguna'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gap: '12px' }}>
+                    {[0, 1, 2, 3, 4].map((index) => (
+                      <div key={index}>
+                        <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                          {currentLanguage === 'french' ? `Médicament ${index + 1}` : `Magani ${index + 1}`}
+                          {index === 0 ? ' *' : ''}
+                        </label>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <select
+                            name={`medication${index + 1}-select`}
+                            onChange={(e) => {
+                              const input = (e.target.form as HTMLFormElement).querySelector(`input[name="medication${index + 1}"]`) as HTMLInputElement;
+                              if (input) input.value = e.target.value;
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          >
+                            <option value="">{currentLanguage === 'french' ? 'Sélectionner un médicament' : 'Zaɓi magani'}</option>
+                            {medications.map((med) => (
+                              <option key={med.id} value={`${med.name} ${med.dosage}`}>
+                                {med.name} {med.dosage} - {med.price} CFA (Stock: {med.stock})
+                              </option>
+                            ))}
+                          </select>
+                          <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center' }}>
+                            {currentLanguage === 'french' ? 'OU' : 'KO'}
+                          </div>
+                          <input
+                            type="text"
+                            name={`medication${index + 1}`}
+                            required={index === 0}
+                            defaultValue={editingPrescription.medications[index] || ''}
+                            placeholder={index === 0 
+                              ? (currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé...' : 'Ko rubuta wani magani...')
+                              : (currentLanguage === 'french' ? 'Ou tapez un médicament personnalisé (optionnel)...' : 'Ko rubuta wani magani (na zaɓi)...')
+                            }
+                            style={{
+                              width: '100%',
+                              padding: '10px 12px',
+                              border: '1px solid #d1d5db',
+                              borderRadius: '6px',
+                              fontSize: '16px'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Instructions and Notes */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Instructions / Notes' : 'Umarni / Bayanai'}
+                  </label>
+                  <textarea
+                    name="notes"
+                    rows={4}
+                    defaultValue={editingPrescription.notes || ''}
+                    placeholder={currentLanguage === 'french' ? 'Instructions de prise, posologie, durée du traitement...' : 'Yadda za a sha, adadin da za a sha, tsawon lokacin magani...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditPrescription(false);
+                    setEditingPrescription(null);
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(currentLanguage === 'french' ? 'Supprimer cette ordonnance?' : 'Share wannan magani?')) {
+                      handleDeletePrescription(editingPrescription);
+                      setShowEditPrescription(false);
+                      setEditingPrescription(null);
+                    }
+                  }}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #ef4444',
+                    borderRadius: '6px',
+                    backgroundColor: '#fef2f2',
+                    color: '#ef4444',
+                    cursor: 'pointer'
+                  }}
+                >
+                  🗑️ {currentLanguage === 'french' ? 'Supprimer' : 'Share'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#7c3aed',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Sauvegarder' : 'Ajiye'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Appointment Details Modal */}
+      {showAppointmentDetails && selectedAppointment && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#1f2937' }}>
+                📅 {currentLanguage === 'french' ? 'Détails du Rendez-vous' : 'Cikakkun Bayanan Aloka'}
+              </h2>
+              <button
+                onClick={() => setShowAppointmentDetails(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#6b7280'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div style={{ display: 'grid', gap: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '20px', background: '#f0f9ff', borderRadius: '8px' }}>
+                <div style={{
+                  width: '60px',
+                  height: '60px',
+                  borderRadius: '50%',
+                  background: selectedAppointment.priority === 'urgent' ? '#fef2f2' : '#f0fdf4',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '24px'
+                }}>
+                  {selectedAppointment.priority === 'urgent' ? '🚨' : '📅'}
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 4px 0', color: '#1f2937' }}>
+                    {selectedAppointment.appointmentNumber}
+                  </h3>
+                  <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+                    {selectedAppointment.serviceName}
+                  </p>
+                </div>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  👤 {currentLanguage === 'french' ? 'Patient' : 'Majiyyaci'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {selectedAppointment.patientName}
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  👨‍⚕️ {currentLanguage === 'french' ? 'Médecin' : 'Likita'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {selectedAppointment.doctorName}
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📅 {currentLanguage === 'french' ? 'Date & Heure' : 'Kwana da Lokaci'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {new Date(selectedAppointment.appointmentDate).toLocaleDateString('fr-FR')} à {new Date(selectedAppointment.appointmentDate).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  💰 {currentLanguage === 'french' ? 'Coût' : 'Farashi'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {selectedAppointment.totalCost} CFA
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📋 {currentLanguage === 'french' ? 'Statut' : 'Matsayi'}
+                </h4>
+                <span style={{
+                  padding: '8px 16px',
+                  borderRadius: '20px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  background: selectedAppointment.status === 'completed' ? '#dcfce7' : 
+                            selectedAppointment.status === 'confirmed' ? '#dbeafe' : 
+                            selectedAppointment.status === 'cancelled' ? '#fef2f2' : '#fff7ed',
+                  color: selectedAppointment.status === 'completed' ? '#15803d' : 
+                        selectedAppointment.status === 'confirmed' ? '#1d4ed8' : 
+                        selectedAppointment.status === 'cancelled' ? '#dc2626' : '#ea580c'
+                }}>
+                  {selectedAppointment.status === 'completed' ? (currentLanguage === 'french' ? 'Terminé' : 'An gama') :
+                  selectedAppointment.status === 'confirmed' ? (currentLanguage === 'french' ? 'Confirmé' : 'An tabbatar') :
+                  selectedAppointment.status === 'cancelled' ? (currentLanguage === 'french' ? 'Annulé' : 'An soke') :
+                  (currentLanguage === 'french' ? 'Programmé' : 'An shirya')}
+                </span>
+              </div>
+
+              {selectedAppointment.notes && (
+                <div>
+                  <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                    📝 {currentLanguage === 'french' ? 'Notes' : 'Bayanai'}
+                  </h4>
+                  <p style={{ fontSize: '14px', color: '#1f2937', padding: '12px', background: '#f9fafb', borderRadius: '8px', margin: 0 }}>
+                    {selectedAppointment.notes}
+                  </p>
+                </div>
+              )}
+            </div>
+            
+            <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => handlePrint('appointment', selectedAppointment)}
+                style={{
+                  background: '#f3f4f6',
+                  border: '1px solid #d1d5db',
+                  color: '#374151',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                🖨️ {currentLanguage === 'french' ? 'Imprimer' : 'Buga'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowAppointmentDetails(false);
+                  handleEditAppointment(selectedAppointment);
+                }}
+                style={{
+                  background: '#059669',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
+              </button>
+              <button
+                onClick={() => setShowAppointmentDetails(false)}
+                style={{
+                  background: '#2563eb',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                {currentLanguage === 'french' ? 'Fermer' : 'Rufe'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Prescription Details Modal */}
+      {showPrescriptionDetails && selectedPrescription && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflowY: 'auto',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0, color: '#1f2937' }}>
+                💊 {currentLanguage === 'french' ? 'Détails de l\'Ordonnance' : 'Cikakkun Bayanan Magani'}
+              </h2>
+              <button
+                onClick={() => setShowPrescriptionDetails(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#6b7280'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div style={{ display: 'grid', gap: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '20px', background: '#faf5ff', borderRadius: '8px' }}>
+                <div style={{
+                  width: '60px',
+                  height: '60px',
+                  borderRadius: '50%',
+                  background: selectedPrescription.status === 'dispensed' ? '#dcfce7' : '#fff7ed',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '24px'
+                }}>
+                  💊
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 'bold', margin: '0 0 4px 0', color: '#1f2937' }}>
+                    {selectedPrescription.id}
+                  </h3>
+                  <p style={{ fontSize: '14px', color: '#6b7280', margin: 0 }}>
+                    {selectedPrescription.date}
+                  </p>
+                </div>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  👤 {currentLanguage === 'french' ? 'Patient' : 'Majiyyaci'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {selectedPrescription.patient}
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  👨‍⚕️ {currentLanguage === 'french' ? 'Médecin' : 'Likita'}
+                </h4>
+                <p style={{ fontSize: '16px', color: '#1f2937', fontWeight: '500' }}>
+                  {selectedPrescription.doctor}
+                </p>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  💊 {currentLanguage === 'french' ? 'Médicaments' : 'Magunguna'}
+                </h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {selectedPrescription.medications.map((med: string, index: number) => (
+                    <div key={index} style={{
+                      padding: '12px',
+                      background: '#f3f4f6',
+                      borderRadius: '8px',
+                      fontSize: '14px',
+                      fontWeight: '500',
+                      color: '#374151'
+                    }}>
+                      💊 {med}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div>
+                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#374151' }}>
+                  📋 {currentLanguage === 'french' ? 'Statut' : 'Matsayi'}
+                </h4>
+                <span style={{
+                  padding: '8px 16px',
+                  borderRadius: '20px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  background: selectedPrescription.status === 'dispensed' ? '#dcfce7' : '#fff7ed',
+                  color: selectedPrescription.status === 'dispensed' ? '#15803d' : '#ea580c'
+                }}>
+                  {selectedPrescription.status === 'dispensed' 
+                    ? (currentLanguage === 'french' ? 'Dispensée' : 'An bayar')
+                    : (currentLanguage === 'french' ? 'En attente' : 'Ana jira')
+                  }
+                </span>
+              </div>
+            </div>
+            
+            <div style={{ display: 'flex', gap: '12px', marginTop: '24px', justifyContent: 'flex-end' }}>
+              <button
+                onClick={() => window.print()}
+                style={{
+                  background: '#f3f4f6',
+                  border: '1px solid #d1d5db',
+                  color: '#374151',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                🖨️ {currentLanguage === 'french' ? 'Imprimer' : 'Buga'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowPrescriptionDetails(false);
+                  handleEditPrescription(selectedPrescription);
+                }}
+                style={{
+                  background: '#059669',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                ✏️ {currentLanguage === 'french' ? 'Modifier' : 'Gyara'}
+              </button>
+              <button
+                onClick={() => setShowPrescriptionDetails(false)}
+                style={{
+                  background: '#2563eb',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                {currentLanguage === 'french' ? 'Fermer' : 'Rufe'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Appointment Form */}
+      {showAppointmentForm && (
+        <div className="modal-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '12px',
+            padding: '32px',
+            maxWidth: '700px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              📅 {currentLanguage === 'french' ? 'Nouveau Rendez-vous' : 'Sabon Aloka'}
+            </h2>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.target as HTMLFormElement);
+              
+              const newAppointmentData = {
+                patientName: formData.get('patientName') as string,
+                doctorName: formData.get('doctorName') as string,
+                serviceName: formData.get('serviceName') as string,
+                appointmentDate: formData.get('appointmentDate') as string,
+                status: 'scheduled' as const,
+                priority: formData.get('priority') as 'normal' | 'high' | 'urgent',
+                totalCost: Number(formData.get('totalCost')),
+                duration: Number(formData.get('duration') || 60),
+                notes: formData.get('notes') as string || undefined
+              };
+              
+              handleAddAppointment(newAppointmentData);
+              setShowAppointmentForm(false);
+            }}>
+              <div style={{ display: 'grid', gap: '20px' }}>
+                {/* Patient Information */}
+                <div style={{ background: '#f0f9ff', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    👤 {currentLanguage === 'french' ? 'Informations Patient' : 'Bayanan Majiyyaci'}
+                  </h3>
+                  
+                  <div>
+                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                      {currentLanguage === 'french' ? 'Nom du Patient *' : 'Sunan Majiyyaci *'}
+                    </label>
+                    <input
+                      type="text"
+                      name="patientName"
+                      required
+                      placeholder={currentLanguage === 'french' ? 'Nom complet du patient' : 'Cikakken sunan majiyyaci'}
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '16px'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Appointment Details */}
+                <div style={{ background: '#f9fafb', padding: '16px', borderRadius: '8px' }}>
+                  <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '600' }}>
+                    📋 {currentLanguage === 'french' ? 'Détails du Rendez-vous' : 'Cikakkun Bayanan Aloka'}
+                  </h3>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Médecin *' : 'Likita *'}
+                      </label>
+                      <select
+                        name="doctorName"
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Dr. Mamadou Diallo">Dr. Mamadou Diallo</option>
+                        <option value="Dr. Fatima Ousmane">Dr. Fatima Ousmane</option>
+                        <option value="Dr. Ali Hassan">Dr. Ali Hassan</option>
+                        <option value="Dr. Zeinab Moussa">Dr. Zeinab Moussa</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Service *' : 'Sabis *'}
+                      </label>
+                      <select
+                        name="serviceName"
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="Consultation générale">Consultation générale</option>
+                        <option value="Pédiatrie">Pédiatrie</option>
+                        <option value="Gynécologie">Gynécologie</option>
+                        <option value="Cardiologie">Cardiologie</option>
+                        <option value="Dermatologie">Dermatologie</option>
+                        <option value="Ophtalmologie">Ophtalmologie</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Date et Heure *' : 'Kwana da Lokaci *'}
+                      </label>
+                      <input
+                        type="datetime-local"
+                        name="appointmentDate"
+                        required
+                        min={new Date().toISOString().slice(0, 16)}
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Priorité' : 'Muhimmanci'}
+                      </label>
+                      <select
+                        name="priority"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="normal">{currentLanguage === 'french' ? 'Normal' : 'Na yau da yau'}</option>
+                        <option value="high">{currentLanguage === 'french' ? 'Élevée' : 'Mai girma'}</option>
+                        <option value="urgent">{currentLanguage === 'french' ? 'Urgent' : 'Gaggawa'}</option>
+                      </select>
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Coût (CFA) *' : 'Farashi (CFA) *'}
+                      </label>
+                      <input
+                        type="number"
+                        name="totalCost"
+                        required
+                        min="1000"
+                        step="500"
+                        placeholder="15000"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      />
+                    </div>
+                    
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                        {currentLanguage === 'french' ? 'Durée (minutes)' : 'Tsawon lokaci (minutes)'}
+                      </label>
+                      <select
+                        name="duration"
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          border: '1px solid #d1d5db',
+                          borderRadius: '6px',
+                          fontSize: '16px'
+                        }}
+                      >
+                        <option value="30">30 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="60">60 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="90">90 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                        <option value="120">120 {currentLanguage === 'french' ? 'minutes' : 'minti'}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '4px' }}>
+                    📝 {currentLanguage === 'french' ? 'Notes (optionnel)' : 'Bayanai (na zaɓi)'}
+                  </label>
+                  <textarea
+                    name="notes"
+                    rows={3}
+                    placeholder={currentLanguage === 'french' ? 'Notes additionnelles...' : 'Ƙarin bayanai...'}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '6px',
+                      fontSize: '16px',
+                      fontFamily: 'inherit',
+                      resize: 'vertical'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginTop: '32px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowAppointmentForm(false)}
+                  style={{
+                    padding: '10px 20px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    backgroundColor: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {currentLanguage === 'french' ? 'Annuler' : 'Soke'}
+                </button>
+                
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 20px',
+                    border: 'none',
+                    borderRadius: '6px',
+                    backgroundColor: '#059669',
+                    color: 'white',
+                    cursor: 'pointer',
+                    fontWeight: '500'
+                  }}
+                >
+                  ✅ {currentLanguage === 'french' ? 'Créer Rendez-vous' : 'Kirkiro Aloka'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Enhanced Footer */}
       <footer style={{ background: 'white', borderTop: '1px solid #e5e7eb', marginTop: '48px' }}>
