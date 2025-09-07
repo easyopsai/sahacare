@@ -59,7 +59,7 @@ module.exports = {
   preset: 'ts-jest',
 
   // Module path mapping (aligned with tsconfig paths)
-  moduleNameMapping: {
+  moduleNameMapper: {
     '^@sahacare/shared-types$': '<rootDir>/packages/shared-types/src',
     '^@sahacare/database$': '<rootDir>/packages/database/src',
     '^@sahacare/localization$': '<rootDir>/packages/localization/src',

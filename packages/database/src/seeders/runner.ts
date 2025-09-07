@@ -304,7 +304,7 @@ export class SeedRunner {
         success: false,
         recordsCreated: 0,
         duration,
-        error: error.message
+        error: error instanceof Error ? error.message : String(error)
       };
     }
   }
@@ -944,7 +944,7 @@ export async function runSeedersCLI() {
     }
     
   } catch (error) {
-    console.error('Seeding error:', error.message);
+    console.error('Seeding error:', error instanceof Error ? error.message : String(error));
     process.exit(1);
     
   } finally {

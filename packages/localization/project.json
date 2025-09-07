@@ -24,7 +24,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "packages/localization/jest.config.ts",
+        "jestConfig": "packages/localization/jest.config.js",
         "passWithNoTests": true
       }
     },

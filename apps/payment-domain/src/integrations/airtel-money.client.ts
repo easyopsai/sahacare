@@ -82,13 +82,11 @@ interface AirtelMoneyAuthToken {
 export class AirtelMoneyClient {
   private readonly clientId: string;
   private readonly clientSecret: string;
-  // @ts-expect-error - Reserved for future HTTP client implementation
+  // @ts-ignore - Unused field for future implementation
   private readonly _apiUrl: string;
   private readonly webhookSecret: string;
   private authToken: AirtelMoneyAuthToken | null = null;
-  // @ts-expect-error - Reserved for future retry logic implementation
   private readonly _retryAttempts: number = 3;
-  // @ts-expect-error - Reserved for future HTTP client implementation
   private readonly _requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
 
   /**
@@ -116,7 +114,7 @@ export class AirtelMoneyClient {
     this.validateConfig(config);
     this.clientId = config.clientId;
     this.clientSecret = config.clientSecret;
-    this._apiUrl = config.apiUrl;
+    this._apiUrl = config.apiUrl; // Reserved for future HTTP client implementation
     this.webhookSecret = config.webhookSecret;
   }
 
@@ -201,9 +199,9 @@ export class AirtelMoneyClient {
    * @performance Optimized for 2G networks with compressed payloads and connection reuse
    */
   async initiatePayment(paymentRequest: AirtelMoneyPaymentRequest): Promise<PaymentResponse> {
-    await this.authenticate();
-    
     this.validatePaymentRequest(paymentRequest);
+    
+    await this.authenticate();
 
     const apiPayload = {
       reference: paymentRequest.transactionId,
@@ -340,6 +338,9 @@ export class AirtelMoneyClient {
     if (!request.transactionId || !request.phoneNumber || !request.amount) {
       throw new Error('Invalid payment request: missing required fields');
     }
+    if (!request.amount.amount || request.amount.amount <= 0) {
+      throw new Error('Invalid payment request: missing required fields');
+    }
 
     if (!this.isValidNigerPhoneNumber(request.phoneNumber)) {
       throw new Error('Invalid Niger phone number format');
@@ -473,14 +474,71 @@ export class AirtelMoneyClient {
    * 
    * @private
    */
-  private async makeRequest<T>(_method: string, _endpoint: string, _data?: any): Promise<T> {
-    // Implementation would include actual HTTP client logic with:
-    // - Retry logic for Niger network conditions
-    // - Connection pooling for performance
-    // - Proper error handling and logging
-    // - Request/response compression for 2G optimization
+  private async makeRequest<T>(method: string, endpoint: string, data?: any): Promise<T> {
+    const url = `${this._apiUrl}${endpoint}`;
+    let lastError: Error = new Error('Request failed');
     
-    // This is a placeholder implementation
-    throw new Error('HTTP client implementation required');
+    // Retry logic for Niger network conditions
+    for (let attempt = 1; attempt <= this._retryAttempts; attempt++) {
+      try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'User-Agent': 'SahaCare-Niger-v1.0'
+        };
+
+        // Add authorization header if we have a token (except for auth endpoint)
+        if (this.authToken && !endpoint.includes('/auth/')) {
+          headers['Authorization'] = `Bearer ${this.authToken.accessToken}`;
+          headers['X-Country'] = 'NE';
+          headers['X-Currency'] = 'XOF';
+        }
+
+        const requestOptions: RequestInit = {
+          method,
+          headers,
+          signal: AbortSignal.timeout(this._requestTimeout)
+        };
+
+        if (data && (method === 'POST' || method === 'PUT')) {
+          requestOptions.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(url, requestOptions);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          let errorData;
+          try {
+            errorData = JSON.parse(errorText);
+          } catch {
+            errorData = { message: errorText };
+          }
+
+          throw new Error(`HTTP ${response.status}: ${errorData.message || response.statusText}`);
+        }
+
+        const responseData = await response.json();
+        return responseData as T;
+
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+        
+        // Don't retry on authentication errors or client errors
+        if (lastError.message.includes('401') || lastError.message.includes('400')) {
+          throw lastError;
+        }
+
+        // Log retry attempt
+        if (attempt < this._retryAttempts) {
+          console.warn(`Airtel Money API request failed (attempt ${attempt}/${this._retryAttempts}):`, lastError.message);
+          
+          // Exponential backoff with jitter for Niger network conditions
+          const backoffMs = Math.min(1000 * Math.pow(2, attempt - 1) + Math.random() * 1000, 10000);
+          await new Promise(resolve => setTimeout(resolve, backoffMs));
+        }
+      }
+    }
+
+    throw lastError;
   }
 }

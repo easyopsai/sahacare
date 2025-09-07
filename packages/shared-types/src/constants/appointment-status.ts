@@ -61,23 +61,37 @@ export interface AppointmentStatusConfig {
  * text, SMS templates, and workflow control flags.
  */
 export const APPOINTMENT_STATUS_CONFIG: Record<AppointmentStatus, AppointmentStatusConfig> = {
-  [AppointmentStatus.SCHEDULED]: {
-    status: AppointmentStatus.SCHEDULED,
-    labelHausa: 'An shirya',
-    labelFrench: 'Programmé',
-    descriptionHausa: 'An shirya ranakun magani',
-    descriptionFrench: 'Rendez-vous programmé',
-    smsTemplateHausa: 'An shirya ranakun magan ku a {{clinicName}} ranar {{date}} da karfe {{time}}',
-    smsTemplateFrench: 'Votre rendez-vous est programmé à {{clinicName}} le {{date}} à {{time}}',
+  [AppointmentStatus.PENDING]: {
+    status: AppointmentStatus.PENDING,
+    labelHausa: 'Ana jira',
+    labelFrench: 'En attente',
+    descriptionHausa: 'Ranakun magani yana jiran tabbatarwa',
+    descriptionFrench: 'Rendez-vous en attente de confirmation',
+    smsTemplateHausa: 'Ranakun magan ku yana jiran tabbatarwa',
+    smsTemplateFrench: 'Votre rendez-vous est en attente de confirmation',
+    allowsRescheduling: true,
+    allowsCancellation: true,
+    displayColor: '#8B5CF6', // Purple
+    priority: 0
+  },
+  
+  [AppointmentStatus.CONFIRMED]: {
+    status: AppointmentStatus.CONFIRMED,
+    labelHausa: 'An tabbatar',
+    labelFrench: 'Confirmé',
+    descriptionHausa: 'An tabbatar da ranakun magani',
+    descriptionFrench: 'Rendez-vous confirmé',
+    smsTemplateHausa: 'An tabbatar da ranakun magan ku a {{clinicName}} ranar {{date}} da karfe {{time}}',
+    smsTemplateFrench: 'Votre rendez-vous est confirmé à {{clinicName}} le {{date}} à {{time}}',
     allowsRescheduling: true,
     allowsCancellation: true,
     displayColor: '#2563EB', // Blue
     priority: 1
   },
   
-  [AppointmentStatus.CHECKED_IN]: {
-    status: AppointmentStatus.CHECKED_IN,
-    labelHausa: 'An shiryada',
+  [AppointmentStatus.ARRIVED]: {
+    status: AppointmentStatus.ARRIVED,
+    labelHausa: 'Ya iso',
     labelFrench: 'Arrivé',
     descriptionHausa: 'Majiyyaci ya iso kuma yana jiran magani',
     descriptionFrench: 'Patient arrivé et en attente',

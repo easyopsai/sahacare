@@ -307,6 +307,55 @@ export interface PaymentWebhookNotification {
 }
 
 /**
+ * Payment transaction entity for database persistence.
+ * 
+ * Core payment transaction record supporting pre-authorization holds,
+ * Niger Central Bank compliance, and healthcare audit trails.
+ * 
+ * @interface PaymentTransaction
+ */
+export interface PaymentTransaction {
+  /** Unique transaction identifier (UUID) */
+  id: string;
+  
+  /** Associated appointment reference */
+  appointmentId: string;
+  
+  /** Patient identifier for healthcare compliance */
+  patientId: string;
+  
+  /** Mobile money provider used for transaction */
+  provider: 'airtel' | 'moov';
+  
+  /** Transaction amount in XOF cents */
+  amount: number;
+  
+  /** Transaction type for processing workflow */
+  type: 'pre_auth' | 'capture' | 'refund';
+  
+  /** Current transaction status */
+  status: 'pending' | 'success' | 'failed' | 'expired' | 'refunded';
+  
+  /** Provider-specific transaction reference */
+  providerTransactionId: string | null;
+  
+  /** Raw API response from provider for debugging */
+  providerResponse: Record<string, any>;
+  
+  /** Pre-authorization expiration timestamp (48 hours) */
+  expiresAt: Date | null;
+  
+  /** Transaction processing completion timestamp */
+  processedAt: Date | null;
+  
+  /** Transaction creation timestamp */
+  createdAt: Date;
+  
+  /** Last update timestamp */
+  updatedAt: Date;
+}
+
+/**
  * Payment dispute resolution tracking.
  * 
  * Manages payment disputes specific to healthcare appointments

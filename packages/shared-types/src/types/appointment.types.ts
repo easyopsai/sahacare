@@ -14,12 +14,14 @@
  */
 
 import { PaymentStatus } from './payment.types';
+import { CulturalEvent } from './cultural-calendar.types';
 
 /**
  * Core appointment entity for healthcare service booking.
  * 
  * Represents scheduled healthcare appointments with patient information,
- * clinic details, and cultural calendar considerations for Niger context.
+ * clinic details, SlotSnapshot versioning for conflict resolution, 
+ * USSD booking channel tracking, and cultural calendar considerations for Niger context.
  * 
  * @interface Appointment
  */
@@ -71,20 +73,32 @@ export interface Appointment {
   
   /** Payment transaction reference if applicable */
   paymentTransactionId?: string;
+  
+  /** SlotSnapshot version for atomic booking operations and conflict resolution */
+  slotVersion: number;
+  
+  /** Booking channel used to create appointment */
+  bookingChannel: BookingChannel;
+  
+  /** USSD session ID if booked via USSD */
+  ussdSessionId?: string;
 }
 
 /**
  * Appointment status enumeration.
  * 
  * Tracks appointment lifecycle from booking through completion
- * with healthcare compliance requirements.
+ * with healthcare compliance requirements and Niger-specific statuses.
  */
 export enum AppointmentStatus {
+  /** Appointment is pending confirmation */
+  PENDING = 'pending',
+  
   /** Appointment confirmed and scheduled */
-  SCHEDULED = 'scheduled',
+  CONFIRMED = 'confirmed',
   
   /** Patient has arrived for appointment */
-  CHECKED_IN = 'checked_in',
+  ARRIVED = 'arrived',
   
   /** Appointment currently in progress */
   IN_PROGRESS = 'in_progress',
@@ -92,7 +106,7 @@ export enum AppointmentStatus {
   /** Appointment completed successfully */
   COMPLETED = 'completed',
   
-  /** Appointment cancelled by patient */
+  /** Appointment cancelled by patient or clinic */
   CANCELLED = 'cancelled',
   
   /** Patient did not attend scheduled appointment */
@@ -100,6 +114,29 @@ export enum AppointmentStatus {
   
   /** Appointment rescheduled to different time */
   RESCHEDULED = 'rescheduled'
+}
+
+/**
+ * Booking channel enumeration for appointment creation tracking.
+ * 
+ * Identifies the channel used to create the appointment for
+ * analytics and workflow optimization.
+ */
+export enum BookingChannel {
+  /** Appointment booked via USSD (*99#) */
+  USSD = 'ussd',
+  
+  /** Appointment booked via web interface */
+  WEB = 'web',
+  
+  /** Appointment booked by clinic staff */
+  STAFF = 'staff',
+  
+  /** Appointment booked via mobile app */
+  MOBILE = 'mobile',
+  
+  /** Appointment booked via phone call */
+  PHONE = 'phone'
 }
 
 /**
@@ -139,11 +176,12 @@ export enum HealthcareServiceType {
 
 // PaymentStatus is imported from payment.types.ts to avoid duplication
 
+
 /**
  * Appointment booking request payload.
  * 
  * Input interface for new appointment creation via USSD (*99#)
- * and clinic management interfaces with slot validation.
+ * and clinic management interfaces with slot validation and version control.
  */
 export interface CreateAppointmentRequest {
   /** Patient requesting appointment */
@@ -166,6 +204,15 @@ export interface CreateAppointmentRequest {
   
   /** Optional appointment notes */
   notes?: string;
+  
+  /** SlotSnapshot version for conflict prevention */
+  slotVersion: number;
+  
+  /** Booking channel being used */
+  bookingChannel: BookingChannel;
+  
+  /** USSD session ID if booking via USSD */
+  ussdSessionId?: string;
 }
 
 /**
@@ -201,6 +248,47 @@ export interface AppointmentSlot {
   
   /** Current bookings count */
   currentBookings: number;
+}
+
+/**
+ * SlotSnapshot for Redis-based appointment availability caching.
+ * 
+ * Pre-computed appointment availability with version control
+ * for conflict-free concurrent booking and sub-2s USSD response times.
+ */
+export interface SlotSnapshot {
+  /** Unique snapshot identifier */
+  id: string;
+  
+  /** Clinic identifier */
+  clinicId: string;
+  
+  /** Snapshot generation date */
+  snapshotDate: Date;
+  
+  /** Snapshot version for optimistic locking */
+  version: number;
+  
+  /** Available appointment slots */
+  availableSlots: AppointmentSlot[];
+  
+  /** Total available capacity for the day */
+  totalCapacity: number;
+  
+  /** Currently reserved slots */
+  reservedSlots: number;
+  
+  /** Snapshot validity period (Redis TTL) */
+  expiresAt: Date;
+  
+  /** Last update timestamp */
+  updatedAt: Date;
+  
+  /** Snapshot generation source */
+  generatedBy: string;
+  
+  /** Cultural calendar events affecting availability */
+  culturalEvents: CulturalEvent[];
 }
 
 /**

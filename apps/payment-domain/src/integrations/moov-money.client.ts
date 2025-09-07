@@ -83,13 +83,10 @@ interface MoovMoneyAuthResponse {
 export class MoovMoneyClient {
   private readonly apiKey: string;
   private readonly apiSecret: string;
-  // @ts-expect-error - Reserved for future HTTP client implementation
   private readonly _apiUrl: string;
   private readonly webhookSecret: string;
   private authCredentials: MoovMoneyAuthResponse | null = null;
-  // @ts-expect-error - Reserved for future retry logic implementation
   private readonly _retryAttempts: number = 3;
-  // @ts-expect-error - Reserved for future HTTP client implementation
   private readonly _requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
   private readonly rateLimiter = {
     requests: [] as number[],
@@ -532,14 +529,87 @@ export class MoovMoneyClient {
    * 
    * @private
    */
-  private async makeRequest<T>(_method: string, _endpoint: string, _data?: any): Promise<T> {
-    // Implementation would include actual HTTP client logic with:
-    // - Retry logic for Niger network conditions
-    // - Rate limiting enforcement
-    // - Proper error handling and logging
-    // - Request/response compression for 2G optimization
+  private async makeRequest<T>(method: string, endpoint: string, data?: any): Promise<T> {
+    const url = `${this._apiUrl}${endpoint}`;
+    let lastError: Error = new Error('Request failed');
     
-    // This is a placeholder implementation
-    throw new Error('HTTP client implementation required');
+    // Retry logic for Niger network conditions
+    for (let attempt = 1; attempt <= this._retryAttempts; attempt++) {
+      try {
+        // Create HMAC signature for Moov Money API authentication
+        const timestamp = Date.now().toString();
+        const requestBody = data ? JSON.stringify(data) : '';
+        const signaturePayload = `${method}${endpoint}${timestamp}${requestBody}`;
+        
+        const crypto = require('crypto');
+        const hmacSignature = crypto
+          .createHmac('sha256', this.apiSecret)
+          .update(signaturePayload)
+          .digest('hex');
+
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'User-Agent': 'SahaCare-Niger-v1.0',
+          'X-API-Key': this.apiKey,
+          'X-Timestamp': timestamp,
+          'X-Signature': hmacSignature,
+          'X-Country': 'NE',
+          'X-Currency': 'XOF'
+        };
+
+        const requestOptions: RequestInit = {
+          method,
+          headers,
+          signal: AbortSignal.timeout(this._requestTimeout)
+        };
+
+        if (data && (method === 'POST' || method === 'PUT')) {
+          requestOptions.body = requestBody;
+        }
+
+        const response = await fetch(url, requestOptions);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          let errorData;
+          try {
+            errorData = JSON.parse(errorText);
+          } catch {
+            errorData = { message: errorText };
+          }
+
+          // Handle rate limiting specifically
+          if (response.status === 429) {
+            throw new Error('Rate limit exceeded. Please wait before making more requests.');
+          }
+
+          throw new Error(`HTTP ${response.status}: ${errorData.message || response.statusText}`);
+        }
+
+        const responseData = await response.json();
+        return responseData as T;
+
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+        
+        // Don't retry on authentication errors, client errors, or rate limits
+        if (lastError.message.includes('401') || 
+            lastError.message.includes('400') || 
+            lastError.message.includes('Rate limit exceeded')) {
+          throw lastError;
+        }
+
+        // Log retry attempt
+        if (attempt < this._retryAttempts) {
+          console.warn(`Moov Money API request failed (attempt ${attempt}/${this._retryAttempts}):`, lastError.message);
+          
+          // Exponential backoff with jitter for Niger network conditions
+          const backoffMs = Math.min(1000 * Math.pow(2, attempt - 1) + Math.random() * 1000, 15000);
+          await new Promise(resolve => setTimeout(resolve, backoffMs));
+        }
+      }
+    }
+
+    throw lastError;
   }
 }

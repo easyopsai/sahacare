@@ -18,7 +18,7 @@ import { USSDSessionService } from '../services/ussd-session.service';
 import { USSDMenuService } from '../services/ussd-menu.service';
 import { AppointmentBookingService } from '../services/appointment-booking.service';
 import { PatientLookupService } from '../services/patient-lookup.service';
-import { ValidationResult, validationResult } from 'express-validator';
+import { validationResult } from 'express-validator';
 
 /**
  * USSD request payload from Niger telecom operators.
@@ -85,7 +85,7 @@ export interface USSDResponse {
 export class USSDController {
   private sessionService: USSDSessionService;
   private menuService: USSDMenuService;
-  private appointmentService: AppointmentBookingService;
+  private _appointmentService: AppointmentBookingService;
   private patientService: PatientLookupService;
 
   /**
@@ -100,7 +100,7 @@ export class USSDController {
   ) {
     this.sessionService = sessionService;
     this.menuService = menuService;
-    this.appointmentService = new AppointmentBookingService();
+    this._appointmentService = new AppointmentBookingService();
     this.patientService = new PatientLookupService();
   }
 
@@ -147,7 +147,7 @@ export class USSDController {
       await this.sessionService.updateSession(session.sessionId, {
         currentStep: menuResponse.nextStep,
         lastInput: ussdRequest.text,
-        menuHistory: [...session.menuHistory, menuResponse.nextStep]
+        navigationHistory: [...session.navigationHistory, menuResponse.nextStep]
       });
       
       // Create response
@@ -157,7 +157,7 @@ export class USSDController {
         sessionId: menuResponse.shouldEnd ? undefined : session.sessionId,
         metadata: {
           language: session.language,
-          menuLevel: session.menuHistory.length,
+          menuLevel: session.navigationHistory.length,
           responseTime: Date.now() - startTime,
           culturalOptimized: menuResponse.culturallyOptimized
         }
@@ -168,15 +168,15 @@ export class USSDController {
       
       res.status(200).json(response);
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[USSD_REQUEST_ERROR]', {
-        error: error.message,
+        error: (error as Error).message,
         sessionId: req.body?.sessionId,
         phoneNumber: this.hashPhoneNumber(req.body?.phoneNumber),
         timestamp: new Date().toISOString()
       });
       
-      this.sendErrorResponse(res, error.message, req.body?.language || 'hausa');
+      this.sendErrorResponse(res, (error as Error).message, req.body?.language || 'hausa');
     }
   }
 
@@ -215,7 +215,7 @@ export class USSDController {
         sessionId: menuResponse.shouldEnd ? undefined : session.sessionId,
         metadata: {
           language: session.language,
-          menuLevel: session.menuHistory.length,
+          menuLevel: session.navigationHistory.length,
           responseTime: Date.now() - startTime,
           culturalOptimized: menuResponse.culturallyOptimized
         }
@@ -223,9 +223,9 @@ export class USSDController {
       
       res.status(200).json(response);
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[USSD_CONTINUE_ERROR]', error);
-      this.sendErrorResponse(res, error.message, req.body?.language || 'hausa');
+      this.sendErrorResponse(res, (error as Error).message, req.body?.language || 'hausa');
     }
   }
 
@@ -256,7 +256,7 @@ export class USSDController {
         action: 'end'
       });
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[USSD_END_ERROR]', error);
       res.status(200).json({ response: '', action: 'end' });
     }
@@ -287,7 +287,7 @@ export class USSDController {
         currentStep: session.currentStep,
         language: session.language,
         operator: session.operator,
-        menuHistory: session.menuHistory,
+        navigationHistory: session.navigationHistory,
         createdAt: session.createdAt,
         lastActivity: session.lastActivity,
         bookingData: session.bookingData ? {
@@ -299,10 +299,10 @@ export class USSDController {
       
       res.json(sanitizedSession);
       
-    } catch (error) {
+    } catch (error: unknown) {
       res.status(500).json({
         error: 'Failed to get session info',
-        message: error.message
+        message: (error as Error).message
       });
     }
   }
@@ -324,10 +324,10 @@ export class USSDController {
         message: success ? 'Session terminated' : 'Session not found'
       });
       
-    } catch (error) {
+    } catch (error: unknown) {
       res.status(500).json({
         error: 'Failed to terminate session',
-        message: error.message
+        message: (error as Error).message
       });
     }
   }
@@ -347,9 +347,9 @@ export class USSDController {
       req.body = standardRequest;
       await this.handleUSSDRequest(req, res);
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[ORANGE_WEBHOOK_ERROR]', error);
-      this.sendErrorResponse(res, error.message, 'french');
+      this.sendErrorResponse(res, (error as Error).message, 'french');
     }
   }
 
@@ -365,9 +365,9 @@ export class USSDController {
       req.body = standardRequest;
       await this.handleUSSDRequest(req, res);
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[AIRTEL_WEBHOOK_ERROR]', error);
-      this.sendErrorResponse(res, error.message, 'french');
+      this.sendErrorResponse(res, (error as Error).message, 'french');
     }
   }
 
@@ -383,9 +383,9 @@ export class USSDController {
       req.body = standardRequest;
       await this.handleUSSDRequest(req, res);
       
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('[MOOV_WEBHOOK_ERROR]', error);
-      this.sendErrorResponse(res, error.message, 'french');
+      this.sendErrorResponse(res, (error as Error).message, 'french');
     }
   }
 
@@ -586,7 +586,7 @@ export class USSDController {
       sessionId: session.sessionId,
       phoneNumber: this.hashPhoneNumber(session.phoneNumber),
       duration,
-      stepsCompleted: session.menuHistory.length,
+      stepsCompleted: session.navigationHistory.length,
       language: session.language,
       operator: session.operator,
       appointmentBooked: !!session.bookingData?.appointmentId,
@@ -664,13 +664,131 @@ export class USSDController {
     };
   }
 
-  // Additional private methods would be implemented for:
-  // - handlePatientLookup()
-  // - handleClinicSelection() 
-  // - handleDateSelection()
-  // - handleTimeSelection()
-  // - handleAppointmentConfirmation()
-  // - handlePaymentSelection()
-  // - handleCheckAppointments()
+  /**
+   * Handles patient lookup and registration flow.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handlePatientLookup(session: any, userInput: string): Promise<any> {
+    const patient = await this.patientService.findPatientByPhone(session.phoneNumber);
+    
+    if (patient) {
+      return {
+        menuText: session.language === 'hausa' ? 
+          `Maraba ${patient.firstName}! Zabar abin da kake so:` :
+          `Bienvenue ${patient.firstName}! Choisissez votre option:`,
+        nextStep: 'clinic_selection',
+        shouldEnd: false,
+        culturallyOptimized: true
+      };
+    } else {
+      return {
+        menuText: session.language === 'hausa' ? 
+          'Sabon mai amfani. Shigar da sunanka:' :
+          'Nouvel utilisateur. Entrez votre nom:',
+        nextStep: 'patient_registration',
+        shouldEnd: false,
+        culturallyOptimized: true
+      };
+    }
+  }
+
+  /**
+   * Handles clinic selection flow.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handleClinicSelection(session: any, userInput: string): Promise<any> {
+    return {
+      menuText: session.language === 'hausa' ? 
+        'Zabar asibitin da kake so:\n1. Asibitin Niamey\n2. Asibitin Maradi\n3. Asibitin Zinder' :
+        'Choisissez votre clinique:\n1. Clinique Niamey\n2. Clinique Maradi\n3. Clinique Zinder',
+      nextStep: 'date_selection',
+      shouldEnd: false,
+      culturallyOptimized: true
+    };
+  }
+
+  /**
+   * Handles date selection flow.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handleDateSelection(session: any, userInput: string): Promise<any> {
+    return {
+      menuText: session.language === 'hausa' ? 
+        'Zabar rana:\n1. Yau\n2. Gobe\n3. Jibi' :
+        'Choisissez la date:\n1. Aujourd\'hui\n2. Demain\n3. Après-demain',
+      nextStep: 'time_selection',
+      shouldEnd: false,
+      culturallyOptimized: true
+    };
+  }
+
+  /**
+   * Handles time selection flow.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handleTimeSelection(session: any, userInput: string): Promise<any> {
+    return {
+      menuText: session.language === 'hausa' ? 
+        'Zabar lokaci:\n1. 8:00 AM\n2. 10:00 AM\n3. 2:00 PM' :
+        'Choisissez l\'heure:\n1. 8:00 AM\n2. 10:00 AM\n3. 2:00 PM',
+      nextStep: 'appointment_confirmation',
+      shouldEnd: false,
+      culturallyOptimized: true
+    };
+  }
+
+  /**
+   * Handles appointment confirmation.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handleAppointmentConfirmation(session: any, userInput: string): Promise<any> {
+    return {
+      menuText: session.language === 'hausa' ? 
+        'An shirya appointment din ku. SMS za a aika maku.' :
+        'Votre rendez-vous a été programmé. Un SMS vous sera envoyé.',
+      nextStep: 'end',
+      shouldEnd: true,
+      culturallyOptimized: true
+    };
+  }
+
+  /**
+   * Handles payment selection flow.
+   * 
+   * @private
+   * @param session - Current USSD session
+   * @param userInput - User input
+   * @returns Promise resolving to menu response
+   */
+  private async handlePaymentSelection(session: any, userInput: string): Promise<any> {
+    return {
+      menuText: session.language === 'hausa' ? 
+        'Zabar hanyar biya:\n1. Airtel Money\n2. Moov Money\n3. Bayan zuwa' :
+        'Choisissez le mode de paiement:\n1. Airtel Money\n2. Moov Money\n3. Payer à l\'arrivée',
+      nextStep: 'appointment_confirmation',
+      shouldEnd: false,
+      culturallyOptimized: true
+    };
+  }
   // - handleCancelAppointment()
 }

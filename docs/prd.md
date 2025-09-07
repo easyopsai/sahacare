@@ -1,8 +1,133 @@
-# SahaCare Product Requirements Document (PRD)
+# SahaCare Product Requirements Document (PRD) v4
 
-## Goals and Background Context
+## Executive Summary
 
-### Goals
+**Product:** SahaCare Healthcare Appointment Platform  
+**Version:** 4.0 - MVP Foundation  
+**Date:** September 2025  
+**Status:** Strategic Epic Planning Complete (Core Patient Journey)  
+
+SahaCare is Niger's first USSD-native healthcare appointment platform, designed specifically for 2G networks, feature phones, and mobile money integration. This PRD defines the strategic epics and detailed requirements for the MVP launch, focusing on the complete patient booking workflow from discovery through payment confirmation.
+
+## Product Overview
+
+### Vision Statement
+Transform healthcare accessibility in Niger by leveraging ubiquitous mobile technology to connect patients with healthcare providers through a culturally-sensitive, offline-resilient platform that respects Islamic practices and operates seamlessly on 2G networks.
+
+### Target Market
+- **Primary Users:** 85% of Niger's population with feature phones and USSD capability
+- **Geographic Scope:** All 7 regions of Niger with mobile network coverage
+- **Cultural Context:** Hausa/French bilingual population with Islamic cultural considerations
+- **Economic Context:** Limited banking access, growing mobile money adoption (40% adults)
+
+### Business Model
+- **Revenue Stream:** Transaction fees on mobile money payments (2.5% patient + 1.5% provider)
+- **Value Proposition:** Healthcare accessibility without internet requirements
+- **Competitive Advantage:** Niger-specific cultural integration and 2G optimization
+
+## Strategic Epic Architecture
+
+### Phase 1: MVP Core Patient Journey (Epics 1-3)
+
+**Epic 1: USSD Foundation & Patient Access**
+- **Status:** ✅ Requirements Complete ([Epic 1 Details](./prd/epic-1-ussd-foundation.md))
+- **Value:** Establishes USSD (*99#) interface for healthcare provider discovery
+- **Key Features:** Provider search, availability checking, session management
+- **Success Metric:** 90% USSD session completion rate
+
+**Epic 2: Appointment Management & Scheduling**
+- **Status:** ✅ Requirements Complete ([Epic 2 Details](./prd/epic-2-appointment-management.md))
+- **Value:** Enables appointment booking with cultural scheduling and conflict prevention
+- **Key Features:** SlotSnapshot caching, Islamic calendar integration, appointment lifecycle
+- **Success Metric:** Zero double-booking incidents, 90% appointment completion rate
+
+**Epic 3: Mobile Money Payment Integration**
+- **Status:** ✅ Requirements Complete ([Epic 3 Details](./prd/epic-3-mobile-money-payment.md))
+- **Value:** Removes banking barriers through Airtel/Moov Money integration
+- **Key Features:** Pre-authorization workflow, automated refunds, payment analytics
+- **Success Metric:** 95% payment success rate, sustainable revenue generation
+
+### Phase 2: Enhanced Platform (Epics 4-7) - Future Development
+
+**Epic 4: Cultural Intelligence & Localization**
+- **Status:** 🔄 Planned for detailed requirements
+- **Value:** Comprehensive cultural and linguistic support across all platform interactions
+
+**Epic 5: Healthcare Provider Dashboard**
+- **Status:** 🔄 Planned for detailed requirements
+- **Value:** Offline-first clinic management interface with real-time appointment coordination
+
+**Epic 6: Communication & Notifications**
+- **Status:** 🔄 Planned for detailed requirements
+- **Value:** Multi-channel patient communication with SMS notifications and reminders
+
+**Epic 7: Compliance & Audit Management**
+- **Status:** 🔄 Planned for detailed requirements
+- **Value:** Healthcare regulation compliance with 7-year audit trail requirements
+
+## Complete Patient Journey Flow
+
+### End-to-End User Experience (MVP Core)
+
+```
+Patient Journey: Rural Niger Patient Booking Healthcare Appointment
+
+1. DISCOVERY (Epic 1)
+   Patient → Dials *99# → Selects language (Hausa/French) 
+   → Searches providers by location → Views availability
+
+2. BOOKING (Epic 2)  
+   Patient → Selects provider & time slot → Provides basic info
+   → Receives appointment confirmation → Cultural scheduling applied
+
+3. PAYMENT (Epic 3)
+   Patient → Selects payment method (Airtel/Moov Money) 
+   → Authorizes payment → Receives final confirmation
+
+Result: Confirmed healthcare appointment with secured payment
+```
+
+### Technical Architecture Overview
+
+**Microservices Architecture (Nx Monorepo)**
+- **Communication Domain:** USSD gateway, SMS notifications, session management
+- **Appointment Domain:** SlotSnapshot caching, cultural scheduling, appointment lifecycle  
+- **Payment Domain:** Mobile money orchestration, transaction processing, refunds
+- **Shared Services:** Database, localization, monitoring, cultural calendar
+
+**Key Technical Innovations**
+- **SlotSnapshot Caching:** Prevents double-booking with atomic slot reservations
+- **Cultural Scheduling Engine:** Islamic prayer time integration with appointment availability
+- **Mobile Money Orchestration:** Unified payment processing across multiple providers
+- **2G Network Optimization:** <2 second USSD responses, offline-first architecture
+
+## MVP Success Criteria
+
+### Business Metrics
+- **Adoption:** 25% of Niger's healthcare facilities within 18 months
+- **Transaction Volume:** 10,000+ appointments monthly by end of Year 1  
+- **Revenue:** Sustainable 2-3% transaction fee model
+- **Geographic Coverage:** All 7 Niger regions within 24 months
+
+### Technical Performance
+- **USSD Response Time:** <2 seconds for 95% of requests on 2G networks
+- **Payment Success Rate:** >95% authorization success rate
+- **System Availability:** 99.5% uptime including during power outages
+- **Concurrent Users:** Support 1,000+ simultaneous USSD sessions
+
+### User Experience
+- **Session Completion:** 90% of patients complete provider selection (Epic 1)
+- **Appointment Success:** 90% of booked appointments are kept (vs. 70% industry average)
+- **Cultural Appropriateness:** 95% patient satisfaction with cultural sensitivity
+- **Language Preference:** 60%+ interactions conducted in Hausa
+
+### Healthcare Impact
+- **Access Improvement:** 40% reduction in patient travel time to confirmed appointments
+- **Booking Accuracy:** Zero double-booking incidents in production
+- **Provider Satisfaction:** Healthcare providers report "significant scheduling improvement"
+- **Payment Accessibility:** 85% of patients successfully complete mobile money payments
+
+### Original Implementation Goals
 - Reduce patient scheduling friction by 75% through single USSD/SMS interaction replacing 2-3 clinic visits
 - Improve clinic capacity utilization by 25% by reducing no-show rates from 20-30% to under 15% via deposit-backed confirmations
 - Achieve 40% penetration in pilot clinics within first 12 months of deployment

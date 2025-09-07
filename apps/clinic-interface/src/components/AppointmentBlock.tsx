@@ -6,7 +6,7 @@ interface Appointment {
   service: string;
   startTime: Date;
   endTime: Date;
-  status: 'confirmed' | 'pending' | 'cancelled' | 'completed' | 'no-show' | 'in-progress';
+  status: 'confirmed' | 'pending' | 'cancelled' | 'completed' | 'no-show' | 'in-progress' | 'arrived';
   language: 'hausa' | 'french';
   token?: string;
   familyProxy?: {
@@ -30,6 +30,7 @@ const statusTranslations = {
     completed: 'An gama',
     'no-show': 'Bai zo ba',
     'in-progress': 'Ana gudana',
+    arrived: 'Ya isa',
     familyProxy: 'Wakilin iyali',
     prayerConflict: 'Kusa da lokacin addu\'a'
   },
@@ -40,6 +41,7 @@ const statusTranslations = {
     completed: 'Terminé',
     'no-show': 'Absent',
     'in-progress': 'En cours',
+    arrived: 'Arrivé',
     familyProxy: 'Représentant familial',
     prayerConflict: 'Proche de l\'heure de prière'
   }
@@ -67,6 +69,8 @@ const AppointmentBlock: React.FC<AppointmentBlockProps> = ({
         return 'bg-white border-gray-400 shadow-md';
       case 'no-show':
         return 'bg-gray-100 border-gray-400 opacity-75';
+      case 'arrived':
+        return 'bg-blue-50 border-blue-300 shadow-md';
       default:
         return 'bg-white border-gray-300 shadow-sm';
     }
@@ -86,6 +90,8 @@ const AppointmentBlock: React.FC<AppointmentBlockProps> = ({
         return 'bg-purple-500';
       case 'no-show':
         return 'bg-gray-500';
+      case 'arrived':
+        return 'bg-blue-600';
       default:
         return 'bg-gray-500';
     }

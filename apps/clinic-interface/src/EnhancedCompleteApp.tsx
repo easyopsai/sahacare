@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import SimplePatientArrival from './components/SimplePatientArrival';
+import RobustPatientArrival from './components/RobustPatientArrival';
 
 // Enhanced interfaces with more features
 interface Patient {
@@ -41,7 +43,7 @@ interface CalendarEvent {
 }
 
 const EnhancedCompleteApp: React.FC = () => {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'appointments' | 'prescriptions' | 'pharmacy' | 'admin'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'appointments' | 'prescriptions' | 'pharmacy' | 'admin' | 'patient-arrival'>('dashboard');
   const [currentLanguage, setCurrentLanguage] = useState<'french' | 'hausa'>('french');
   const [showPatientForm, setShowPatientForm] = useState(false);
   const [showAppointmentForm, setShowAppointmentForm] = useState(false);
@@ -1447,6 +1449,93 @@ const EnhancedCompleteApp: React.FC = () => {
               fontSize: '24px'
             }}>
               💰
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Story 3.2: Patient Arrival Status Management Demo */}
+      <div style={{ 
+        background: 'linear-gradient(135deg, #059669, #047857)', 
+        padding: '32px', 
+        borderRadius: '12px', 
+        color: 'white',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        <div style={{
+          position: 'absolute',
+          top: '-50px',
+          right: '-50px',
+          width: '150px',
+          height: '150px',
+          background: 'rgba(255,255,255,0.1)',
+          borderRadius: '50%'
+        }} />
+        
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
+            <div>
+              <h3 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                📋 {currentLanguage === 'french' ? 'Story 3.2: Gestion Arrivée Patients' : 'Story 3.2: Sarrafa Zuwan Majiyyaci'}
+                <span style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  padding: '4px 8px',
+                  borderRadius: '12px',
+                  fontSize: '12px',
+                  fontWeight: '500'
+                }}>
+                  {currentLanguage === 'french' ? 'NOUVEAU' : 'SABON'}
+                </span>
+              </h3>
+              <p style={{ margin: 0, opacity: 0.9, fontSize: '16px', lineHeight: 1.5 }}>
+                {currentLanguage === 'french' 
+                  ? 'Boutons tactiles de 120x80px avec confirmation visuelle, fonctionnalité ANNULER de 10 secondes, et notifications SMS automatiques.'
+                  : 'Maballan taɓa masu girma 120x80px tare da tabbatar da hangen nesa, aikin SOKE na daƙiƙa 10, da sanarwar SMS ta atomatik.'
+                }
+              </p>
+            </div>
+          </div>
+          
+          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => setCurrentView('patient-arrival')}
+              style={{
+                background: 'rgba(255,255,255,0.2)',
+                border: '1px solid rgba(255,255,255,0.3)',
+                color: 'white',
+                padding: '12px 24px',
+                borderRadius: '8px',
+                fontSize: '16px',
+                fontWeight: '600',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.3)';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              🚀 {currentLanguage === 'french' ? 'Voir la Démonstration' : 'Duba Nunin'}
+            </button>
+            
+            <div style={{
+              padding: '8px 16px',
+              background: 'rgba(255,255,255,0.15)',
+              borderRadius: '6px',
+              fontSize: '14px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}>
+              ✅ {currentLanguage === 'french' ? 'Tactile • Visual • Audit • SMS' : 'Taɓawa • Gani • Bincike • SMS'}
             </div>
           </div>
         </div>
@@ -3166,6 +3255,10 @@ const EnhancedCompleteApp: React.FC = () => {
     </div>
   );
 
+  const renderPatientArrival = () => (
+    <RobustPatientArrival currentLanguage={currentLanguage} />
+  );
+
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
       {/* Enhanced Header */}
@@ -3223,6 +3316,7 @@ const EnhancedCompleteApp: React.FC = () => {
               { id: 'dashboard', icon: '📊', label: currentLanguage === 'french' ? 'Tableau de Bord' : 'Dashboard', count: null },
               { id: 'patients', icon: '👥', label: currentLanguage === 'french' ? 'Patients' : 'Marasa Lafiya', count: patients.length },
               { id: 'appointments', icon: '📅', label: currentLanguage === 'french' ? 'Rendez-vous' : 'Alokoki', count: appointments.length },
+              { id: 'patient-arrival', icon: '📋', label: currentLanguage === 'french' ? 'Arrivée Patients (Story 3.2)' : 'Zuwan Majiyyaci (Story 3.2)', count: null, highlight: true },
               { id: 'prescriptions', icon: '💊', label: currentLanguage === 'french' ? 'Ordonnances' : 'Magunguna', count: 3 },
               { id: 'pharmacy', icon: '🏥', label: currentLanguage === 'french' ? 'Pharmacie' : 'Pharmacy', count: null },
               { id: 'admin', icon: '⚙️', label: currentLanguage === 'french' ? 'Administration' : 'Gudanarwa', count: null }
@@ -3231,7 +3325,7 @@ const EnhancedCompleteApp: React.FC = () => {
                 key={item.id}
                 onClick={() => setCurrentView(item.id as any)}
                 style={{
-                  background: 'none',
+                  background: item.highlight ? 'linear-gradient(135deg, #059669, #047857)' : 'none',
                   border: 'none',
                   padding: '14px 18px',
                   display: 'flex',
@@ -3240,10 +3334,12 @@ const EnhancedCompleteApp: React.FC = () => {
                   cursor: 'pointer',
                   fontSize: '14px',
                   fontWeight: '500',
-                  color: currentView === item.id ? '#2563eb' : '#6b7280',
+                  color: item.highlight ? 'white' : (currentView === item.id ? '#2563eb' : '#6b7280'),
                   borderBottom: currentView === item.id ? '3px solid #2563eb' : '3px solid transparent',
+                  borderRadius: item.highlight ? '6px' : '0',
                   whiteSpace: 'nowrap',
-                  transition: 'all 0.2s'
+                  transition: 'all 0.2s',
+                  boxShadow: item.highlight ? '0 2px 4px rgba(0,0,0,0.1)' : 'none'
                 }}
               >
                 <span style={{ fontSize: '16px' }}>{item.icon}</span>
@@ -3275,6 +3371,7 @@ const EnhancedCompleteApp: React.FC = () => {
         {currentView === 'prescriptions' && renderPrescriptions()}
         {currentView === 'pharmacy' && renderPharmacy()}
         {currentView === 'admin' && renderAdmin()}
+        {currentView === 'patient-arrival' && renderPatientArrival()}
       </main>
 
       {/* Forms and Modals */}

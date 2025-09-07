@@ -39,6 +39,7 @@ export interface PaymentProvider {
 }
 
 export class PaymentOrchestrationService {
+  private static instance: PaymentOrchestrationService;
   private airtelService: AirtelMoneyService;
   private moovService: MoovMoneyService;
   private providers: Map<string, PaymentProvider>;
@@ -50,6 +51,16 @@ export class PaymentOrchestrationService {
     this.providers = new Map();
     this.providers.set('airtel', this.airtelService);
     this.providers.set('moov', this.moovService);
+  }
+
+  /**
+   * Get singleton instance of PaymentOrchestrationService
+   */
+  static getInstance(): PaymentOrchestrationService {
+    if (!PaymentOrchestrationService.instance) {
+      PaymentOrchestrationService.instance = new PaymentOrchestrationService();
+    }
+    return PaymentOrchestrationService.instance;
   }
 
   /**

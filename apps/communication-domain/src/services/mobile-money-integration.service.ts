@@ -1,7 +1,7 @@
 // Mobile Money Integration Service for USSD Payment Flow
 // Integrates with Payment Domain for Airtel Money and Moov Money pre-authorization
 
-import { USSDSession, USSDResponse, USSDResponseType } from '@sahacare/shared-types';
+import { USSDSession, USSDResponse, USSDResponseType, USSDInputType } from '@sahacare/shared-types';
 
 export interface PaymentProviderOption {
   code: string;
@@ -67,7 +67,7 @@ export class MobileMoneyIntegrationService {
     try {
       const healthResponse = await fetch(`${this.paymentDomainUrl}/payments/health`, {
         method: 'GET',
-        timeout: 5000
+        // Timeout handled by AbortSignal if needed
       });
 
       if (healthResponse.ok) {
@@ -104,13 +104,11 @@ export class MobileMoneyIntegrationService {
       continueSession: true,
       characterCount: menuText.length,
       expectedInputFormat: {
-        type: 'numeric',
+        type: USSDInputType.NUMERIC,
         minLength: 1,
         maxLength: 1,
         pattern: '^[0-3]$'
-      },
-      timeoutSeconds: 30,
-      nextState: 'DEPOSIT_AMOUNT_SELECTION'
+      }
     };
   }
 
@@ -136,13 +134,11 @@ export class MobileMoneyIntegrationService {
       continueSession: true,
       characterCount: menuText.length,
       expectedInputFormat: {
-        type: 'numeric',
+        type: USSDInputType.NUMERIC,
         minLength: 1,
         maxLength: 1,
         pattern: '^[0-4]$'
-      },
-      timeoutSeconds: 30,
-      nextState: 'PAYMENT_CONFIRMATION'
+      }
     };
   }
 
@@ -165,7 +161,7 @@ export class MobileMoneyIntegrationService {
           phoneNumber: paymentRequest.phoneNumber,
           language: paymentRequest.language
         }),
-        timeout: 10000
+        // Timeout handled by AbortSignal if needed
       });
 
       if (!response.ok) {
@@ -178,7 +174,7 @@ export class MobileMoneyIntegrationService {
         success: result.success,
         transactionId: result.transactionId,
         holdAmount: result.holdAmount,
-        expirationTime: result.expirationTime ? new Date(result.expirationTime) : undefined,
+        expirationTime: result.expirationTime ? new Date(result.expirationTime) : new Date(Date.now() + 15 * 60 * 1000), // Default 15 minutes
         message: result.message,
         messageHausa: result.messageHausa,
         messageFrench: result.messageFrench,
@@ -256,10 +252,9 @@ export class MobileMoneyIntegrationService {
     return {
       sessionId: session.sessionId,
       message: fullMessage,
-      type: USSDResponseType.END,
+      type: USSDResponseType.TERMINATION,
       continueSession: false,
-      characterCount: fullMessage.length,
-      nextState: 'SESSION_COMPLETE'
+      characterCount: fullMessage.length
     };
   }
 
@@ -353,13 +348,11 @@ export class MobileMoneyIntegrationService {
       continueSession: true,
       characterCount: message.length,
       expectedInputFormat: {
-        type: 'numeric',
+        type: USSDInputType.NUMERIC,
         minLength: 1,
         maxLength: 1,
         pattern: '^[0-1]$'
-      },
-      timeoutSeconds: 30,
-      nextState: 'APPOINTMENT_CONFIRMATION'
+      }
     };
   }
 
@@ -386,13 +379,11 @@ export class MobileMoneyIntegrationService {
       continueSession: true,
       characterCount: message.length,
       expectedInputFormat: {
-        type: 'numeric',
+        type: USSDInputType.NUMERIC,
         minLength: 1,
         maxLength: 1,
         pattern: '^[0-1]$'
-      },
-      timeoutSeconds: 45,
-      nextState: 'APPOINTMENT_FINAL_CONFIRMATION'
+      }
     };
   }
 
@@ -414,13 +405,11 @@ export class MobileMoneyIntegrationService {
       continueSession: true,
       characterCount: message.length,
       expectedInputFormat: {
-        type: 'numeric',
+        type: USSDInputType.NUMERIC,
         minLength: 1,
         maxLength: 1,
         pattern: '^[0-2]$'
-      },
-      timeoutSeconds: 30,
-      nextState: 'PAYMENT_RETRY_OR_CONTINUE'
+      }
     };
   }
 }

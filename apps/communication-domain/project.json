@@ -17,7 +17,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node dist/apps/communication-domain/main.js",
+        "command": "node dist/apps/communication-domain/src/main.js",
         "cwd": "{workspaceRoot}"
       },
       "dependsOn": ["build"]
