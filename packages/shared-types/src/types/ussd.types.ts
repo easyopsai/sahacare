@@ -201,9 +201,6 @@ export interface USSDSessionData {
   
   /** Items per page for list displays */
   itemsPerPage?: number;
-  
-  /** Selected mobile money payment provider */
-  selectedPaymentProvider?: 'airtel' | 'moov';
 }
 
 /**
@@ -352,8 +349,8 @@ export enum USSDMenuAction {
  * character optimization for 2G network constraints.
  */
 export interface USSDResponse {
-  /** Session identifier (optional for ended sessions) */
-  sessionId?: string;
+  /** Session identifier */
+  sessionId: string;
   
   /** Response message text */
   message: string;

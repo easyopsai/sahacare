@@ -24,8 +24,8 @@ const PORT = process.env.PORT || 3002;
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Initialize services (reserved for future SMS delivery workflow integration)
-const _smsDeliveryService = new SMSDeliveryService({
+// Initialize services
+const smsDeliveryService = new SMSDeliveryService({
   maxRetries: 3,
   initialDelay: 5,
   retryIntervals: [5, 15, 60],

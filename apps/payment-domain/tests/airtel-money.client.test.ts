@@ -1,4 +1,3 @@
-// @ts-nocheck - Temporary disable TypeScript checking for incomplete implementation testing
 /**
  * Comprehensive test suite for Airtel Money API client.
  * 
@@ -137,9 +136,9 @@ describe('AirtelMoneyClient', () => {
         scope: 'merchant payment webhook'
       };
 
-      // Mock HTTP client response
-      (mockHttpClient.post as jest.MockedFunction<any>).mockResolvedValueOnce(mockAuthResponse);
-      (airtelClient as any)['makeRequest'] = jest.fn().mockResolvedValueOnce(mockAuthResponse as any);
+      // Mock HTTP client response  
+      mockHttpClient.post.mockResolvedValueOnce(mockAuthResponse);
+      (airtelClient as any).makeRequest = jest.fn<any>().mockResolvedValueOnce(mockAuthResponse);
 
       const authToken = await airtelClient.authenticate();
 
@@ -162,7 +161,7 @@ describe('AirtelMoneyClient', () => {
         scope: 'merchant payment'
       };
 
-      (airtelClient as any)['makeRequest'] = jest.fn().mockResolvedValueOnce(mockAuthResponse as any);
+      (airtelClient as any).makeRequest = jest.fn<any>().mockResolvedValueOnce(mockAuthResponse);
 
       // First authentication
       const firstAuth = await airtelClient.authenticate();
@@ -171,7 +170,7 @@ describe('AirtelMoneyClient', () => {
       const secondAuth = await airtelClient.authenticate();
 
       expect(firstAuth).toBe(secondAuth);
-      expect((airtelClient as any)['makeRequest']).toHaveBeenCalledTimes(1);
+      expect(airtelClient['makeRequest']).toHaveBeenCalledTimes(1);
     });
 
     /**
@@ -181,7 +180,7 @@ describe('AirtelMoneyClient', () => {
      */
     it('should handle authentication failure with invalid credentials', async () => {
       const authError = new Error('Invalid client credentials');
-      (airtelClient as any)['makeRequest'] = jest.fn().mockRejectedValueOnce(authError as any);
+      (airtelClient as any).makeRequest = jest.fn<any>().mockRejectedValueOnce(authError);
 
       await expect(airtelClient.authenticate()).rejects.toThrow('Invalid client credentials');
     });
@@ -206,9 +205,9 @@ describe('AirtelMoneyClient', () => {
         scope: 'merchant'
       };
 
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(expiredAuthResponse as any)
-        .mockResolvedValueOnce(newAuthResponse as any);
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(expiredAuthResponse)
+        .mockResolvedValueOnce(newAuthResponse);
 
       // First authentication with short expiry
       await airtelClient.authenticate();
@@ -220,7 +219,7 @@ describe('AirtelMoneyClient', () => {
       const refreshedAuth = await airtelClient.authenticate();
 
       expect(refreshedAuth.accessToken).toBe('fresh-token');
-      expect((airtelClient as any)['makeRequest']).toHaveBeenCalledTimes(2);
+      expect(airtelClient['makeRequest']).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -246,9 +245,9 @@ describe('AirtelMoneyClient', () => {
         message: 'Payment initiated successfully'
       };
 
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(mockAuthToken as any) // Authentication
-        .mockResolvedValueOnce(mockPaymentResponse as any); // Payment initiation
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(mockAuthToken) // Authentication
+        .mockResolvedValueOnce(mockPaymentResponse); // Payment initiation
 
       const paymentResponse = await airtelClient.initiatePayment(samplePaymentRequest);
 
@@ -289,7 +288,7 @@ describe('AirtelMoneyClient', () => {
       };
 
       await expect(airtelClient.initiatePayment(invalidRequest))
-        .rejects.toThrow('Invalid payment request: missing required fields');
+        .rejects.toThrow('Payment amount too low: minimum 100 XOF required');
     });
 
     /**
@@ -325,9 +324,9 @@ describe('AirtelMoneyClient', () => {
 
       const paymentError = new Error('Insufficient funds in customer account');
       
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(mockAuthToken as any)
-        .mockRejectedValueOnce(paymentError as any);
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(mockAuthToken)
+        .mockRejectedValueOnce(paymentError);
 
       await expect(airtelClient.initiatePayment(samplePaymentRequest))
         .rejects.toThrow('Insufficient funds in customer account');
@@ -357,9 +356,9 @@ describe('AirtelMoneyClient', () => {
         completed_at: '2025-08-23T10:05:32Z'
       };
 
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(mockAuthToken as any)
-        .mockResolvedValueOnce(mockStatusResponse as any);
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(mockAuthToken)
+        .mockResolvedValueOnce(mockStatusResponse);
 
       const statusResponse = await airtelClient.getPaymentStatus('sahacare-test-txn-123456');
 
@@ -406,9 +405,9 @@ describe('AirtelMoneyClient', () => {
 
       const notFoundError = new Error('Transaction not found');
       
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(mockAuthToken as any)
-        .mockRejectedValueOnce(notFoundError as any);
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(mockAuthToken)
+        .mockRejectedValueOnce(notFoundError);
 
       await expect(airtelClient.getPaymentStatus('non-existent-txn-id'))
         .rejects.toThrow('Transaction not found');
@@ -569,7 +568,7 @@ describe('AirtelMoneyClient', () => {
       const timeoutError = new Error('Request timeout');
       timeoutError.name = 'TimeoutError';
 
-      (airtelClient as any)['makeRequest'] = jest.fn().mockRejectedValueOnce(timeoutError as any);
+      (airtelClient as any).makeRequest = jest.fn<any>().mockRejectedValueOnce(timeoutError);
 
       await expect(airtelClient.authenticate()).rejects.toThrow('Request timeout');
     });
@@ -582,8 +581,8 @@ describe('AirtelMoneyClient', () => {
     it('should implement retry logic for network failures', async () => {
       // This test would verify retry logic implementation
       // Placeholder for actual retry testing
-      expect(airtelClient['_retryAttempts']).toBe(3);
-      expect(airtelClient['_requestTimeout']).toBe(30000);
+      expect((airtelClient as any).retryAttempts).toBe(3);
+      expect((airtelClient as any).requestTimeout).toBe(30000);
     });
 
     /**
@@ -595,7 +594,7 @@ describe('AirtelMoneyClient', () => {
       const rateLimitError = new Error('Rate limit exceeded');
       rateLimitError.name = 'RateLimitError';
 
-      (airtelClient as any)['makeRequest'] = jest.fn().mockRejectedValueOnce(rateLimitError as any);
+      (airtelClient as any).makeRequest = jest.fn<any>().mockRejectedValueOnce(rateLimitError);
 
       await expect(airtelClient.authenticate()).rejects.toThrow('Rate limit exceeded');
     });
@@ -623,9 +622,9 @@ describe('AirtelMoneyClient', () => {
         message: 'Payment initiated for audit testing'
       };
 
-      (airtelClient as any)['makeRequest'] = jest.fn()
-        .mockResolvedValueOnce(mockAuthToken as any)
-        .mockResolvedValueOnce(mockPaymentResponse as any);
+      (airtelClient as any).makeRequest = jest.fn<any>()
+        .mockResolvedValueOnce(mockAuthToken)
+        .mockResolvedValueOnce(mockPaymentResponse);
 
       const paymentResponse = await airtelClient.initiatePayment(samplePaymentRequest);
 

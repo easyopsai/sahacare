@@ -13,7 +13,7 @@ import {
   ProviderType,
   FacilityType,
   MedicalSpecialization,
-  ProviderVerificationStatus as VerificationStatus,
+  VerificationStatus,
   ReferralStatus,
   UrgencyLevel,
   NigerRegion,

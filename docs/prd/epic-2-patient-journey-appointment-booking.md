@@ -2,7 +2,7 @@
 
 **Expanded Goal:** Enable complete patient appointment booking workflow through USSD interface with SMS confirmations, building on Epic 1's foundation. Deliver full appointment scheduling functionality supporting both Hausa and French languages with persistent preferences, clinic/service selection, available slot display, and appointment confirmation. This epic transforms SahaCare from a technical proof-of-concept into a fully functional appointment booking system.
 
-## Story 2.1: Clinic and Service Selection Interface
+### Story 2.1: Clinic and Service Selection Interface
 As a **patient**,
 I want **to select my preferred clinic and medical service through USSD menu navigation**,
 so that **I can choose the appropriate healthcare facility and service type for my appointment needs**.
@@ -16,7 +16,7 @@ so that **I can choose the appropriate healthcare facility and service type for 
 6. Menu text optimized for 160-character USSD screen limit with clear, concise descriptions
 7. Error handling for unavailable clinics/services with helpful alternative suggestions
 
-## Story 2.2: Available Appointment Slot Display
+### Story 2.2: Available Appointment Slot Display
 As a **patient**,
 I want **to see available appointment slots for my selected clinic and service**,
 so that **I can choose a convenient appointment time that fits my schedule**.
@@ -30,7 +30,7 @@ so that **I can choose a convenient appointment time that fits my schedule**.
 6. Slot selection triggers temporary reservation (5-minute hold) while patient completes booking process
 7. Performance requirement: Slot query and display completes within p99 ≤ 2.0s response time
 
-## Story 2.3: Patient Information Collection and Verification
+### Story 2.3: Patient Information Collection and Verification
 As a **patient**,
 I want **to provide my personal information for appointment booking**,
 so that **the clinic can properly identify me and maintain my healthcare records with correct contact details**.
@@ -44,7 +44,7 @@ so that **the clinic can properly identify me and maintain my healthcare records
 6. Patient information storage includes persistent language preference flag for all future interactions
 7. USSD input validation provides clear error messages and correction opportunities for invalid entries
 
-## Story 2.4: Appointment Confirmation and SMS Integration
+### Story 2.4: Appointment Confirmation and SMS Integration
 As a **patient**,
 I want **to receive SMS confirmation of my appointment booking in my preferred language**,
 so that **I have written confirmation of my appointment details and can plan accordingly**.
@@ -58,7 +58,7 @@ so that **I have written confirmation of my appointment details and can plan acc
 6. Confirmation number generation enables clinic staff to quickly locate patient appointment
 7. SMS includes basic preparation instructions ("Arrive 15 minutes early") and clinic contact information
 
-## Story 2.5: Appointment Management and Modification
+### Story 2.5: Appointment Management and Modification
 As a **patient**,
 I want **to view, modify, or cancel my existing appointments through USSD**,
 so that **I can manage my healthcare schedule when my availability changes**.
@@ -72,7 +72,7 @@ so that **I can manage my healthcare schedule when my availability changes**.
 6. All appointment changes trigger SMS confirmation with updated details
 7. Cancelled appointments release reserved slots back to SlotSnapshot availability within 60 seconds
 
-## USSD Patient Journey Flow (Screen-by-Screen)
+### USSD Patient Journey Flow (Screen-by-Screen)
 
 **Complete Hausa Language Example:**
 ```
@@ -95,7 +95,7 @@ Screen 8: "Tabbatar: Asibitin Central, Lit 26/8 9:00 AM, 5,000 CFA: 1. Tabbata 0
 Screen 9: "Nasara! Lambar: SC001234. Za ka karɓi saƙo. # = Gida"
 ```
 
-## Error Handling and Recovery Strategy
+### Error Handling and Recovery Strategy
 
 **Critical Error Scenarios:**
 | Error Type | Recovery Action | User Experience |
@@ -105,7 +105,7 @@ Screen 9: "Nasara! Lambar: SC001234. Za ka karɓi saƙo. # = Gida"
 | **Slot Unavailable** | Alternative suggestions | "9AM taken. Try: 1. 10AM 2. 2PM 3. Tomorrow 9AM" |
 | **SMS Delivery Failure** | USSD notification fallback | "Confirmation will arrive in 5min. *99*2# to verify" |
 
-## Performance and Multi-Language Implementation
+### Performance and Multi-Language Implementation
 
 **Performance Architecture:**
 - **SlotSnapshot Caching:** Pre-computed availability, 100ms Redis access, p99 ≤ 2.0s total
@@ -120,7 +120,7 @@ Screen 9: "Nasara! Lambar: SC001234. Za ka karɓi saƙo. # = Gida"
 | **SMS Length** | 15% shorter (more content/SMS) | 25% longer (multi-part SMS) |
 | **Cultural Formality** | Appropriate respect levels | Formal "vous" usage |
 
-## User Testing and Risk Assessment
+### User Testing and Risk Assessment
 
 **Core Test Scenarios:**
 1. **New Patient Happy Path:** Aisha (pregnant, Hausa, feature phone) → Complete booking <5min
@@ -133,3 +133,4 @@ Screen 9: "Nasara! Lambar: SC001234. Za ka karɓi saƙo. # = Gida"
 - **Double-Booking:** Atomic reservations, pessimistic locking, real-time validation
 - **SMS Delivery Failure:** Multi-provider SMS, delivery confirmation tracking
 - **Cultural Miscommunication:** Local consultant review, medical terminology validation
+

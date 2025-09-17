@@ -1,6 +1,6 @@
 # Next Steps
 
-## UX Expert Prompt
+### UX Expert Prompt
 
 "Please review the completed SahaCare PRD (docs/prd.md) and create detailed UX specifications focusing on:
 
@@ -30,7 +30,7 @@
 
 Use this PRD as your complete specification - no additional requirements gathering needed."
 
-## Architect Prompt
+### Architect Prompt
 
 "Please review the completed SahaCare PRD (docs/prd.md) and create the technical architecture focusing on:
 

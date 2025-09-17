@@ -14,6 +14,7 @@
  */
 
 import { Pool, PoolConfig, PoolClient } from 'pg';
+import { createHash } from 'crypto';
 
 /**
  * Database connection configuration for Niger healthcare compliance.
@@ -101,8 +102,7 @@ export class DatabaseManager {
   private config: DatabaseConfig;
   private isConnected = false;
   private connectionAttempts = 0;
-  // TODO: Implement audit logger interface
-  // private auditLogger: any;
+  private auditLogger: any; // TODO: Implement audit logger interface
 
   /**
    * Initializes database manager with Niger healthcare configuration.
@@ -199,7 +199,7 @@ export class DatabaseManager {
       await this.logAuditEvent('database_connection_failed', {
         timestamp: new Date(),
         attempt: this.connectionAttempts,
-        error: error instanceof Error ? error.message : String(error)
+        error: error.message
       });
       
       // Retry connection for Niger network resilience
@@ -208,7 +208,7 @@ export class DatabaseManager {
         return this.connect();
       }
       
-      throw new Error(`Database connection failed after ${this.connectionAttempts} attempts: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Database connection failed after ${this.connectionAttempts} attempts: ${error.message}`);
     }
   }
 
@@ -270,7 +270,7 @@ export class DatabaseManager {
       
       // Log query for healthcare compliance
       if (this.config.compliance.auditLogging) {
-        await this.logQueryAudit(query, params, duration, result.rowCount || 0);
+        await this.logQueryAudit(query, params, duration, result.rowCount);
       }
       
       return result;
@@ -315,7 +315,7 @@ export class DatabaseManager {
       if (this.config.compliance.auditLogging) {
         await this.logAuditEvent('transaction_rolled_back', {
           timestamp: new Date(),
-          error: error instanceof Error ? error.message : String(error)
+          error: error.message
         });
       }
       

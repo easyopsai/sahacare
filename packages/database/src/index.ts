@@ -19,7 +19,8 @@ export * from './seeders/runner';
 export * from './query-builder';
 
 // Database utilities
-export * from './utils/encryption';
-export * from './utils/audit-logger';
-export * from './utils/patient-data-handler';
-export * from './utils/compliance-validator';
+// TODO: Re-enable when utility files are restored
+// export * from './utils/encryption';
+// export * from './utils/audit-logger';
+// export * from './utils/patient-data-handler';
+// export * from './utils/compliance-validator';

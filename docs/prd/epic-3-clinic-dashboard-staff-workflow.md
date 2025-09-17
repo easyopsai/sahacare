@@ -2,7 +2,7 @@
 
 **Expanded Goal:** Provide clinic staff with web-based appointment management dashboard featuring large button UI, week glance view, and emergency paper backup systems. Transform clinic workflow from paper-based appointment management to digital efficiency while maintaining familiar visual patterns and providing confidence through reliable backup systems. Enable staff to mark patient arrivals, handle no-shows, and maintain appointment flow with tactile certainty and graceful offline operation.
 
-## Story 3.1: Week Glance Appointment Dashboard
+### Story 3.1: Week Glance Appointment Dashboard
 As a **clinic receptionist**,
 I want **a visual week overview of all appointments with large, clear appointment blocks**,
 so that **I can quickly understand daily appointment patterns and navigate between days using familiar spatial memory like paper appointment books**.
@@ -16,7 +16,7 @@ so that **I can quickly understand daily appointment patterns and navigate betwe
 6. Appointment blocks show status indicators: Confirmed (green border), Arrived (blue fill), No-show (red strikethrough)
 7. Responsive design works on 1024x768 minimum resolution with clear visibility under clinic lighting conditions
 
-## Story 3.2: Patient Arrival and Status Management
+### Story 3.2: Patient Arrival and Status Management
 As a **clinic receptionist**,
 I want **large ARRIVED and NO-SHOW buttons with immediate visual confirmation**,
 so that **I can mark patient status with tactile certainty and have confidence that my actions are recorded correctly**.
@@ -30,7 +30,7 @@ so that **I can mark patient status with tactile certainty and have confidence t
 6. Status changes trigger automatic SMS to patient (arrival confirmation or no-show follow-up)
 7. All status changes logged with timestamp and staff member identification for audit trail
 
-## Story 3.3: Patient Search and Quick Add Functionality
+### Story 3.3: Patient Search and Quick Add Functionality
 As a **clinic receptionist**,
 I want **forgiving patient search with quick-add capability without leaving the day view**,
 so that **I can find existing patients or add walk-ins efficiently without disrupting my appointment management workflow**.
@@ -44,7 +44,7 @@ so that **I can find existing patients or add walk-ins efficiently without disru
 6. Search and add functions maintain appointment context for immediate slot assignment
 7. Recent patient list (last 20) available for frequent visitors with one-click selection
 
-## Story 3.4: Emergency Paper Backup and Printing
+### Story 3.4: Emergency Paper Backup and Printing
 As a **clinic receptionist**,
 I want **one-press emergency printing of daily roster and queue tokens**,
 so that **I can maintain clinic operations when technology fails and feel confident that paper backup is always available**.
@@ -58,7 +58,7 @@ so that **I can maintain clinic operations when technology fails and feel confid
 6. Offline status shows "X changes saved; will sync when internet returns" with change counter
 7. Paper backup includes QR codes for each appointment enabling quick digital re-entry when system recovers
 
-## Story 3.5: Appointment Modification and Clinic Communication
+### Story 3.5: Appointment Modification and Clinic Communication
 As a **clinic receptionist**,
 I want **to modify appointments and communicate schedule changes to patients**,
 so that **I can handle last-minute changes, delays, and rescheduling while keeping patients informed**.
@@ -72,7 +72,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 6. Appointment notes support both French and Hausa with basic medical terminology suggestions
 7. All modifications trigger automatic patient notifications with clear explanation and options
 
-## Clinic Workflow Integration Patterns
+### Clinic Workflow Integration Patterns
 
 **Enhanced Morning Setup (7:00-8:00 AM):**
 - **Traditional:** Paper appointment book review, manual conflict checking, handwritten whiteboard updates
@@ -86,7 +86,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Traditional:** Manual patient notification, handwritten schedule changes, verbal communication
 - **Digital Enhancement:** "Running Behind" SMS broadcast, drag-and-drop rescheduling, automatic patient notification with options, real-time appointment modification logging
 
-## Paper-Digital Hybrid Strategy
+### Paper-Digital Hybrid Strategy
 
 **Panic Mode Architecture:**
 - **Activation Triggers:** Internet loss >5min, dashboard load time >10s consistently, manual staff activation, payment system failures
@@ -98,7 +98,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Digital-Paper Sync:** QR code scanning for quick re-entry, photo capture of handwritten changes, voice notes for complex modifications
 - **Confidence Measures:** "Paper backup active - normal clinic operations continue" messaging, estimated sync times, manual override options
 
-## UI/UX Technical Specifications
+### UI/UX Technical Specifications
 
 **Large Button Design System:**
 | Button Type | Size | Color | Feedback |
@@ -114,7 +114,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Performance:** Optimized for 2G connections (<100KB initial load, <8s load time)
 - **Multi-Language:** Button text scaling for French (25% longer), Hausa special character support
 
-## Printer Integration Architecture
+### Printer Integration Architecture
 
 **Hardware Requirements:**
 - **Network Laser Printer:** Brother HL-L2350DW equivalent with auto-duplex, 250-sheet capacity, USB backup
@@ -128,7 +128,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Local Data Caching:** 48 hours appointment storage, offline print queue management
 - **Template Engine:** Hausa/French localization support, print job retry logic
 
-## Staff Training and Change Management
+### Staff Training and Change Management
 
 **Training Program Structure:**
 - **Week 1:** System introduction with paper backup emphasis, ARRIVED/NO-SHOW practice, PANIC MODE training
@@ -140,7 +140,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Staff Champions:** Train enthusiastic early adopters first, peer learning network
 - **Success Metrics:** Track and celebrate efficiency improvements, reduced administrative time
 
-## Performance and Multi-Clinic Scaling
+### Performance and Multi-Clinic Scaling
 
 **2G Performance Architecture:**
 - **Loading Budget:** <50KB HTML/CSS, <30KB JavaScript, <20KB images, <8s total load time
@@ -152,7 +152,7 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Infrastructure:** Container-based deployment, per-clinic environment variables, health monitoring
 - **Revenue Model:** Per-clinic subscription with volume discounts, transaction-based fees
 
-## Risk Assessment and Mitigation
+### Risk Assessment and Mitigation
 
 **Critical Adoption Risks:**
 | Risk | Impact | Mitigation |
@@ -167,3 +167,4 @@ so that **I can handle last-minute changes, delays, and rescheduling while keepi
 - **Server Failure:** 99.9% uptime SLA with automatic failover
 - **Printer Failure:** Digital-only operation with email roster backup
 - **Power Outage:** Battery backup terminals, mobile hotspot connectivity fallback
+

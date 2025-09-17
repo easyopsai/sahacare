@@ -53,7 +53,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Health check endpoint
-app.get('/health', (_req, res) => {
+app.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
     service: 'payment-domain',
@@ -73,22 +73,14 @@ const paymentsController = new PaymentsController({
 // Payment routes with rate limiting
 app.use('/payments', paymentRateLimit);
 
-// Pre-authorization endpoints
-app.post('/payments/authorize', async (req, res, next) => {
-  await paymentsController.preAuthorizeAirtel(req, res, next);
-});
-
-app.post('/payments/preauth', async (req, res, next) => {
-  await paymentsController.preAuthorizeMoov(req, res, next);
+// Pre-authorization endpoint
+app.post('/payments/pre-authorize', async (req, res) => {
+  await paymentsController.preAuthorize(req, res);
 });
 
 // Payment status check
 app.get('/payments/:transactionId/status', async (req, res) => {
-  await paymentsController.getPaymentStatus(req, res, (err) => {
-    if (err) {
-      res.status(500).json({ error: 'Internal server error' });
-    }
-  });
+  await paymentsController.getPaymentStatus(req, res);
 });
 
 // Hold release endpoint
@@ -104,23 +96,6 @@ app.get('/payments/appointment/:appointmentId/summary', async (req, res) => {
 // Provider information
 app.get('/payments/providers/info', async (req, res) => {
   await paymentsController.getProviderInfo(req, res);
-});
-
-// Refund processing endpoints (Story 4.2)
-app.post('/payments/refunds', async (req, res, next) => {
-  await paymentsController.processRefund(req, res, next);
-});
-
-app.get('/patients/:patientId/refunds/status', async (req, res, next) => {
-  await paymentsController.checkRefundStatus(req, res, next);
-});
-
-app.post('/payments/refunds/manual', async (req, res, next) => {
-  await paymentsController.initiateManualRefund(req, res, next);
-});
-
-app.get('/payments/refund-policy', async (req, res) => {
-  await paymentsController.getRefundPolicy(req, res);
 });
 
 // Health check for payment providers

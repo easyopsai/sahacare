@@ -18,10 +18,11 @@ import {
   SMSDeliveryRequest,
   SMSDeliveryResponse,
   SMSWebhookNotification,
-  SMSDeliveryStatus
-} from '@sahacare/shared-types';
-// TODO: Import RetryUtility from proper utils package when available
-// import { RetryUtility, API_CONFIGURATIONS } from '@sahacare/shared-types';
+  SMSDeliveryStatus,
+  SMSLanguage,
+  SMSTemplateType
+} from '../../../shared-types/src/types/sms.types';
+import { RetryUtility, API_CONFIGURATIONS } from '../../../shared-types/src/utils/api-resilience';
 
 /**
  * SMS delivery tracking record for status monitoring.
@@ -212,8 +213,16 @@ export class SMSDeliveryService {
       // Optimize delivery timing
       const optimizedRequest = await this.optimizeDeliveryTiming(request);
       
-      // Deliver SMS with retry logic (placeholder for RetryUtility)
-      const response = await this.sendSMSToGateway(optimizedRequest);
+      // Deliver SMS with retry logic
+      const response = await RetryUtility.withRetry(
+        () => this.sendSMSToGateway(optimizedRequest),
+        API_CONFIGURATIONS.SMS_GATEWAY.retry,
+        {
+          operation: 'sms_delivery',
+          messageId: request.messageId,
+          templateType: request.content.templateType
+        }
+      );
       
       // Create delivery tracking record
       const deliveryRecord: SMSDeliveryRecord = {
@@ -231,7 +240,7 @@ export class SMSDeliveryService {
       
       // Setup retry schedule if delivery is pending or failed
       if (this.shouldScheduleRetry(response.status)) {
-        deliveryRecord.nextRetryAt = await this.calculateNextRetry(1);
+        deliveryRecord.nextRetryAt = this.calculateNextRetry(1);
         this.scheduleRetry(request.messageId, deliveryRecord.nextRetryAt);
       }
       
@@ -251,7 +260,7 @@ export class SMSDeliveryService {
     } catch (error) {
       // Log delivery failure for audit trail
       await this.logDeliveryAttempt(request.messageId, 'delivery_failed', {
-        error: error instanceof Error ? error.message : String(error),
+        error: error.message,
         patientId: request.recipient.patientId
       });
       
@@ -296,8 +305,7 @@ export class SMSDeliveryService {
           });
         }
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        console.warn(`Failed to refresh status for ${messageId}:`, errorMessage);
+        console.warn(`Failed to refresh status for ${messageId}:`, error.message);
       }
     }
     
@@ -464,9 +472,9 @@ export class SMSDeliveryService {
       auditTrail: {
         initiatedAt: request.metadata.requestedAt,
         processingDuration: Date.now() - request.metadata.requestedAt.getTime(),
-        origin: String(request.metadata.origin),
-        ...(request.recipient.patientId ? { patientId: request.recipient.patientId } : {}),
-        ...(request.recipient.appointmentId ? { appointmentId: request.recipient.appointmentId } : {})
+        origin: request.metadata.origin,
+        patientId: request.recipient.patientId,
+        appointmentId: request.recipient.appointmentId
       }
     };
   }
@@ -488,13 +496,13 @@ export class SMSDeliveryService {
       return;
     }
     
-    const _previousStatus = record.status; // Reserved for status transition logging
+    const previousStatus = record.status;
     record.status = newStatus;
     
     // Add attempt record
     record.attempts.push({
       attemptNumber: record.attempts.length + 1,
-      timestamp: updateContext.timestamp ?? new Date(),
+      timestamp: updateContext.timestamp || new Date(),
       status: newStatus,
       errorMessage: updateContext.error,
       gatewayResponse: updateContext.gatewayReference
@@ -504,7 +512,7 @@ export class SMSDeliveryService {
     if (this.isFinalStatus(newStatus)) {
       record.finalStatus = newStatus;
       record.completedAt = new Date();
-      delete record.nextRetryAt;
+      record.nextRetryAt = undefined;
       
       // Remove from retry queue
       this.retryQueue = this.retryQueue.filter(item => item.messageId !== messageId);
@@ -512,7 +520,7 @@ export class SMSDeliveryService {
     
     // Handle failed status with retry logic
     else if (newStatus === 'failed' && record.attempts.length <= this.retryConfig.maxRetries) {
-      const nextRetryAt = await this.calculateNextRetry(record.attempts.length);
+      const nextRetryAt = this.calculateNextRetry(record.attempts.length);
       record.nextRetryAt = nextRetryAt;
       this.scheduleRetry(messageId, nextRetryAt);
     }
@@ -582,8 +590,7 @@ export class SMSDeliveryService {
         // Remove from retry queue
         this.retryQueue = this.retryQueue.filter(item => item.messageId !== retryItem.messageId);
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        console.error(`Retry failed for message ${retryItem.messageId}:`, errorMessage);
+        console.error(`Retry failed for message ${retryItem.messageId}:`, error.message);
       }
     }
   }
@@ -638,13 +645,13 @@ export class SMSDeliveryService {
       await this.updateDeliveryStatus(messageId, 'failed', {
         source: 'retry_failed',
         timestamp: new Date(),
-        error: error instanceof Error ? error.message : String(error),
+        error: error.message,
         attemptNumber
       });
       
       // Schedule next retry if within limits
       if (attemptNumber < this.retryConfig.maxRetries) {
-        const nextRetryAt = await this.calculateNextRetry(attemptNumber);
+        const nextRetryAt = this.calculateNextRetry(attemptNumber);
         this.scheduleRetry(messageId, nextRetryAt);
       }
     }
@@ -667,7 +674,7 @@ export class SMSDeliveryService {
    * 
    * @private
    */
-  private async calculateNextRetry(attemptNumber: number): Promise<Date> {
+  private calculateNextRetry(attemptNumber: number): Date {
     const delayMinutes = this.retryConfig.retryIntervals[attemptNumber - 1] || 
                         this.retryConfig.retryIntervals[this.retryConfig.retryIntervals.length - 1];
     

@@ -1,6 +1,6 @@
 # Requirements
 
-## Functional Requirements
+### Functional Requirements
 
 **FR1:** The system shall provide USSD appointment scheduling via *99# shortcode with multi-step flow including language selection (Hausa/French), clinic selection, service type selection, and available slot display
 
@@ -32,7 +32,7 @@
 
 **FR15:** The system shall provide clinic staff with real-time SMS delivery status indicators to anticipate potential no-show patterns
 
-## Non-Functional Requirements
+### Non-Functional Requirements
 
 **NFR1:** The system shall achieve >85% USSD session completion rate under real-world Niger network conditions
 
@@ -55,3 +55,4 @@
 **NFR10:** The system shall provide role-based access control for clinic staff with secure API authentication
 
 **NFR11:** The system shall maintain SMS delivery monitoring with alternative communication channels (USSD notifications) when SMS delivery rates drop below 80%
+

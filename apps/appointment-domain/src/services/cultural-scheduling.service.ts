@@ -564,13 +564,13 @@ export class CulturalSchedulingService {
         score -= 10 * weights.prayerTimeProximity; // Reduced from 20
       }
     } else {
-      // Normal prayer time proximity scoring - much larger penalties
+      // Normal prayer time proximity scoring
       if (conflicts.hasConflict) {
-        score -= 60 * weights.prayerTimeProximity; // Major penalty for direct conflicts
+        score -= 40 * weights.prayerTimeProximity;
       }
       
       if (conflicts.bufferViolations.length > 0) {
-        score -= 30 * weights.prayerTimeProximity; // Penalty for buffer violations
+        score -= 20 * weights.prayerTimeProximity;
       }
     }
     
@@ -579,24 +579,14 @@ export class CulturalSchedulingService {
       score -= 15 * weights.dayOfWeekPreference;
     }
     
-    // Time of day optimization - larger penalties for non-preferred times
+    // Time of day optimization
     if (!this.isPreferredTimeOfDay(request.requestedTime, request.serviceType)) {
-      const hourOfDay = request.requestedTime.getUTCHours();
-      let timeOfDayPenalty = 30; // Base penalty for non-preferred times
-      
-      // Extra penalties for very early or very late times
-      if (hourOfDay < 7 || hourOfDay > 18) {
-        timeOfDayPenalty = 50; // Very poor times
-      } else if (hourOfDay < 8 || hourOfDay > 17) {
-        timeOfDayPenalty = 40; // Poor times
-      }
-      
-      score -= timeOfDayPenalty * weights.timeOfDayOptimization;
+      score -= 25 * weights.timeOfDayOptimization;
     }
     
-    // Service type matching - larger penalties for mismatched services
+    // Service type matching
     if (!this.matchesServicePreferences(request.requestedTime, request.serviceType)) {
-      score -= 30 * weights.serviceTypeMatching;
+      score -= 20 * weights.serviceTypeMatching;
     }
     
     return Math.max(0, Math.min(100, score));
@@ -747,7 +737,16 @@ export class CulturalSchedulingService {
     
     for (const [prayer, timeStr] of Object.entries(prayerTimes)) {
       const [hours, minutes] = timeStr.split(':').map(Number);
-      const prayerDate = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate(), hours, minutes, 0, 0);
+      // Create prayer time in UTC to match appointment times
+      const prayerDate = new Date(Date.UTC(
+        referenceDate.getUTCFullYear(),
+        referenceDate.getUTCMonth(),
+        referenceDate.getUTCDate(),
+        hours,
+        minutes,
+        0,
+        0
+      ));
       result[prayer] = prayerDate;
     }
     

@@ -1,12 +1,10 @@
 # SahaCare UI/UX Specification
 
-## Introduction
+This document defines the user experience goals, information architecture, user flows, and visual design specifications for SahaCare's user interface. It serves as the foundation for visual design and frontend development, ensuring a cohesive and user-centered experience.
 
-This document defines the user experience goals, information architecture, user flows, and visual design specifications for SahaCare's user interface. It serves as the foundation for visual design and frontend development, ensuring a cohesive and user-centered experience optimized for Niger's 2G networks, cultural context, and healthcare requirements.
+## Overall UX Goals & Principles
 
-### Overall UX Goals & Principles
-
-#### Target User Personas
+### Target User Personas
 
 **👩‍⚕️ Amina - Senior Clinic Receptionist (45, Niamey)**
 - **Tech Comfort:** Medium-Low (learned mobile money, wary of new systems)
@@ -51,7 +49,7 @@ This document defines the user experience goals, information architecture, user 
 - **Pain Points:** System doesn't recognize family relationships, can't transfer confirmations
 - **Success Drivers:** Family account linking, multi-patient booking, SMS forwarding to multiple numbers
 
-#### Usability Goals
+### Usability Goals
 
 - **Ease of learning:** New clinic staff can complete core appointment booking within 5 minutes
 - **Efficiency of use:** Experienced staff can book appointments in under 30 seconds
@@ -61,22 +59,21 @@ This document defines the user experience goals, information architecture, user 
 - **Network resilience:** Full functionality maintained during 2G network variability
 - **Language accessibility:** Seamless bilingual support with context-aware medical terminology
 
-#### Design Principles
+### Design Principles
 
-1. **Minimalist clarity** - Clean, uncluttered interfaces with essential elements only, reducing cognitive load through thoughtful white space
-2. **Modern healthcare aesthetics** - Contemporary, professional design language that builds trust through simplicity and elegance
-3. **Progressive disclosure** - Reveal information step-by-step with smooth, modern transitions respecting 2G constraints
-4. **Purposeful interactions** - Every design element serves a specific function, removing decorative complexity
-5. **Cultural integration** - Seamlessly blend modern design with Niger cultural considerations and Islamic calendar awareness
-6. **Accessibility through design** - Modern design patterns that inherently improve usability for all users
-7. **Performance-driven minimalism** - Beautiful design optimized for 2G networks through strategic asset reduction
+1. **Dignity over cleverness** - Prioritize respectful, trustworthy interactions over technological sophistication
+2. **Mobile money familiarity** - Leverage existing Niger fintech UI patterns to reduce cognitive load  
+3. **Progressive disclosure** - Reveal information step-by-step, respecting 2G constraints and cognitive limits
+4. **Paper-digital harmony** - Present backup systems as intentional features, not failure modes
+5. **Cultural calendar integration** - Respect Islamic prayer times and cultural scheduling preferences
+6. **Family-centered design** - Support proxy booking and family medical coordination patterns
+7. **Immediate feedback** - Every action provides clear, culturally appropriate confirmation
 
 ### Change Log
 
 | Date | Version | Description | Author |
 |------|---------|-------------|---------|
-| 2025-09-05 | 1.0 | Initial specification with refined Niger-specific personas | Sally (UX Expert) |
-| 2025-09-05 | 2.0 | Updated to fresh, modern, minimalist design system | Sally (UX Expert) |
+| 2025-08-23 | 1.0 | Initial specification with refined Niger-specific personas | Sally (UX Expert) |
 
 ## Information Architecture (IA)
 
@@ -215,12 +212,12 @@ graph TD
 **Purpose:** Replace paper appointment books with familiar visual patterns while adding digital capabilities
 
 **Key Elements:**
-- **Clean timeline layout** with subtle dividers and generous white space
-- **Modern appointment cards** with soft shadows, rounded corners (8px), and minimalist typography
-- **Floating action buttons** with modern shadows and hover states
-- **Subtle status indicators** using color and iconography without visual noise
-- **Elegant language toggle** integrated into header with smooth transitions
-- **Minimal network indicator** as a small, unobtrusive status dot
+- **7-day horizontal timeline** with Islamic prayer time indicators
+- **Appointment blocks** with color coding (confirmed, pending, cancelled)
+- **Quick action buttons** (44px minimum) for common tasks
+- **Emergency print button** for offline backup
+- **Language toggle** (Hausa/French) prominently displayed
+- **Network status indicator** showing 2G connectivity
 
 **Interaction Notes:** Touch-optimized for tablets, keyboard shortcuts for efficiency (Ibrahim persona), large targets for senior staff (Amina persona)
 
@@ -253,7 +250,7 @@ graph TD
 
 ## Component Library / Design System
 
-**Design System Approach:** Modern Healthcare Design System - Clean, minimalist component library built with Tailwind CSS, featuring contemporary aesthetics, subtle animations, and thoughtful micro-interactions. Optimized for both modern web standards and 2G network constraints.
+**Design System Approach:** Custom Niger Healthcare Design System - Creating a specialized component library optimized for 2G networks, bilingual support, and cultural sensitivity. Extends Tailwind CSS with Niger-specific utilities while maintaining performance constraints.
 
 ### Core Components
 
@@ -310,118 +307,60 @@ graph TD
 
 **Usage Guidelines:** Automatic prayer time exclusions, cultural holiday notifications, Ramadan scheduling adjustments
 
-### Modern Component Specifications
-
-#### Design Elements
-
-**Card Design:**
-- **Background:** Clean white (#FFFFFF) with subtle shadow (0 1px 3px rgba(0, 0, 0, 0.1))
-- **Border Radius:** 8px for a modern, friendly appearance
-- **Padding:** Generous 24px internal spacing
-- **Hover State:** Gentle elevation increase (shadow: 0 4px 6px rgba(0, 0, 0, 0.1))
-
-**Button Design:**
-- **Primary:** Solid background with accent color (#0EA5E9), white text, 8px border radius
-- **Secondary:** Border outline with transparent background, colored text and border
-- **Ghost:** Text-only with hover background, minimal visual weight
-- **Sizes:** Small (32px), Medium (40px), Large (48px) heights
-- **States:** Hover (slight opacity reduction), Active (scale down), Disabled (reduced opacity)
-
-**Form Elements:**
-- **Input Fields:** Clean border (1px #E2E8F0), rounded corners (6px), focus ring in accent color
-- **Labels:** Positioned above fields, medium weight, proper contrast
-- **Validation:** Inline error states with smooth transitions
-- **Spacing:** 16px vertical spacing between form groups
-
-**Navigation:**
-- **Clean Tab Design:** Minimal underline active states, generous padding
-- **Breadcrumbs:** Subtle with chevron separators, breadcrumb trail
-- **Sidebar:** Collapsible with smooth transitions, modern spacing
-
-#### Modern Visual Hierarchy
-
-**Content Spacing:**
-- **Page Headers:** 64px top margin, 32px bottom margin
-- **Section Breaks:** 48px vertical spacing between major sections  
-- **Card Spacing:** 24px gap in grid layouts
-- **Text Content:** 24px spacing between paragraphs
-
-**Modern Shadows & Depth:**
-- **Level 1:** 0 1px 3px rgba(0, 0, 0, 0.1) - Cards, form elements
-- **Level 2:** 0 4px 6px rgba(0, 0, 0, 0.1) - Hover states, dropdowns
-- **Level 3:** 0 10px 15px rgba(0, 0, 0, 0.1) - Modals, overlays
-- **Level 4:** 0 25px 50px rgba(0, 0, 0, 0.25) - High-elevation modals
-
 ## Branding & Style Guide
 
 ### Visual Identity
 
-**Brand Guidelines:** Modern, minimalist healthcare design system with clean typography, purposeful color usage, and generous white space. Emphasis on contemporary aesthetics that feel both professional and approachable while respecting Niger's cultural context.
+**Brand Guidelines:** Leverage familiar Niger fintech visual patterns (Airtel Money/Moov Money) for payment sections while establishing healthcare-appropriate visual identity for medical interactions.
 
 ### Color Palette
 
 | Color Type | Hex Code | Usage |
 |------------|----------|-------|
-| Primary | #0F172A | Modern dark navy for primary text, headers, and key UI elements |
-| Secondary | #1E293B | Secondary text, icons, and subtle interactive elements |
-| Accent | #0EA5E9 | Modern healthcare blue for CTAs, links, and active states |
-| Success | #10B981 | Confirmations, successful actions, positive feedback |
-| Warning | #F59E0B | Gentle warnings, attention-required states |
-| Error | #EF4444 | Error states, critical alerts, destructive actions |
-| Neutral Light | #F8FAFC | Background, cards, subtle separators |
-| Neutral Mid | #E2E8F0 | Borders, dividers, inactive states |
-| Neutral Dark | #64748B | Secondary text, placeholders, disabled states |
+| Primary | #2563EB | Healthcare trust, main navigation, system reliability |
+| Secondary | #DC2626 | Airtel Money familiarity for payment sections, urgent actions |
+| Accent | #059669 | Success states, money/payment confirmations, Islamic green |
+| Success | #16A34A | Appointment confirmations, successful transactions |
+| Warning | #D97706 | Moov Money orange, cautions, prayer time reminders |
+| Error | #DC2626 | Errors, cancellations, critical alerts |
+| Neutral | #374151, #6B7280, #F3F4F6 | Text hierarchy, borders, backgrounds |
 
 ### Typography
 
 #### Font Families
-- **Primary:** Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif - Modern, highly legible sans-serif with excellent multilingual support
-- **Secondary:** SF Pro Display, "Segoe UI", Roboto, sans-serif - Display headings and emphasis text
-- **Monospace:** "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace - Technical displays and USSD simulation
+- **Primary:** System fonts only (Arial, sans-serif) - 2G performance optimization
+- **Secondary:** Tahoma, Verdana - Hausa special character support (ƙ, ɓ, ɗ)
+- **Monospace:** Courier New - USSD screen simulation, technical displays
 
 #### Type Scale
 
-| Element | Size | Weight | Line Height | Letter Spacing |
-|---------|------|--------|-------------|----------------|
-| Display | 48px | 800 | 1.1 | -0.02em |
-| H1 | 36px | 700 | 1.2 | -0.01em |
-| H2 | 28px | 600 | 1.3 | -0.005em |
-| H3 | 22px | 600 | 1.4 | 0 |
-| H4 | 18px | 600 | 1.4 | 0 |
-| Body Large | 18px | 400 | 1.6 | 0 |
-| Body | 16px | 400 | 1.5 | 0 |
-| Body Small | 14px | 400 | 1.4 | 0.01em |
-| Caption | 12px | 500 | 1.3 | 0.02em |
+| Element | Size | Weight | Line Height |
+|---------|------|--------|-------------|
+| H1 | 32px | 700 | 1.2 |
+| H2 | 24px | 600 | 1.3 |
+| H3 | 20px | 600 | 1.4 |
+| Body | 16px | 400 | 1.5 |
+| Small | 14px | 400 | 1.4 |
 
 ### Iconography
 
-**Icon Library:** Lucide React - Modern, minimalist icon set with consistent stroke width and clean aesthetic
+**Icon Library:** Heroicons (already in dependencies) with custom Niger healthcare icons
 
 **Usage Guidelines:** 
-- **Stroke Width:** 1.5px for optimal clarity at all sizes
-- **Sizes:** 16px (inline), 20px (buttons), 24px (navigation), 32px (features)
-- **Style:** Outline style only - no filled icons except for active states
-- **Consistency:** All icons share the same visual weight and geometric proportions
-- **Cultural Adaptation:** Medical and cultural icons designed with universal recognition
+- High-contrast, minimal icons following Niger fintech conventions
+- Medical icons use universally recognized symbols
+- Payment icons echo Airtel Money/Moov Money visual patterns
+- 24px minimum size for 2G network icon clarity
 
 ### Spacing & Layout
 
-**Grid System:** Modern 12-column CSS Grid with generous gutters and breathing room
+**Grid System:** 12-column CSS Grid with Islamic geometric proportions where appropriate
 
-**Spacing Scale (Modern 8-Point System):** 
-- **xs:** 4px - Tight spacing, borders
-- **sm:** 8px - Element internal spacing
-- **md:** 16px - Component spacing
-- **lg:** 24px - Section spacing  
-- **xl:** 32px - Page margins
-- **2xl:** 48px - Major section breaks
-- **3xl:** 64px - Page-level spacing
-
-**Modern Layout Principles:**
-- **White Space:** Generous margins and padding for breathing room
-- **Vertical Rhythm:** Consistent 24px baseline grid
-- **Content Hierarchy:** Clear visual separation between content levels
-- **Touch Targets:** Minimum 44px with 8px spacing (mobile-first)
+**Spacing Scale:** 
+- Base unit: 4px (rem-based for accessibility)
+- Touch targets: Minimum 44px (WCAG AA compliance)
+- Page margins: 16px mobile, 24px tablet, 32px desktop
+- Component spacing follows 8px baseline grid
 
 ## Accessibility Requirements
 
@@ -513,14 +452,14 @@ graph TD
 
 ### Key Animations
 
-- **Card Hover/Focus:** Gentle elevation change with soft shadow and 2px scale (Duration: 200ms, Easing: cubic-bezier(0.4, 0, 0.2, 1))
-- **Button Interactions:** Subtle scale down (0.95) on press with spring-back effect (Duration: 150ms, Easing: ease-out)
-- **Form Validation:** Smooth border color transitions with gentle shake for errors (Duration: 300ms, Easing: ease-in-out)
-- **Page Transitions:** Elegant fade and slide transitions between views (Duration: 250ms, Easing: cubic-bezier(0.25, 0.46, 0.45, 0.94))
-- **Loading States:** Modern skeleton loading with shimmer effect (Duration: 1500ms, Easing: linear infinite)
-- **Status Changes:** Smooth color transitions with subtle pulse for attention (Duration: 200ms, Easing: ease-in-out)
-- **Modal Animations:** Scale up from center with backdrop blur fade-in (Duration: 200ms, Easing: cubic-bezier(0.16, 1, 0.3, 1))
-- **Notification Slides:** Smooth slide-in from top with gentle bounce (Duration: 300ms, Easing: cubic-bezier(0.68, -0.55, 0.265, 1.55))
+- **AppointmentBlock Hover/Focus:** Subtle 2px shadow growth with blue border highlight (Duration: 150ms, Easing: ease-out)
+- **Form Validation Feedback:** Red border pulse for errors, green checkmark fade-in for success (Duration: 200ms, Easing: ease-in-out)
+- **Week Navigation Transition:** Horizontal slide between week views, 3-day overlap during transition (Duration: 300ms, Easing: ease-in-out)
+- **Payment Status Updates:** Loading spinner using Airtel Money/Moov Money colors, success checkmark animation (Duration: 250ms, Easing: ease-out)
+- **Language Switch Indicator:** Text fade-out/fade-in during language changes to show processing (Duration: 100ms, Easing: ease-in)
+- **Emergency Print Preparation:** Progress bar with printer icon animation, reassuring feedback (Duration: Variable based on generation time, Easing: linear)
+- **Network Status Changes:** Connection indicator color transitions, offline mode banner slide-down (Duration: 200ms, Easing: ease-in-out)
+- **USSD Screen Transitions:** Text wipe effect mimicking feature phone display updates (Duration: 100ms, Easing: ease-out)
 
 ## Performance Considerations
 
@@ -534,7 +473,7 @@ graph TD
 
 **Critical Performance Optimizations:**
 
-**Asset Minimization:** Modern system font stack with fallbacks, optimized SVG icons under 1KB each, CSS-only design elements eliminating image dependencies
+**Asset Minimization:** System fonts only (zero web font downloads), SVG icons under 2KB each, no background images except essential medical/cultural symbols
 
 **Progressive Loading:** Essential appointment data loads first, secondary features load after core functionality established, offline-first architecture with service workers
 

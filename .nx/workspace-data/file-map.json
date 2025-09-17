@@ -5,13 +5,10 @@
     "@aws-sdk/client-s3": "^3.620.0",
     "@aws-sdk/client-secrets-manager": "^3.620.0",
     "bcryptjs": "^2.4.3",
-    "clsx": "^2.1.1",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "lucide-react": "^0.542.0",
     "pg": "^8.12.0",
     "redis": "^4.7.0",
-    "tailwind-merge": "^3.3.1",
     "winston": "^3.13.1",
     "zod": "^3.23.8",
     "@nx/eslint": "^19.5.0",
@@ -22,11 +19,9 @@
     "@nx/vite": "^19.5.0",
     "@nx/workspace": "^19.5.0",
     "@playwright/test": "^1.46.0",
-    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.3",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.19.11",
-    "@types/supertest": "^6.0.3",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",
     "eslint": "^8.57.0",
@@ -36,7 +31,6 @@
     "jest-environment-node": "^29.7.0",
     "nx": "^19.5.0",
     "prettier": "^3.3.3",
-    "supertest": "^7.1.4",
     "ts-jest": "^29.2.4",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
@@ -86,12 +80,12 @@
     "projectFileMap": {
       "localization": [
         {
-          "file": "packages/localization/jest.config.js",
-          "hash": "11287886645025568900"
+          "file": "packages/localization/jest.config.ts",
+          "hash": "1338201161943778864"
         },
         {
           "file": "packages/localization/project.json",
-          "hash": "16417982994433555439"
+          "hash": "4381259252210745998"
         },
         {
           "file": "packages/localization/src/cultural-calendar/islamic-calendar.ts",
@@ -112,119 +106,10 @@
         {
           "file": "packages/localization/tsconfig.lib.json",
           "hash": "10934560466653841855"
-        }
-      ],
-      "payment-domain": [
-        {
-          "file": "apps/payment-domain/jest.config.ts",
-          "hash": "14002862219871962405"
         },
         {
-          "file": "apps/payment-domain/package.json",
-          "hash": "16707067937400524860",
-          "deps": [
-            "npm:@types/express",
-            "npm:@types/cors",
-            "npm:@types/compression",
-            "npm:@types/node",
-            "npm:typescript",
-            "npm:ts-node",
-            "npm:jest",
-            "npm:@types/jest",
-            "npm:ts-jest",
-            "npm:supertest",
-            "npm:@types/supertest",
-            "npm:eslint",
-            "npm:@typescript-eslint/eslint-plugin",
-            "npm:@typescript-eslint/parser",
-            "npm:express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:compression",
-            "npm:express-rate-limit",
-            "shared-types",
-            "database"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/project.json",
-          "hash": "17768424761711525012"
-        },
-        {
-          "file": "apps/payment-domain/src/controllers/payments.controller.ts",
-          "hash": "4304498091496085938",
-          "deps": [
-            "npm:express",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/src/integrations/airtel-money.client.ts",
-          "hash": "4547588483099824265",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/src/integrations/moov-money.client.ts",
-          "hash": "16202886060223683186",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/src/main.ts",
-          "hash": "14580744491720277657",
-          "deps": [
-            "npm:express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:compression",
-            "npm:express-rate-limit"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/src/services/airtel-money.service.ts",
-          "hash": "15457372364670521765"
-        },
-        {
-          "file": "apps/payment-domain/src/services/moov-money.service.ts",
-          "hash": "5226393681103971226"
-        },
-        {
-          "file": "apps/payment-domain/src/services/payment-orchestration.service.ts",
-          "hash": "12074939028219216865"
-        },
-        {
-          "file": "apps/payment-domain/src/services/refund-orchestration.service.ts",
-          "hash": "12568635162320330942"
-        },
-        {
-          "file": "apps/payment-domain/tests/airtel-money.client.test.ts",
-          "hash": "8208711702250781509",
-          "deps": [
-            "npm:@jest/globals",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/tests/payments.controller.test.ts",
-          "hash": "4381881835676244769",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/payment-domain/tests/refund-orchestration.service.test.ts",
-          "hash": "11853207685547551476"
-        },
-        {
-          "file": "apps/payment-domain/tsconfig.app.json",
-          "hash": "10339966714680662100"
-        },
-        {
-          "file": "apps/payment-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
+          "file": "packages/localization/tsconfig.spec.json",
+          "hash": "16975008922214983067"
         }
       ],
       "ussd-gateway": [
@@ -254,18 +139,11 @@
         },
         {
           "file": "apps/ussd-gateway/project.json",
-          "hash": "12694979060275703092"
-        },
-        {
-          "file": "apps/ussd-gateway/src/controllers/__tests__/health-check.controller.test.ts",
-          "hash": "15046042919366746125",
-          "deps": [
-            "npm:express"
-          ]
+          "hash": "10461360723551121265"
         },
         {
           "file": "apps/ussd-gateway/src/controllers/health-check.controller.ts",
-          "hash": "3320313322342564009",
+          "hash": "14230930099527548168",
           "deps": [
             "npm:express",
             "database",
@@ -274,11 +152,19 @@
         },
         {
           "file": "apps/ussd-gateway/src/controllers/ussd.controller.ts",
-          "hash": "1374581382919256284",
+          "hash": "9579059109632228416",
           "deps": [
             "npm:express",
             "npm:express-validator"
           ]
+        },
+        {
+          "file": "apps/ussd-gateway/src/epic1-validation-test.ts",
+          "hash": "10120863702281705346"
+        },
+        {
+          "file": "apps/ussd-gateway/src/epic2-integration-test.ts",
+          "hash": "3444246013450080751"
         },
         {
           "file": "apps/ussd-gateway/src/main.ts",
@@ -293,39 +179,29 @@
           ]
         },
         {
-          "file": "apps/ussd-gateway/src/middleware/niger-network-optimization.middleware.ts",
-          "hash": "9781922867579150030",
-          "deps": [
-            "npm:express",
-            "npm:compression"
-          ]
-        },
-        {
-          "file": "apps/ussd-gateway/src/middleware/request-logger.middleware.ts",
-          "hash": "13340434560042427152",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/ussd-gateway/src/middleware/ussd-validation.middleware.ts",
-          "hash": "12146129517762143127",
-          "deps": [
-            "npm:express",
-            "npm:express-validator"
-          ]
-        },
-        {
           "file": "apps/ussd-gateway/src/services/appointment-booking.service.ts",
-          "hash": "17037427434717528399"
+          "hash": "5533098200108637514",
+          "deps": [
+            "database",
+            "cache",
+            "payment-domain"
+          ]
         },
         {
           "file": "apps/ussd-gateway/src/services/patient-lookup.service.ts",
-          "hash": "17281541222083953649"
+          "hash": "10676390686362866527",
+          "deps": [
+            "database",
+            "cache"
+          ]
         },
         {
           "file": "apps/ussd-gateway/src/services/ussd-menu.service.ts",
-          "hash": "7113809013768079429"
+          "hash": "1818514252621120774",
+          "deps": [
+            "cache",
+            "localization"
+          ]
         },
         {
           "file": "apps/ussd-gateway/src/services/ussd-session.service.ts",
@@ -343,266 +219,10 @@
           "hash": "7699487533351179848"
         }
       ],
-      "communication-domain": [
-        {
-          "file": "apps/communication-domain/jest.config.ts",
-          "hash": "15948150442828496305"
-        },
-        {
-          "file": "apps/communication-domain/package.json",
-          "hash": "13148218113591792934",
-          "deps": [
-            "npm:express",
-            "npm:@types/express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:compression",
-            "npm:winston",
-            "npm:joi",
-            "npm:redis",
-            "npm:axios"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/project.json",
-          "hash": "6491435198247505371"
-        },
-        {
-          "file": "apps/communication-domain/src/controllers/sms.controller.ts",
-          "hash": "8632019515589425712",
-          "deps": [
-            "npm:express",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/src/controllers/ussd.controller.ts",
-          "hash": "13657888824670243932",
-          "deps": [
-            "npm:express",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/src/main.ts",
-          "hash": "15534595876829002816",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/src/services/mobile-money-integration.service.ts",
-          "hash": "8237330891699471534",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/src/services/sms-delivery.service.ts",
-          "hash": "17521616234968828871",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/communication-domain/tests/integration/ussd-health-check.test.ts",
-          "hash": "14563557082353324235",
-          "deps": [
-            "npm:@jest/globals",
-            "npm:supertest",
-            [
-              "npm:express",
-              "dynamic"
-            ]
-          ]
-        },
-        {
-          "file": "apps/communication-domain/tsconfig.app.json",
-          "hash": "10331854458055040272"
-        },
-        {
-          "file": "apps/communication-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
-        }
-      ],
-      "cache": [
-        {
-          "file": "packages/cache/jest.config.js",
-          "hash": "7540688831002345133"
-        },
-        {
-          "file": "packages/cache/package.json",
-          "hash": "3780765589660936102",
-          "deps": [
-            "npm:redis",
-            "npm:@types/redis",
-            "npm:ioredis",
-            "npm:@types/ioredis",
-            "npm:uuid",
-            "npm:@types/uuid"
-          ]
-        },
-        {
-          "file": "packages/cache/project.json",
-          "hash": "13848225466671399307"
-        },
-        {
-          "file": "packages/cache/src/appointment-cache.ts",
-          "hash": "15355162769766481619"
-        },
-        {
-          "file": "packages/cache/src/index.ts",
-          "hash": "9650864921385780150"
-        },
-        {
-          "file": "packages/cache/src/patient-cache.ts",
-          "hash": "10854945987941827574"
-        },
-        {
-          "file": "packages/cache/src/redis-manager.ts",
-          "hash": "18334968891496016358",
-          "deps": [
-            "npm:ioredis"
-          ]
-        },
-        {
-          "file": "packages/cache/src/session-manager.ts",
-          "hash": "12702430781850563104",
-          "deps": [
-            "npm:uuid"
-          ]
-        },
-        {
-          "file": "packages/cache/tsconfig.lib.json",
-          "hash": "10934560466653841855"
-        }
-      ],
-      "database": [
-        {
-          "file": "packages/database/jest.config.js",
-          "hash": "4305899129071726444"
-        },
-        {
-          "file": "packages/database/package.json",
-          "hash": "4925423122387396584",
-          "deps": [
-            "npm:pg",
-            "npm:@types/pg",
-            "npm:uuid",
-            "npm:@types/uuid",
-            "npm:bcryptjs",
-            "npm:@types/bcryptjs"
-          ]
-        },
-        {
-          "file": "packages/database/project.json",
-          "hash": "2993511299380037588"
-        },
-        {
-          "file": "packages/database/src/connection.ts",
-          "hash": "9477685371178616728",
-          "deps": [
-            "npm:pg"
-          ]
-        },
-        {
-          "file": "packages/database/src/index.ts",
-          "hash": "3325842192282347002"
-        },
-        {
-          "file": "packages/database/src/migrations/files/001_initial_healthcare_schema.sql",
-          "hash": "10846923223500048874"
-        },
-        {
-          "file": "packages/database/src/migrations/files/002_appointment_slotsnapshot_enhancement.sql",
-          "hash": "1784535359606603311"
-        },
-        {
-          "file": "packages/database/src/migrations/runner.ts",
-          "hash": "18064905952120315827",
-          "deps": [
-            "npm:pg"
-          ]
-        },
-        {
-          "file": "packages/database/src/query-builder.ts",
-          "hash": "3227570755149913261",
-          "deps": [
-            "npm:pg"
-          ]
-        },
-        {
-          "file": "packages/database/src/schema.sql",
-          "hash": "5506575600722641427"
-        },
-        {
-          "file": "packages/database/src/seed-niger.sql",
-          "hash": "819701444175451631"
-        },
-        {
-          "file": "packages/database/src/seeders/runner.ts",
-          "hash": "8289974607996971557",
-          "deps": [
-            "npm:pg"
-          ]
-        },
-        {
-          "file": "packages/database/src/utils/audit-logger.ts",
-          "hash": "17894614093213370140"
-        },
-        {
-          "file": "packages/database/src/utils/compliance-validator.ts",
-          "hash": "15782152946755715211"
-        },
-        {
-          "file": "packages/database/src/utils/encryption.ts",
-          "hash": "8824678649968815626"
-        },
-        {
-          "file": "packages/database/src/utils/patient-data-handler.ts",
-          "hash": "15816612354760973516"
-        },
-        {
-          "file": "packages/database/tests/unit/connection.test.ts",
-          "hash": "10985684515803815440",
-          "deps": [
-            "npm:@jest/globals"
-          ]
-        },
-        {
-          "file": "packages/database/tsconfig.lib.json",
-          "hash": "10818846938320534130"
-        }
-      ],
-      "audit-domain": [
-        {
-          "file": "apps/audit-domain/jest.config.ts",
-          "hash": "16763767064484207810"
-        },
-        {
-          "file": "apps/audit-domain/project.json",
-          "hash": "1443715167224411067"
-        },
-        {
-          "file": "apps/audit-domain/src/main.ts",
-          "hash": "2221494605739239584",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/audit-domain/tsconfig.app.json",
-          "hash": "10339966714680662100"
-        },
-        {
-          "file": "apps/audit-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
-        }
-      ],
       "clinic-interface": [
         {
           "file": "apps/clinic-interface/index.html",
-          "hash": "9075104711752993716"
+          "hash": "468576205381771443"
         },
         {
           "file": "apps/clinic-interface/package.json",
@@ -637,13 +257,6 @@
           "hash": "8123891398529405743"
         },
         {
-          "file": "apps/clinic-interface/src/AdvancedCompleteApp.tsx",
-          "hash": "17674210713624368895",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
           "file": "apps/clinic-interface/src/App-simple.tsx",
           "hash": "13826877742689459319",
           "deps": [
@@ -658,178 +271,111 @@
           ]
         },
         {
-          "file": "apps/clinic-interface/src/App.tsx",
+          "file": "apps/clinic-interface/src/App.backup.tsx",
           "hash": "7744092622721137778",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/BasicApp.tsx",
-          "hash": "10308961050704429698",
+          "file": "apps/clinic-interface/src/App.tsx",
+          "hash": "11263150652093737315",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/CleanApp.tsx",
-          "hash": "10539085655664175466",
+          "file": "apps/clinic-interface/src/BasicTextApp.tsx",
+          "hash": "1905599726671097834",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/CompleteApp.tsx",
-          "hash": "8629376610120222936",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/CompleteWorkingApp.tsx",
-          "hash": "8035636762510176484",
+          "file": "apps/clinic-interface/src/EnhancedCompleteApp.backup.tsx",
+          "hash": "13491287008461287239",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
           "file": "apps/clinic-interface/src/EnhancedCompleteApp.tsx",
-          "hash": "11926527048323454777",
+          "hash": "13491287008461287239",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/IntermediateCompleteApp.tsx",
-          "hash": "3879102642912872",
+          "file": "apps/clinic-interface/src/ImprovedSahaCareApp.tsx",
+          "hash": "3620367153406184700",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/MinimalTest.tsx",
-          "hash": "1617991914890598797",
+          "file": "apps/clinic-interface/src/MinimalTestApp.tsx",
+          "hash": "13320844835993373024",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/ModernApp.tsx",
-          "hash": "12541489873072404103",
+          "file": "apps/clinic-interface/src/ModernCompleteApp.tsx",
+          "hash": "17465890019863385324",
           "deps": [
             "npm:react@18.3.1",
-            "shared-types"
+            "npm:@heroicons/react"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/ModernEnhancedApp.tsx",
-          "hash": "7492569571452858424",
+          "file": "apps/clinic-interface/src/ModernSahaCareApp.tsx",
+          "hash": "2674222987539465312",
+          "deps": [
+            "npm:react@18.3.1",
+            "npm:@heroicons/react"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/ModernSahaCareFixed.tsx",
+          "hash": "17324125921740131734",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/SimpleAdminApp.tsx",
-          "hash": "13967678944117284573",
+          "file": "apps/clinic-interface/src/SimpleTestApp.tsx",
+          "hash": "18275663366583678624",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/SimpleHealthcareApp.tsx",
-          "hash": "3388746371186156795",
+          "file": "apps/clinic-interface/src/UltraModernSahaCareApp.tsx",
+          "hash": "3646025821100882545",
+          "deps": [
+            "npm:react@18.3.1",
+            "npm:@heroicons/react"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/UltraModernSahaCareWorking.tsx",
+          "hash": "10539383554181066435",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/SimpleModernApp.tsx",
-          "hash": "11127253231401416301",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/SimpleWorkingApp.tsx",
-          "hash": "7783294523125529807",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/StableWorkingApp.tsx",
-          "hash": "2650174946224147863",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/TestAdminApp.tsx",
-          "hash": "13057499492321877409",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/TestApp.tsx",
-          "hash": "4795820249498579710",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/WorkingApp.tsx",
-          "hash": "6497748429552758899",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/WorkingCompleteApp.tsx",
-          "hash": "11815339428953904188",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/WorkingModernApp.tsx",
-          "hash": "12214993032433427882",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/api/appointments.ts",
-          "hash": "9858531478613394261"
-        },
-        {
-          "file": "apps/clinic-interface/src/api/patients.ts",
-          "hash": "16731306115518284731"
-        },
-        {
-          "file": "apps/clinic-interface/src/api/prescriptions.ts",
-          "hash": "11794340208075629189"
-        },
-        {
-          "file": "apps/clinic-interface/src/components/AdminMenuManager.tsx",
-          "hash": "16932194840966204028",
+          "file": "apps/clinic-interface/src/WorkingSahaCare.tsx",
+          "hash": "13672138304073421439",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
           "file": "apps/clinic-interface/src/components/AppointmentBlock.tsx",
-          "hash": "14726311197657409789",
+          "hash": "16074370382994550566",
           "deps": [
             "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/AppointmentBookingForm.tsx",
-          "hash": "11660239293118630778",
-          "deps": [
-            "npm:react@18.3.1",
-            "npm:lucide-react"
           ]
         },
         {
@@ -860,14 +406,6 @@
           "hash": "1056766101144999232",
           "deps": [
             "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ClinicManagementAdmin.tsx",
-          "hash": "941182760654490349",
-          "deps": [
-            "npm:react@18.3.1",
-            "npm:lucide-react"
           ]
         },
         {
@@ -947,48 +485,6 @@
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/ModernAnimations.tsx",
-          "hash": "11586766743846292210",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ModernCalendar.tsx",
-          "hash": "10315305430729689125",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ModernLayout.tsx",
-          "hash": "7505653455053278655",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ModernNavigation.tsx",
-          "hash": "7178234554344010210",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ModernTopNavigation.tsx",
-          "hash": "10445498173690037930",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/ModernTypography.tsx",
-          "hash": "17817455171217743963",
-          "deps": [
-            "npm:react@18.3.1"
-          ]
-        },
-        {
           "file": "apps/clinic-interface/src/components/NetworkStatusIndicator.tsx",
           "hash": "12400680658997261701",
           "deps": [
@@ -998,6 +494,38 @@
         {
           "file": "apps/clinic-interface/src/components/NotificationCenter.tsx",
           "hash": "9056767853343633307",
+          "deps": [
+            "npm:react@18.3.1",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/PatientArrivalDemo.tsx",
+          "hash": "13541400410115304407",
+          "deps": [
+            "npm:react@18.3.1",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/PatientArrivalModal.tsx",
+          "hash": "11987748431103394114",
+          "deps": [
+            "npm:react@18.3.1",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/PatientArrivalStatus.test.tsx",
+          "hash": "17291173447710466046",
+          "deps": [
+            "npm:react@18.3.1",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/PatientArrivalStatus.tsx",
+          "hash": "2145229463879417000",
           "deps": [
             "npm:react@18.3.1",
             "shared-types"
@@ -1015,14 +543,6 @@
           "hash": "12490524071833632461",
           "deps": [
             "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/PatientRegistrationForm.tsx",
-          "hash": "563245937681995703",
-          "deps": [
-            "npm:react@18.3.1",
-            "npm:lucide-react"
           ]
         },
         {
@@ -1044,14 +564,6 @@
           "hash": "13765860832319064425",
           "deps": [
             "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/PharmacyManagementAdmin.tsx",
-          "hash": "9044453124191257853",
-          "deps": [
-            "npm:react@18.3.1",
-            "npm:lucide-react"
           ]
         },
         {
@@ -1087,8 +599,8 @@
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/ResponsiveLayout.tsx",
-          "hash": "11161977163459450412",
+          "file": "apps/clinic-interface/src/components/RobustPatientArrival.tsx",
+          "hash": "4707836764526824756",
           "deps": [
             "npm:react@18.3.1"
           ]
@@ -1116,6 +628,13 @@
           ]
         },
         {
+          "file": "apps/clinic-interface/src/components/SimplePatientArrival.tsx",
+          "hash": "15363774056618716933",
+          "deps": [
+            "npm:react@18.3.1"
+          ]
+        },
+        {
           "file": "apps/clinic-interface/src/components/StaffManagement.tsx",
           "hash": "11832856797324269720",
           "deps": [
@@ -1127,14 +646,6 @@
           "hash": "15763266500812586402",
           "deps": [
             "npm:react@18.3.1"
-          ]
-        },
-        {
-          "file": "apps/clinic-interface/src/components/UserManagementAdmin.tsx",
-          "hash": "13921939078847815995",
-          "deps": [
-            "npm:react@18.3.1",
-            "npm:lucide-react"
           ]
         },
         {
@@ -1152,60 +663,88 @@
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/common/PatientSearch/PatientSearch.tsx",
-          "hash": "126958232488034639",
+          "file": "apps/clinic-interface/src/components/modern/AppointmentCard.tsx",
+          "hash": "4349520931026783303",
+          "deps": [
+            "npm:react@18.3.1",
+            "npm:@heroicons/react"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/modern/Badge.tsx",
+          "hash": "9831240279145613487",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/common/PatientSearch/PatientSearchDemo.tsx",
-          "hash": "14528326650290148163",
+          "file": "apps/clinic-interface/src/components/modern/Button.tsx",
+          "hash": "8644064994345535946",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/common/PatientSearch/QuickAddPatient.tsx",
-          "hash": "11086487334945262484",
+          "file": "apps/clinic-interface/src/components/modern/Calendar.tsx",
+          "hash": "13203243815151679455",
+          "deps": [
+            "npm:react@18.3.1",
+            "npm:@heroicons/react"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/modern/Card.tsx",
+          "hash": "980893670142231205",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/common/PatientSearch/RecentPatients.tsx",
-          "hash": "6231630386339911294",
+          "file": "apps/clinic-interface/src/components/modern/Input.tsx",
+          "hash": "12725190059303878128",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/common/PatientSearch/SearchResults.tsx",
-          "hash": "12771188038518319446",
+          "file": "apps/clinic-interface/src/components/modern/Layout.tsx",
+          "hash": "8036548592700498866",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/dashboard/PatientArrival.tsx",
-          "hash": "872149720001078557",
+          "file": "apps/clinic-interface/src/components/modern/Modal.tsx",
+          "hash": "14401670722287460337",
+          "deps": [
+            "npm:react@18.3.1",
+            "npm:@heroicons/react"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/modern/Select.tsx",
+          "hash": "14256844919238638272",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/dashboard/PatientArrivalModal.tsx",
-          "hash": "8038016397954161775",
+          "file": "apps/clinic-interface/src/components/modern/StatsCard.tsx",
+          "hash": "6425938654890441500",
           "deps": [
             "npm:react@18.3.1"
           ]
         },
         {
-          "file": "apps/clinic-interface/src/components/dashboard/PatientSearchIntegration.tsx",
-          "hash": "18008604669896405447",
+          "file": "apps/clinic-interface/src/components/modern/Typography.tsx",
+          "hash": "13164087777777573068",
           "deps": [
             "npm:react@18.3.1"
           ]
+        },
+        {
+          "file": "apps/clinic-interface/src/components/modern/index.ts",
+          "hash": "3844001404781060007"
         },
         {
           "file": "apps/clinic-interface/src/hooks/useFormTranslation.tsx",
@@ -1247,14 +786,6 @@
           "hash": "1006307081889188130"
         },
         {
-          "file": "apps/clinic-interface/src/lib/utils.ts",
-          "hash": "7693891966047857635",
-          "deps": [
-            "npm:clsx",
-            "npm:tailwind-merge"
-          ]
-        },
-        {
           "file": "apps/clinic-interface/src/main.tsx",
           "hash": "4506911480495619354",
           "deps": [
@@ -1263,24 +794,23 @@
           ]
         },
         {
-          "file": "apps/clinic-interface/src/services/appointment-api.ts",
-          "hash": "3148300688739878326"
+          "file": "apps/clinic-interface/src/services/patient-status-audit.service.ts",
+          "hash": "16119490145131536726",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/clinic-interface/src/services/patient-status-sms.service.ts",
+          "hash": "764448230565566297"
         },
         {
           "file": "apps/clinic-interface/src/setupTests.ts",
           "hash": "6990492438900336337"
         },
         {
-          "file": "apps/clinic-interface/src/utils/fuzzy-search.ts",
-          "hash": "17569485219089362773"
-        },
-        {
           "file": "apps/clinic-interface/src/utils/islamicCalendar.ts",
           "hash": "9657523372109111869"
-        },
-        {
-          "file": "apps/clinic-interface/src/utils/localStorage.ts",
-          "hash": "18315177197125570348"
         },
         {
           "file": "apps/clinic-interface/src/utils/nigerHolidays.ts",
@@ -1291,20 +821,8 @@
           "hash": "7970779982483464742"
         },
         {
-          "file": "apps/clinic-interface/src/utils/print.ts",
-          "hash": "116176342359621145"
-        },
-        {
-          "file": "apps/clinic-interface/src/utils/pwa.ts",
-          "hash": "13133760028268144278"
-        },
-        {
           "file": "apps/clinic-interface/src/utils/servicePricing.ts",
           "hash": "12708360606009571404"
-        },
-        {
-          "file": "apps/clinic-interface/src/utils/validation.ts",
-          "hash": "5611819717432306146"
         },
         {
           "file": "apps/clinic-interface/tailwind.config.js",
@@ -1312,10 +830,6 @@
           "deps": [
             "npm:tailwindcss"
           ]
-        },
-        {
-          "file": "apps/clinic-interface/tailwind.config.modern.js",
-          "hash": "5480246020875134705"
         },
         {
           "file": "apps/clinic-interface/tsconfig.app.json",
@@ -1331,7 +845,7 @@
         },
         {
           "file": "apps/clinic-interface/vite.config.ts",
-          "hash": "6269101204431298690",
+          "hash": "14592748252599259795",
           "deps": [
             "npm:vite",
             "npm:@vitejs/plugin-react",
@@ -1345,323 +859,6 @@
             "npm:vite",
             "npm:@vitejs/plugin-react"
           ]
-        }
-      ],
-      "monitoring": [
-        {
-          "file": "packages/monitoring/jest.config.js",
-          "hash": "6813779166685724583"
-        },
-        {
-          "file": "packages/monitoring/project.json",
-          "hash": "17218673776515954003"
-        },
-        {
-          "file": "packages/monitoring/src/index.ts",
-          "hash": "5979113401954870329"
-        },
-        {
-          "file": "packages/monitoring/src/metrics/niger-performance-metrics.ts",
-          "hash": "12555774847878426325"
-        },
-        {
-          "file": "packages/monitoring/tsconfig.lib.json",
-          "hash": "10934560466653841855"
-        }
-      ],
-      "shared-types": [
-        {
-          "file": "packages/shared-types/jest.config.js",
-          "hash": "8976145810283071680"
-        },
-        {
-          "file": "packages/shared-types/package.json",
-          "hash": "17859529154621428311"
-        },
-        {
-          "file": "packages/shared-types/project.json",
-          "hash": "13484732794587195287"
-        },
-        {
-          "file": "packages/shared-types/src/constants/appointment-status.ts",
-          "hash": "1850242804693164509"
-        },
-        {
-          "file": "packages/shared-types/src/constants/languages.ts",
-          "hash": "15375430636942078799"
-        },
-        {
-          "file": "packages/shared-types/src/constants/niger-regions.ts",
-          "hash": "17988278800993910927"
-        },
-        {
-          "file": "packages/shared-types/src/constants/payment-providers.ts",
-          "hash": "17267968601920545817"
-        },
-        {
-          "file": "packages/shared-types/src/index.ts",
-          "hash": "3212944273505281172"
-        },
-        {
-          "file": "packages/shared-types/src/types/appointment.types.ts",
-          "hash": "326424067263791263"
-        },
-        {
-          "file": "packages/shared-types/src/types/audit.types.ts",
-          "hash": "3143449909003691692"
-        },
-        {
-          "file": "packages/shared-types/src/types/clinic.types.ts",
-          "hash": "15310028002940899674"
-        },
-        {
-          "file": "packages/shared-types/src/types/cultural-calendar.types.ts",
-          "hash": "7335213079209956164"
-        },
-        {
-          "file": "packages/shared-types/src/types/localization.types.ts",
-          "hash": "4574456859703639114"
-        },
-        {
-          "file": "packages/shared-types/src/types/medical-records.types.ts",
-          "hash": "6248646812011365093"
-        },
-        {
-          "file": "packages/shared-types/src/types/patient-medical-profile.types.ts",
-          "hash": "3321810560846992100"
-        },
-        {
-          "file": "packages/shared-types/src/types/patient.types.ts",
-          "hash": "12720911878906038504"
-        },
-        {
-          "file": "packages/shared-types/src/types/payment.types.ts",
-          "hash": "5333972304412193111"
-        },
-        {
-          "file": "packages/shared-types/src/types/provider-network.types.ts",
-          "hash": "17869667149062445348"
-        },
-        {
-          "file": "packages/shared-types/src/types/sms.types.ts",
-          "hash": "5378497788175395600"
-        },
-        {
-          "file": "packages/shared-types/src/types/ussd.types.ts",
-          "hash": "564365533809417343"
-        },
-        {
-          "file": "packages/shared-types/src/utils/api-resilience.ts",
-          "hash": "15818828205350400729"
-        },
-        {
-          "file": "packages/shared-types/tsconfig.lib.json",
-          "hash": "18259697920845391431"
-        }
-      ],
-      "appointment-domain": [
-        {
-          "file": "apps/appointment-domain/jest.config.js",
-          "hash": "15341413266988954748"
-        },
-        {
-          "file": "apps/appointment-domain/jest.config.ts",
-          "hash": "6862175007221174630"
-        },
-        {
-          "file": "apps/appointment-domain/jest.setup.ts",
-          "hash": "15806495275728974316"
-        },
-        {
-          "file": "apps/appointment-domain/package.json",
-          "hash": "8026610001445256824",
-          "deps": [
-            "npm:express",
-            "npm:@types/express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:pg",
-            "npm:redis",
-            "npm:winston",
-            "npm:joi",
-            "npm:uuid",
-            "npm:@types/uuid"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/project.json",
-          "hash": "7836514618194398523"
-        },
-        {
-          "file": "apps/appointment-domain/src/app.ts",
-          "hash": "5511762970722330917",
-          "deps": [
-            "npm:express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:compression",
-            "npm:express-rate-limit"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/controllers/appointments.controller.ts",
-          "hash": "5508296871077713593",
-          "deps": [
-            "npm:express",
-            "npm:express-validator",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/controllers/patients.controller.test.ts",
-          "hash": "14446437474850366438",
-          "deps": [
-            "npm:express",
-            "npm:express-validator",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/controllers/patients.controller.ts",
-          "hash": "16430966728601162049",
-          "deps": [
-            "npm:express",
-            "npm:express-validator",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/integrations/islamic-calendar-api.client.ts",
-          "hash": "4233566994128862667",
-          "deps": [
-            "npm:axios"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/main.ts",
-          "hash": "16861453310853342468"
-        },
-        {
-          "file": "apps/appointment-domain/src/repositories/appointment.repository.test.ts",
-          "hash": "16531024899755086174",
-          "deps": [
-            "npm:pg",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/repositories/appointment.repository.ts",
-          "hash": "4668314019029107530",
-          "deps": [
-            "npm:pg",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/repositories/clinic.repository.ts",
-          "hash": "14825860671331953675",
-          "deps": [
-            "npm:pg",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/repositories/patient.repository.test.ts",
-          "hash": "164491227274849602",
-          "deps": [
-            "npm:pg",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/repositories/patient.repository.ts",
-          "hash": "11734526388831887419",
-          "deps": [
-            "npm:pg",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/__tests__/cultural-calendar.service.test.ts",
-          "hash": "12999965805733278422",
-          "deps": [
-            "npm:axios"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/__tests__/cultural-scheduling.service.test.ts",
-          "hash": "18392101560639106448"
-        },
-        {
-          "file": "apps/appointment-domain/src/services/advanced-appointment-management.service.ts",
-          "hash": "14715523149934248712",
-          "deps": [
-            "cache",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/cultural-calendar.service.ts",
-          "hash": "16304072661415278899",
-          "deps": [
-            "npm:axios",
-            "npm:date-fns"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/cultural-scheduling.service.ts",
-          "hash": "4188501798996659228",
-          "deps": [
-            "npm:date-fns"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/medical-records.service.ts",
-          "hash": "2615827284775339523",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/provider-network.service.ts",
-          "hash": "5313770958553023238",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/service-container.ts",
-          "hash": "2975472232658054054",
-          "deps": [
-            "npm:pg",
-            "npm:ioredis"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/slot-snapshot.service.test.ts",
-          "hash": "13467312909926220635",
-          "deps": [
-            "npm:pg",
-            "npm:ioredis",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/slot-snapshot.service.ts",
-          "hash": "10888868806325305331",
-          "deps": [
-            "npm:pg",
-            "npm:ioredis",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/tsconfig.app.json",
-          "hash": "10331854458055040272"
-        },
-        {
-          "file": "apps/appointment-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
         }
       ],
       "sahacare": [
@@ -1687,7 +884,7 @@
         },
         {
           "file": "README.md",
-          "hash": "14739947645818169553"
+          "hash": "5131508925647437584"
         },
         {
           "file": "demo-ussd.js",
@@ -1697,43 +894,12 @@
           ]
         },
         {
-          "file": "dev-appointment-simple.js",
-          "hash": "17735119925001779984"
-        },
-        {
-          "file": "dev-appointment.js",
-          "hash": "10696954754315859294"
-        },
-        {
-          "file": "dev-communication-simple.js",
-          "hash": "14482146537781329779"
-        },
-        {
-          "file": "dev-communication-working.js",
-          "hash": "13556051939367774590"
-        },
-        {
-          "file": "dev-payment.js",
-          "hash": "11158916792323682864"
-        },
-        {
-          "file": "dev-setup.js",
-          "hash": "17259209840571303168",
-          "deps": [
-            "npm:ts-node"
-          ]
-        },
-        {
-          "file": "dev-start.js",
-          "hash": "5955076113829043257"
-        },
-        {
           "file": "docker-compose.dev.yml",
           "hash": "11435278762316462687"
         },
         {
-          "file": "docs/TROUBLESHOOTING.md",
-          "hash": "4468816254535006026"
+          "file": "docs/Screenshot 2025-09-07 201338.png",
+          "hash": "18053153105155803799"
         },
         {
           "file": "docs/api/airtel-money-credentials-management.md",
@@ -1812,88 +978,60 @@
           "hash": "12104506048813756272"
         },
         {
-          "file": "docs/brief.md",
-          "hash": "9873712639367109015"
-        },
-        {
-          "file": "docs/database-migration-safety.md",
-          "hash": "4860196981760779231"
-        },
-        {
           "file": "docs/developer-onboarding.md",
           "hash": "11513281601875666717"
         },
         {
           "file": "docs/front-end-spec.md",
-          "hash": "3573090549175764666"
-        },
-        {
-          "file": "docs/frontend-architecture.md",
-          "hash": "12672428124396539632"
-        },
-        {
-          "file": "docs/performance-testing-framework.md",
-          "hash": "18059584370435898936"
+          "hash": "16829730947017243218"
         },
         {
           "file": "docs/prd.md",
-          "hash": "6264649970196269133"
+          "hash": "2832859482282979980"
         },
         {
           "file": "docs/prd/checklist-results-report.md",
-          "hash": "15150408006864268672"
-        },
-        {
-          "file": "docs/prd/epic-1-ussd-foundation.md",
-          "hash": "8378616307077155658"
-        },
-        {
-          "file": "docs/prd/epic-2-appointment-management.md",
-          "hash": "9861248635862147381"
+          "hash": "18010287121393978916"
         },
         {
           "file": "docs/prd/epic-2-patient-journey-appointment-booking.md",
-          "hash": "6981020696463094213"
+          "hash": "3031216298050504648"
         },
         {
           "file": "docs/prd/epic-3-clinic-dashboard-staff-workflow.md",
-          "hash": "11106920445516803390"
-        },
-        {
-          "file": "docs/prd/epic-3-mobile-money-payment.md",
-          "hash": "11346945965099184508"
+          "hash": "10230669999262108871"
         },
         {
           "file": "docs/prd/epic-4-mobile-money-payment-integration.md",
-          "hash": "996598010812837172"
+          "hash": "2915670616315357020"
         },
         {
           "file": "docs/prd/epic-list.md",
-          "hash": "14965816917787649692"
+          "hash": "18391773960325204543"
         },
         {
           "file": "docs/prd/goals-and-background-context.md",
-          "hash": "10063592127762718111"
+          "hash": "16937752859585445130"
         },
         {
           "file": "docs/prd/index.md",
-          "hash": "12132649804121101154"
+          "hash": "1657589052634822647"
         },
         {
           "file": "docs/prd/next-steps.md",
-          "hash": "2041856731674929789"
+          "hash": "17262913004831457440"
         },
         {
           "file": "docs/prd/requirements.md",
-          "hash": "17711487067858742254"
+          "hash": "6460275552239848904"
         },
         {
           "file": "docs/prd/technical-assumptions.md",
-          "hash": "2607403661066796322"
+          "hash": "10655747438550833510"
         },
         {
           "file": "docs/prd/user-interface-design-goals.md",
-          "hash": "8604514074714367997"
+          "hash": "14652437120008496814"
         },
         {
           "file": "docs/stories/0.1.external-service-account-setup.md",
@@ -1901,7 +1039,7 @@
         },
         {
           "file": "docs/stories/1.1.project-setup-ussd-foundation.md",
-          "hash": "8399403561924400491"
+          "hash": "12801522907635300436"
         },
         {
           "file": "docs/stories/1.2.core-data-models-business-services.md",
@@ -1932,28 +1070,12 @@
           "hash": "18105916265548803206"
         },
         {
-          "file": "docs/stories/2.5.appointment-management-and-modification.story.md",
-          "hash": "14222576799393767024"
-        },
-        {
           "file": "docs/stories/3.1.week-glance-appointment-dashboard.md",
           "hash": "3235203619918637308"
         },
         {
-          "file": "docs/stories/3.2.patient-arrival-status-management.story.md",
-          "hash": "12924772464648012419"
-        },
-        {
-          "file": "docs/stories/3.3.patient-search-quick-add-functionality.story.md",
-          "hash": "14973768855498015346"
-        },
-        {
-          "file": "docs/stories/3.4.emergency-paper-backup-and-printing.story.md",
-          "hash": "3645449450096501408"
-        },
-        {
           "file": "docs/stories/4.1.mobile-money-api-integration-and-pre-authorization.story.md",
-          "hash": "7992489196516458993"
+          "hash": "3804060796911186405"
         },
         {
           "file": "docs/stories/4.1.nx-backend-services-configuration.md",
@@ -1962,10 +1084,6 @@
         {
           "file": "docs/stories/4.2.nx-frontend-service-configuration.md",
           "hash": "3823587839396277933"
-        },
-        {
-          "file": "docs/stories/4.2.transparent-refund-processing.story.md",
-          "hash": "7378519757868594608"
         },
         {
           "file": "docs/stories/4.3.build-pipeline-validation.md",
@@ -1984,7 +1102,7 @@
         },
         {
           "file": "jest.preset.js",
-          "hash": "3338685853631144769",
+          "hash": "6281276856634646350",
           "deps": [
             "npm:@nx/devkit"
           ]
@@ -1999,11 +1117,11 @@
         },
         {
           "file": "package-lock.json",
-          "hash": "12675396093025345462"
+          "hash": "14890182230122816104"
         },
         {
           "file": "package.json",
-          "hash": "6062119984667380933",
+          "hash": "6664296933767472524",
           "deps": [
             "npm:@nx/eslint",
             "npm:@nx/jest",
@@ -2013,11 +1131,9 @@
             "npm:@nx/vite",
             "npm:@nx/workspace",
             "npm:@playwright/test",
-            "npm:@types/compression",
             "npm:@types/express",
             "npm:@types/jest",
             "npm:@types/node",
-            "npm:@types/supertest",
             "npm:@typescript-eslint/eslint-plugin",
             "npm:@typescript-eslint/parser",
             "npm:eslint",
@@ -2027,20 +1143,16 @@
             "npm:jest-environment-node",
             "npm:nx",
             "npm:prettier",
-            "npm:supertest",
             "npm:ts-jest",
             "npm:ts-node",
             "npm:typescript",
             "npm:@aws-sdk/client-s3",
             "npm:@aws-sdk/client-secrets-manager",
             "npm:bcryptjs",
-            "npm:clsx",
             "npm:express",
             "npm:jsonwebtoken",
-            "npm:lucide-react",
             "npm:pg",
             "npm:redis",
-            "npm:tailwind-merge",
             "npm:winston",
             "npm:zod"
           ]
@@ -2054,30 +1166,528 @@
           "hash": "4562569086745947439"
         },
         {
-          "file": "temp-appointment-app.js",
-          "hash": "4604466249610565152",
+          "file": "tsconfig.base.json",
+          "hash": "12650997494720802976"
+        }
+      ],
+      "cache": [
+        {
+          "file": "packages/cache/jest.config.ts",
+          "hash": "2763882021944243215"
+        },
+        {
+          "file": "packages/cache/package.json",
+          "hash": "3780765589660936102",
           "deps": [
-            "npm:express",
+            "npm:redis",
+            "npm:@types/redis",
+            "npm:ioredis",
+            "npm:@types/ioredis",
+            "npm:uuid",
+            "npm:@types/uuid"
+          ]
+        },
+        {
+          "file": "packages/cache/project.json",
+          "hash": "751290552984253667"
+        },
+        {
+          "file": "packages/cache/src/appointment-cache.ts",
+          "hash": "15355162769766481619"
+        },
+        {
+          "file": "packages/cache/src/index.ts",
+          "hash": "9650864921385780150"
+        },
+        {
+          "file": "packages/cache/src/patient-cache.ts",
+          "hash": "10854945987941827574"
+        },
+        {
+          "file": "packages/cache/src/redis-manager.ts",
+          "hash": "18334968891496016358",
+          "deps": [
+            "npm:ioredis"
+          ]
+        },
+        {
+          "file": "packages/cache/src/session-manager.ts",
+          "hash": "12702430781850563104",
+          "deps": [
+            "npm:uuid"
+          ]
+        },
+        {
+          "file": "packages/cache/tsconfig.lib.json",
+          "hash": "10934560466653841855"
+        },
+        {
+          "file": "packages/cache/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "database": [
+        {
+          "file": "packages/database/jest.config.ts",
+          "hash": "4928143010510761606"
+        },
+        {
+          "file": "packages/database/package.json",
+          "hash": "4925423122387396584",
+          "deps": [
+            "npm:pg",
+            "npm:@types/pg",
+            "npm:uuid",
+            "npm:@types/uuid",
+            "npm:bcryptjs",
+            "npm:@types/bcryptjs"
+          ]
+        },
+        {
+          "file": "packages/database/project.json",
+          "hash": "8437855720102944007"
+        },
+        {
+          "file": "packages/database/src/connection.ts",
+          "hash": "9992272195536893272",
+          "deps": [
             "npm:pg"
           ]
         },
         {
-          "file": "temp-communication-app.js",
-          "hash": "15773256108539243677",
+          "file": "packages/database/src/index.ts",
+          "hash": "1900635594589933505"
+        },
+        {
+          "file": "packages/database/src/migrations/files/001_initial_healthcare_schema.sql",
+          "hash": "10846923223500048874"
+        },
+        {
+          "file": "packages/database/src/migrations/runner.ts",
+          "hash": "4911036022491855483",
+          "deps": [
+            "npm:pg"
+          ]
+        },
+        {
+          "file": "packages/database/src/query-builder.ts",
+          "hash": "7550690806652050010",
+          "deps": [
+            "npm:pg"
+          ]
+        },
+        {
+          "file": "packages/database/src/seeders/runner.ts",
+          "hash": "15928423378946563402",
+          "deps": [
+            "npm:pg"
+          ]
+        },
+        {
+          "file": "packages/database/tsconfig.lib.json",
+          "hash": "18259697920845391431"
+        },
+        {
+          "file": "packages/database/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "appointment-domain": [
+        {
+          "file": "apps/appointment-domain/jest.config.ts",
+          "hash": "6862175007221174630"
+        },
+        {
+          "file": "apps/appointment-domain/package.json",
+          "hash": "8026610001445256824",
+          "deps": [
+            "npm:express",
+            "npm:@types/express",
+            "npm:cors",
+            "npm:helmet",
+            "npm:pg",
+            "npm:redis",
+            "npm:winston",
+            "npm:joi",
+            "npm:uuid",
+            "npm:@types/uuid"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/project.json",
+          "hash": "15780883581210763978"
+        },
+        {
+          "file": "apps/appointment-domain/src/integrations/islamic-calendar-api.client.ts",
+          "hash": "4233566994128862667",
+          "deps": [
+            "npm:axios"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/main.ts",
+          "hash": "3380455797625884318",
           "deps": [
             "npm:express"
           ]
         },
         {
-          "file": "temp-communication-working.js",
-          "hash": "7653925617219493527",
+          "file": "apps/appointment-domain/src/services/__tests__/cultural-calendar.service.test.ts",
+          "hash": "12999965805733278422",
+          "deps": [
+            "npm:axios"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/__tests__/cultural-scheduling.service.test.ts",
+          "hash": "18392101560639106448"
+        },
+        {
+          "file": "apps/appointment-domain/src/services/advanced-appointment-management.service.ts",
+          "hash": "1082653776805899196",
+          "deps": [
+            "cache",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/cultural-calendar.service.ts",
+          "hash": "16304072661415278899",
+          "deps": [
+            "npm:axios",
+            "npm:date-fns"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/cultural-scheduling.service.ts",
+          "hash": "11399184741196392963",
+          "deps": [
+            "npm:date-fns"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/medical-records.service.ts",
+          "hash": "2615827284775339523",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/provider-network.service.ts",
+          "hash": "5930086040226547818",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/tsconfig.app.json",
+          "hash": "7863883729319332717"
+        },
+        {
+          "file": "apps/appointment-domain/tsconfig.spec.json",
+          "hash": "7699487533351179848"
+        }
+      ],
+      "payment-domain": [
+        {
+          "file": "apps/payment-domain/jest.config.ts",
+          "hash": "14002862219871962405"
+        },
+        {
+          "file": "apps/payment-domain/package.json",
+          "hash": "16707067937400524860",
+          "deps": [
+            "npm:@types/express",
+            "npm:@types/cors",
+            "npm:@types/node",
+            "npm:typescript",
+            "npm:ts-node",
+            "npm:jest",
+            "npm:@types/jest",
+            "npm:ts-jest",
+            "npm:eslint",
+            "npm:@typescript-eslint/eslint-plugin",
+            "npm:@typescript-eslint/parser",
+            "npm:express",
+            "npm:cors",
+            "npm:helmet",
+            "npm:compression",
+            "npm:express-rate-limit",
+            "shared-types",
+            "database"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/project.json",
+          "hash": "16799097458949535935"
+        },
+        {
+          "file": "apps/payment-domain/src/controllers/payments.controller.ts",
+          "hash": "17021707926085442534",
+          "deps": [
+            "npm:express",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/src/integrations/airtel-money.client.ts",
+          "hash": "1514765283840033762",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/src/integrations/moov-money.client.ts",
+          "hash": "12223672834513488528",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/src/main.ts",
+          "hash": "17298410149473907375",
+          "deps": [
+            "npm:express",
+            "npm:cors",
+            "npm:helmet",
+            "npm:compression",
+            "npm:express-rate-limit"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/src/services/airtel-money.service.ts",
+          "hash": "15457372364670521765"
+        },
+        {
+          "file": "apps/payment-domain/src/services/moov-money.service.ts",
+          "hash": "5226393681103971226"
+        },
+        {
+          "file": "apps/payment-domain/src/services/payment-orchestration.service.ts",
+          "hash": "1052807369526012965"
+        },
+        {
+          "file": "apps/payment-domain/tests/airtel-money.client.test.ts",
+          "hash": "14793599227931417502",
+          "deps": [
+            "npm:@jest/globals",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/payment-domain/tsconfig.app.json",
+          "hash": "10339966714680662100"
+        },
+        {
+          "file": "apps/payment-domain/tsconfig.spec.json",
+          "hash": "17564891714597672557"
+        }
+      ],
+      "communication-domain": [
+        {
+          "file": "apps/communication-domain/jest.config.ts",
+          "hash": "15948150442828496305"
+        },
+        {
+          "file": "apps/communication-domain/package.json",
+          "hash": "13148218113591792934",
+          "deps": [
+            "npm:express",
+            "npm:@types/express",
+            "npm:cors",
+            "npm:helmet",
+            "npm:compression",
+            "npm:winston",
+            "npm:joi",
+            "npm:redis",
+            "npm:axios"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/project.json",
+          "hash": "3087557581331280272"
+        },
+        {
+          "file": "apps/communication-domain/src/controllers/sms.controller.ts",
+          "hash": "11991876857559812275",
           "deps": [
             "npm:express"
           ]
         },
         {
-          "file": "tsconfig.base.json",
-          "hash": "12650997494720802976"
+          "file": "apps/communication-domain/src/controllers/ussd.controller.ts",
+          "hash": "9136740457323121731",
+          "deps": [
+            "npm:express",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/main.ts",
+          "hash": "1096757036944771578",
+          "deps": [
+            "npm:express"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/services/mobile-money-integration.service.ts",
+          "hash": "7566780318781530357",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/services/sms-delivery.service.ts",
+          "hash": "3568042385665959646"
+        },
+        {
+          "file": "apps/communication-domain/tsconfig.app.json",
+          "hash": "7863883729319332717"
+        },
+        {
+          "file": "apps/communication-domain/tsconfig.spec.json",
+          "hash": "7699487533351179848"
+        }
+      ],
+      "audit-domain": [
+        {
+          "file": "apps/audit-domain/jest.config.ts",
+          "hash": "16763767064484207810"
+        },
+        {
+          "file": "apps/audit-domain/project.json",
+          "hash": "16269468018845164715"
+        },
+        {
+          "file": "apps/audit-domain/src/main.ts",
+          "hash": "2221494605739239584",
+          "deps": [
+            "npm:express"
+          ]
+        },
+        {
+          "file": "apps/audit-domain/tsconfig.app.json",
+          "hash": "10339966714680662100"
+        },
+        {
+          "file": "apps/audit-domain/tsconfig.spec.json",
+          "hash": "7699487533351179848"
+        }
+      ],
+      "monitoring": [
+        {
+          "file": "packages/monitoring/jest.config.ts",
+          "hash": "88830188239339451"
+        },
+        {
+          "file": "packages/monitoring/project.json",
+          "hash": "16875560328304052588"
+        },
+        {
+          "file": "packages/monitoring/src/index.ts",
+          "hash": "5979113401954870329"
+        },
+        {
+          "file": "packages/monitoring/src/metrics/niger-performance-metrics.ts",
+          "hash": "12555774847878426325"
+        },
+        {
+          "file": "packages/monitoring/tsconfig.lib.json",
+          "hash": "10934560466653841855"
+        },
+        {
+          "file": "packages/monitoring/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "shared-types": [
+        {
+          "file": "packages/shared-types/jest.config.ts",
+          "hash": "17875921439884634865"
+        },
+        {
+          "file": "packages/shared-types/package.json",
+          "hash": "17859529154621428311"
+        },
+        {
+          "file": "packages/shared-types/project.json",
+          "hash": "9515832759629739521"
+        },
+        {
+          "file": "packages/shared-types/src/constants/appointment-status.ts",
+          "hash": "5379471630161813265"
+        },
+        {
+          "file": "packages/shared-types/src/constants/languages.ts",
+          "hash": "15375430636942078799"
+        },
+        {
+          "file": "packages/shared-types/src/constants/niger-regions.ts",
+          "hash": "17988278800993910927"
+        },
+        {
+          "file": "packages/shared-types/src/constants/payment-providers.ts",
+          "hash": "17267968601920545817"
+        },
+        {
+          "file": "packages/shared-types/src/index.ts",
+          "hash": "4706725890703248120"
+        },
+        {
+          "file": "packages/shared-types/src/types/appointment.types.ts",
+          "hash": "15743689789126737845"
+        },
+        {
+          "file": "packages/shared-types/src/types/audit.types.ts",
+          "hash": "3143449909003691692"
+        },
+        {
+          "file": "packages/shared-types/src/types/clinic.types.ts",
+          "hash": "15310028002940899674"
+        },
+        {
+          "file": "packages/shared-types/src/types/cultural-calendar.types.ts",
+          "hash": "7335213079209956164"
+        },
+        {
+          "file": "packages/shared-types/src/types/localization.types.ts",
+          "hash": "4574456859703639114"
+        },
+        {
+          "file": "packages/shared-types/src/types/medical-records.types.ts",
+          "hash": "6248646812011365093"
+        },
+        {
+          "file": "packages/shared-types/src/types/patient.types.ts",
+          "hash": "12720911878906038504"
+        },
+        {
+          "file": "packages/shared-types/src/types/payment.types.ts",
+          "hash": "10201882403858762634"
+        },
+        {
+          "file": "packages/shared-types/src/types/provider-network.types.ts",
+          "hash": "2660086710832190971"
+        },
+        {
+          "file": "packages/shared-types/src/types/sms.types.ts",
+          "hash": "5378497788175395600"
+        },
+        {
+          "file": "packages/shared-types/src/types/ussd.types.ts",
+          "hash": "6085232309777136500"
+        },
+        {
+          "file": "packages/shared-types/src/utils/api-resilience.ts",
+          "hash": "15818828205350400729"
+        },
+        {
+          "file": "packages/shared-types/tsconfig.lib.json",
+          "hash": "18259697920845391431"
+        },
+        {
+          "file": "packages/shared-types/tsconfig.spec.json",
+          "hash": "8749380135164726058"
         }
       ]
     }

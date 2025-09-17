@@ -25,7 +25,7 @@ import {
   SMSTemplateType,
   SMSLanguage,
   SMSDeliveryStatus
-} from '@sahacare/shared-types';
+} from '../../../shared-types/src/types/sms.types';
 
 /**
  * SMS delivery initiation request body interface.
@@ -77,10 +77,10 @@ interface SMSDeliveryInitiationRequest {
  * @class SMSController
  */
 export class SMSController {
-  private readonly _gatewayUrl: string; // Reserved for future SMS gateway API calls
-  private readonly _gatewayApiKey: string; // Reserved for future SMS gateway authentication
+  private readonly gatewayUrl: string;
+  private readonly gatewayApiKey: string;
   private readonly webhookSecret: string;
-  private readonly _senderId: string; // Reserved for future SMS sender identification
+  private readonly senderId: string;
 
   /**
    * Initializes SMS controller with Orange Niger gateway configuration.
@@ -103,10 +103,10 @@ export class SMSController {
     webhookSecret: string;
     senderId: string;
   }) {
-    this._gatewayUrl = config.gatewayUrl;
-    this._gatewayApiKey = config.gatewayApiKey;
+    this.gatewayUrl = config.gatewayUrl;
+    this.gatewayApiKey = config.gatewayApiKey;
     this.webhookSecret = config.webhookSecret;
-    this._senderId = config.senderId;
+    this.senderId = config.senderId;
   }
 
   /**
@@ -234,11 +234,10 @@ export class SMSController {
       const { messageId } = req.params;
       
       if (!messageId) {
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           error: 'Message ID is required'
         });
-        return;
       }
       
       // Retrieve status from Orange Niger gateway
@@ -316,11 +315,10 @@ export class SMSController {
       const payload = JSON.stringify(req.body);
       
       if (!signature) {
-        res.status(400).json({
+        return res.status(400).json({
           success: false,
           error: 'Missing webhook signature'
         });
-        return;
       }
       
       // Verify webhook signature
@@ -347,9 +345,8 @@ export class SMSController {
       
     } catch (error) {
       // Log webhook processing errors
-      const errorMessage = error instanceof Error ? error.message : String(error);
       await this.logSMSAudit('webhook_error', 'unknown', {
-        error: errorMessage,
+        error: error.message,
         timestamp: new Date()
       });
       
@@ -371,11 +368,11 @@ export class SMSController {
   async getSMSHistory(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { 
-        patientId: _patientId, 
-        appointmentId: _appointmentId, 
-        templateType: _templateType, 
-        startDate: _startDate, 
-        endDate: _endDate, 
+        patientId, 
+        appointmentId, 
+        templateType, 
+        startDate, 
+        endDate, 
         page = 1, 
         limit = 50 
       } = req.query;
@@ -406,7 +403,7 @@ export class SMSController {
    */
   private validateSMSRequest(request: SMSDeliveryInitiationRequest): void {
     const requiredFields = ['phoneNumber', 'message', 'language', 'templateType'];
-    const missingFields = requiredFields.filter(field => !(request as any)[field]);
+    const missingFields = requiredFields.filter(field => !request[field]);
     
     if (missingFields.length > 0) {
       throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
@@ -453,17 +450,17 @@ export class SMSController {
     const recipient: SMSRecipient = {
       phoneNumber: request.phoneNumber,
       preferredLanguage: request.language,
-      patientId: request.patientId || '',
-      appointmentId: request.appointmentId || '',
-      clinicId: request.clinicId || '',
+      patientId: request.patientId,
+      appointmentId: request.appointmentId,
+      clinicId: request.clinicId,
       smsConsent: true, // Should be validated during patient registration
       timezone: 'Africa/Niamey',
-      // recipientName omitted for privacy
+      recipientName: undefined // Not included for privacy
     };
 
     const scheduling: SMSScheduling = {
       immediate: request.immediate ?? true,
-      scheduledAt: request.scheduledAt ? new Date(request.scheduledAt) : new Date(),
+      scheduledAt: request.scheduledAt ? new Date(request.scheduledAt) : undefined,
       respectPrayerTimes: true,
       respectCulturalCalendar: true,
       deliveryWindowStart: '08:00',
@@ -486,7 +483,7 @@ export class SMSController {
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
       metadata: {
         serviceType: 'healthcare-communication',
-        origin: 'ussd',
+        origin: 'communication-domain',
         complianceCategory: this.mapTemplateToCompliance(request.templateType),
         requestedAt: new Date(),
         requestedBy: 'system' // Should be extracted from JWT token
@@ -515,7 +512,9 @@ export class SMSController {
       },
       delivery: {
         sentAt: new Date(),
-        attemptCount: 1
+        attemptCount: 1,
+        nextRetryAt: undefined,
+        finalStatus: undefined
       },
       cost: {
         amount: request.content.smsPartCount * 25, // 25 XOF per SMS part
@@ -526,9 +525,9 @@ export class SMSController {
       auditTrail: {
         initiatedAt: request.metadata.requestedAt,
         processingDuration: Date.now() - request.metadata.requestedAt.getTime(),
-        origin: String(request.metadata.origin),
-        ...(request.recipient.patientId ? { patientId: request.recipient.patientId } : {}),
-        ...(request.recipient.appointmentId ? { appointmentId: request.recipient.appointmentId } : {})
+        origin: request.metadata.origin,
+        patientId: request.recipient.patientId,
+        appointmentId: request.recipient.appointmentId
       }
     };
   }
@@ -538,7 +537,7 @@ export class SMSController {
    * 
    * @private
    */
-  private async checkDeliveryStatus(_messageId: string): Promise<SMSDeliveryResponse> {
+  private async checkDeliveryStatus(messageId: string): Promise<SMSDeliveryResponse> {
     // Implementation would include actual HTTP client logic
     // This is a placeholder implementation
     throw new Error('SMS status check implementation required');
@@ -582,9 +581,9 @@ export class SMSController {
       deliveryUpdate: {
         newStatus: this.mapOrangeStatus(payload.status),
         previousStatus: this.mapOrangeStatus(payload.previous_status),
-        statusChangeReason: String(payload.status_reason || 'Status updated by gateway'),
-        ...(payload.delivered_at ? { deliveredAt: new Date(payload.delivered_at) } : {}),
-        attemptNumber: Number(payload.attempt_number || 1)
+        statusChangeReason: payload.status_reason || 'Status updated by gateway',
+        deliveredAt: payload.delivered_at ? new Date(payload.delivered_at) : undefined,
+        attemptNumber: payload.attempt_number || 1
       },
       compliance: {
         patientConsent: true,

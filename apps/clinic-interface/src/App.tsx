@@ -1,8 +1,8 @@
 import React from 'react';
-import EnhancedCompleteApp from './EnhancedCompleteApp';
+import ImprovedSahaCareApp from './ImprovedSahaCareApp';
 
 const App: React.FC = () => {
-  return <EnhancedCompleteApp />;
+  return <ImprovedSahaCareApp />;
 };
 
 export default App;

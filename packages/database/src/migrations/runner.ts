@@ -14,7 +14,7 @@
 
 import { Pool, PoolClient } from 'pg';
 import { readdir, readFile } from 'fs/promises';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import { DatabaseConfig } from '../connection';
 
 /**
@@ -282,22 +282,12 @@ export class MigrationRunner {
         ? executedMigrations[executedMigrations.length - 1]
         : undefined;
       
-      const result: {
-        currentVersion: string;
-        executedMigrations: number;
-        pendingMigrations: number;
-        lastMigration?: { id: string; executedAt: Date };
-      } = {
+      return {
         currentVersion: await this.getCurrentSchemaVersion(client),
         executedMigrations: executedMigrations.length,
         pendingMigrations: availableMigrations.length - executedMigrations.length,
+        lastMigration
       };
-
-      if (lastMigration) {
-        result.lastMigration = { id: lastMigration.id, executedAt: lastMigration.executedAt };
-      }
-
-      return result;
       
     } finally {
       client.release();
@@ -363,7 +353,7 @@ export class MigrationRunner {
       return migrations;
       
     } catch (error) {
-      console.warn(`Could not load migrations from ${this.migrationsPath}: ${error instanceof Error ? error.message : String(error)}`);
+      console.warn(`Could not load migrations from ${this.migrationsPath}: ${error.message}`);
       return [];
     }
   }
@@ -383,10 +373,10 @@ export class MigrationRunner {
     const down = parts[1]?.trim() || '';
     
     // Parse compliance metadata from comments
-    // const complianceMatch = content.match(/-- COMPLIANCE: (.+)$/m);
+    const complianceMatch = content.match(/-- COMPLIANCE: (.+)$/m);
     const nigerContextMatch = content.match(/-- NIGER_CONTEXT: (.+)$/m);
     
-    const migration: Migration = {
+    return {
       id,
       name,
       up,
@@ -396,18 +386,13 @@ export class MigrationRunner {
         affectsAuditTables: content.includes('-- AFFECTS_AUDIT_TABLES: true'),
         requiresBackup: content.includes('-- REQUIRES_BACKUP: true'),
         criticalityLevel: this.extractCriticalityLevel(content)
-      }
-    };
-
-    if (nigerContextMatch) {
-      migration.nigerContext = {
+      },
+      nigerContext: nigerContextMatch ? {
         affectsBilingualData: content.includes('-- AFFECTS_BILINGUAL_DATA: true'),
         affectsCulturalCalendar: content.includes('-- AFFECTS_CULTURAL_CALENDAR: true'),
         affectsMobileMoneyTables: content.includes('-- AFFECTS_MOBILE_MONEY_TABLES: true')
-      };
-    }
-
-    return migration;
+      } : undefined
+    };
   }
 
   /**
@@ -518,14 +503,14 @@ export class MigrationRunner {
         migrationId: migration.id,
         duration,
         success: false,
-        error: error instanceof Error ? error.message : String(error)
+        error: error.message
       });
       
       return {
         migrationId: migration.id,
         success: false,
         duration,
-        error: error instanceof Error ? error.message : String(error),
+        error: error.message,
         executedAt: new Date(),
         schemaVersion: await this.getCurrentSchemaVersion(client)
       };
@@ -558,7 +543,7 @@ export class MigrationRunner {
    * @private
    */
   private async logMigrationEvent(
-    _client: PoolClient, 
+    client: PoolClient, 
     eventType: string, 
     data: any
   ): Promise<void> {
@@ -571,7 +556,7 @@ export class MigrationRunner {
         environment: process.env.NODE_ENV || 'development'
       });
     } catch (error) {
-      console.warn('Failed to log migration event:', error instanceof Error ? error.message : String(error));
+      console.warn('Failed to log migration event:', error.message);
     }
   }
 }
@@ -619,7 +604,7 @@ export async function runMigrationsCLI() {
     }
     
   } catch (error) {
-    console.error('Migration error:', error instanceof Error ? error.message : String(error));
+    console.error('Migration error:', error.message);
     process.exit(1);
     
   } finally {
