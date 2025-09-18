@@ -373,7 +373,7 @@ export class MigrationRunner {
     const down = parts[1]?.trim() || '';
     
     // Parse compliance metadata from comments
-    const complianceMatch = content.match(/-- COMPLIANCE: (.+)$/m);
+    // const complianceMatch = content.match(/-- COMPLIANCE: (.+)$/m);
     const nigerContextMatch = content.match(/-- NIGER_CONTEXT: (.+)$/m);
     
     return {
@@ -503,14 +503,14 @@ export class MigrationRunner {
         migrationId: migration.id,
         duration,
         success: false,
-        error: error.message
+        error: error instanceof Error ? error.message : String(error)
       });
       
       return {
         migrationId: migration.id,
         success: false,
         duration,
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
         executedAt: new Date(),
         schemaVersion: await this.getCurrentSchemaVersion(client)
       };

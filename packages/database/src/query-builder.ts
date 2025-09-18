@@ -69,7 +69,7 @@ export interface HealthcareQueryResult<T = any> {
 export class HealthcareQueryBuilder {
   private client: PoolClient;
   private auditLogging: boolean;
-  private encryptionKey: string;
+  // private encryptionKey: string; // TODO: Implement encryption
 
   /**
    * Creates healthcare query builder instance.
@@ -222,7 +222,7 @@ export class HealthcareQueryBuilder {
     
     return {
       rows: decryptedRows,
-      rowCount: result.rowCount,
+      rowCount: result.rowCount || 0,
       executionTime,
       auditLogged: this.auditLogging && context.accessesPatientData,
       complianceMetadata: {
@@ -336,7 +336,7 @@ export class HealthcareQueryBuilder {
     
     return {
       rows: result.rows,
-      rowCount: result.rowCount,
+      rowCount: result.rowCount || 0,
       executionTime,
       auditLogged: this.auditLogging,
       complianceMetadata: {
@@ -490,7 +490,7 @@ export class HealthcareQueryBuilder {
         paymentStatus: row.payment_status,
         createdAt: row.created_at
       })),
-      rowCount: result.rowCount,
+      rowCount: result.rowCount || 0,
       executionTime,
       auditLogged: this.auditLogging && context.accessesPatientData,
       complianceMetadata: {
@@ -572,7 +572,7 @@ export class HealthcareQueryBuilder {
         previousStatus,
         newStatus: result.rows[0].status
       }],
-      rowCount: result.rowCount,
+      rowCount: result.rowCount || 0,
       executionTime,
       auditLogged: this.auditLogging,
       complianceMetadata: {
@@ -640,7 +640,7 @@ export class HealthcareQueryBuilder {
         }
       });
     } catch (error) {
-      console.warn('Failed to log patient data access:', error.message);
+      console.warn('Failed to log patient data access:', error instanceof Error ? error.message : String(error));
     }
   }
 }
