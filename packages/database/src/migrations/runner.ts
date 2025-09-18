@@ -14,7 +14,7 @@
 
 import { Pool, PoolClient } from 'pg';
 import { readdir, readFile } from 'fs/promises';
-import { join, resolve } from 'path';
+import { join } from 'path';
 import { DatabaseConfig } from '../connection';
 
 /**
@@ -353,7 +353,7 @@ export class MigrationRunner {
       return migrations;
       
     } catch (error) {
-      console.warn(`Could not load migrations from ${this.migrationsPath}: ${error.message}`);
+      console.warn(`Could not load migrations from ${this.migrationsPath}: ${error instanceof Error ? error.message : String(error)}`);
       return [];
     }
   }

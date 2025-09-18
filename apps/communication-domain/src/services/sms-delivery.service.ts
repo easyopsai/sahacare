@@ -21,8 +21,8 @@ import {
   SMSDeliveryStatus,
   SMSLanguage,
   SMSTemplateType
-} from '../../../shared-types/src/types/sms.types';
-import { RetryUtility, API_CONFIGURATIONS } from '../../../shared-types/src/utils/api-resilience';
+} from '@sahacare/shared-types';
+import { RetryUtility, API_CONFIGURATIONS } from '@sahacare/shared-types';
 
 /**
  * SMS delivery tracking record for status monitoring.

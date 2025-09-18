@@ -25,7 +25,7 @@ import {
   SMSTemplateType,
   SMSLanguage,
   SMSDeliveryStatus
-} from '../../../shared-types/src/types/sms.types';
+} from '@sahacare/shared-types';
 
 /**
  * SMS delivery initiation request body interface.

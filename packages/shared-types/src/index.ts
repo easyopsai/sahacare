@@ -41,4 +41,4 @@ export * from './types/localization.types';
 // export * from './types/provider-network.types';
 
 // Re-export specific types to resolve conflicts
-export { HealthcareProvider } from './types/provider-network.types';
+export type { HealthcareProvider } from './types/provider-network.types';

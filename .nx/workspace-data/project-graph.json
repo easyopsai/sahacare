@@ -274,42 +274,12 @@
       "type": "app",
       "data": {
         "root": "apps/clinic-interface",
+        "projectType": "application",
         "metadata": {
           "targetGroups": {},
           "description": "SahaCare clinic dashboard PWA for Niger healthcare platform"
         },
         "targets": {
-          "typecheck": {
-            "executor": "nx:run-commands",
-            "options": {
-              "command": "tsc --project apps/clinic-interface/tsconfig.app.json --noEmit"
-            },
-            "configurations": {},
-            "parallelism": true,
-            "inputs": [
-              "default",
-              "^production"
-            ],
-            "cache": true
-          },
-          "test": {
-            "executor": "@nx/vite:test",
-            "outputs": [
-              "{workspaceRoot}/coverage/{projectRoot}"
-            ],
-            "options": {
-              "passWithNoTests": true,
-              "reportsDirectory": "../../coverage/apps/clinic-interface"
-            },
-            "configurations": {},
-            "parallelism": true,
-            "inputs": [
-              "default",
-              "^production",
-              "{workspaceRoot}/jest.preset.js"
-            ],
-            "cache": true
-          },
           "build": {
             "executor": "@nx/vite:build",
             "outputs": [
@@ -367,6 +337,37 @@
             "configurations": {},
             "parallelism": true
           },
+          "typecheck": {
+            "executor": "nx:run-commands",
+            "options": {
+              "command": "tsc --project apps/clinic-interface/tsconfig.app.json --noEmit"
+            },
+            "configurations": {},
+            "parallelism": true,
+            "inputs": [
+              "default",
+              "^production"
+            ],
+            "cache": true
+          },
+          "test": {
+            "executor": "@nx/vite:test",
+            "outputs": [
+              "{workspaceRoot}/coverage/{projectRoot}"
+            ],
+            "options": {
+              "passWithNoTests": true,
+              "reportsDirectory": "../../coverage/apps/clinic-interface"
+            },
+            "configurations": {},
+            "parallelism": true,
+            "inputs": [
+              "default",
+              "^production",
+              "{workspaceRoot}/jest.preset.js"
+            ],
+            "cache": true
+          },
           "nx-release-publish": {
             "executor": "@nx/js:release-publish",
             "dependsOn": [
@@ -392,7 +393,6 @@
             "cache": true
           }
         },
-        "projectType": "application",
         "sourceRoot": "apps/clinic-interface/src",
         "name": "clinic-interface",
         "tags": [

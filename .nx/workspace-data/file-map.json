@@ -78,40 +78,6 @@
   "fileMap": {
     "nonProjectFiles": [],
     "projectFileMap": {
-      "localization": [
-        {
-          "file": "packages/localization/jest.config.ts",
-          "hash": "1338201161943778864"
-        },
-        {
-          "file": "packages/localization/project.json",
-          "hash": "4381259252210745998"
-        },
-        {
-          "file": "packages/localization/src/cultural-calendar/islamic-calendar.ts",
-          "hash": "10557885813199755551"
-        },
-        {
-          "file": "packages/localization/src/index.ts",
-          "hash": "4496658540268268121"
-        },
-        {
-          "file": "packages/localization/src/translations/sms-translations.ts",
-          "hash": "10673248754116382186"
-        },
-        {
-          "file": "packages/localization/src/translations/ussd-translations.ts",
-          "hash": "6524041614401262460"
-        },
-        {
-          "file": "packages/localization/tsconfig.lib.json",
-          "hash": "10934560466653841855"
-        },
-        {
-          "file": "packages/localization/tsconfig.spec.json",
-          "hash": "16975008922214983067"
-        }
-      ],
       "ussd-gateway": [
         {
           "file": "apps/ussd-gateway/jest.config.ts",
@@ -219,6 +185,616 @@
           "hash": "7699487533351179848"
         }
       ],
+      "localization": [
+        {
+          "file": "packages/localization/jest.config.ts",
+          "hash": "1338201161943778864"
+        },
+        {
+          "file": "packages/localization/project.json",
+          "hash": "4381259252210745998"
+        },
+        {
+          "file": "packages/localization/src/cultural-calendar/islamic-calendar.ts",
+          "hash": "10557885813199755551"
+        },
+        {
+          "file": "packages/localization/src/index.ts",
+          "hash": "4496658540268268121"
+        },
+        {
+          "file": "packages/localization/src/translations/sms-translations.ts",
+          "hash": "10673248754116382186"
+        },
+        {
+          "file": "packages/localization/src/translations/ussd-translations.ts",
+          "hash": "6524041614401262460"
+        },
+        {
+          "file": "packages/localization/tsconfig.lib.json",
+          "hash": "10934560466653841855"
+        },
+        {
+          "file": "packages/localization/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "communication-domain": [
+        {
+          "file": "apps/communication-domain/jest.config.ts",
+          "hash": "15948150442828496305"
+        },
+        {
+          "file": "apps/communication-domain/package.json",
+          "hash": "13148218113591792934",
+          "deps": [
+            "npm:express",
+            "npm:@types/express",
+            "npm:cors",
+            "npm:helmet",
+            "npm:compression",
+            "npm:winston",
+            "npm:joi",
+            "npm:redis",
+            "npm:axios"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/project.json",
+          "hash": "3087557581331280272"
+        },
+        {
+          "file": "apps/communication-domain/src/controllers/sms.controller.ts",
+          "hash": "1530476023635969295",
+          "deps": [
+            "npm:express",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/controllers/ussd.controller.ts",
+          "hash": "9136740457323121731",
+          "deps": [
+            "npm:express",
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/main.ts",
+          "hash": "1096757036944771578",
+          "deps": [
+            "npm:express"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/services/mobile-money-integration.service.ts",
+          "hash": "7566780318781530357",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/src/services/sms-delivery.service.ts",
+          "hash": "13297610943215605728",
+          "deps": [
+            "shared-types"
+          ]
+        },
+        {
+          "file": "apps/communication-domain/tsconfig.app.json",
+          "hash": "7863883729319332717"
+        },
+        {
+          "file": "apps/communication-domain/tsconfig.spec.json",
+          "hash": "7699487533351179848"
+        }
+      ],
+      "monitoring": [
+        {
+          "file": "packages/monitoring/jest.config.ts",
+          "hash": "88830188239339451"
+        },
+        {
+          "file": "packages/monitoring/project.json",
+          "hash": "16875560328304052588"
+        },
+        {
+          "file": "packages/monitoring/src/index.ts",
+          "hash": "5979113401954870329"
+        },
+        {
+          "file": "packages/monitoring/src/metrics/niger-performance-metrics.ts",
+          "hash": "12555774847878426325"
+        },
+        {
+          "file": "packages/monitoring/tsconfig.lib.json",
+          "hash": "10934560466653841855"
+        },
+        {
+          "file": "packages/monitoring/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "shared-types": [
+        {
+          "file": "packages/shared-types/jest.config.ts",
+          "hash": "17875921439884634865"
+        },
+        {
+          "file": "packages/shared-types/package.json",
+          "hash": "17859529154621428311"
+        },
+        {
+          "file": "packages/shared-types/project.json",
+          "hash": "9515832759629739521"
+        },
+        {
+          "file": "packages/shared-types/src/constants/appointment-status.ts",
+          "hash": "5379471630161813265"
+        },
+        {
+          "file": "packages/shared-types/src/constants/languages.ts",
+          "hash": "15375430636942078799"
+        },
+        {
+          "file": "packages/shared-types/src/constants/niger-regions.ts",
+          "hash": "17988278800993910927"
+        },
+        {
+          "file": "packages/shared-types/src/constants/payment-providers.ts",
+          "hash": "17267968601920545817"
+        },
+        {
+          "file": "packages/shared-types/src/index.ts",
+          "hash": "4067061510352802257"
+        },
+        {
+          "file": "packages/shared-types/src/types/appointment.types.ts",
+          "hash": "15743689789126737845"
+        },
+        {
+          "file": "packages/shared-types/src/types/audit.types.ts",
+          "hash": "3143449909003691692"
+        },
+        {
+          "file": "packages/shared-types/src/types/clinic.types.ts",
+          "hash": "15310028002940899674"
+        },
+        {
+          "file": "packages/shared-types/src/types/cultural-calendar.types.ts",
+          "hash": "7335213079209956164"
+        },
+        {
+          "file": "packages/shared-types/src/types/localization.types.ts",
+          "hash": "4574456859703639114"
+        },
+        {
+          "file": "packages/shared-types/src/types/medical-records.types.ts",
+          "hash": "6248646812011365093"
+        },
+        {
+          "file": "packages/shared-types/src/types/patient.types.ts",
+          "hash": "12720911878906038504"
+        },
+        {
+          "file": "packages/shared-types/src/types/payment.types.ts",
+          "hash": "10201882403858762634"
+        },
+        {
+          "file": "packages/shared-types/src/types/provider-network.types.ts",
+          "hash": "2660086710832190971"
+        },
+        {
+          "file": "packages/shared-types/src/types/sms.types.ts",
+          "hash": "5378497788175395600"
+        },
+        {
+          "file": "packages/shared-types/src/types/ussd.types.ts",
+          "hash": "6085232309777136500"
+        },
+        {
+          "file": "packages/shared-types/src/utils/api-resilience.ts",
+          "hash": "15818828205350400729"
+        },
+        {
+          "file": "packages/shared-types/tsconfig.lib.json",
+          "hash": "18259697920845391431"
+        },
+        {
+          "file": "packages/shared-types/tsconfig.spec.json",
+          "hash": "8749380135164726058"
+        }
+      ],
+      "sahacare": [
+        {
+          "file": ".env.example",
+          "hash": "4268369542254955507"
+        },
+        {
+          "file": ".gitignore",
+          "hash": "12981258315248821620"
+        },
+        {
+          "file": ".ignore/brief.md",
+          "hash": "13239096660400019177"
+        },
+        {
+          "file": "CLAUDE.md",
+          "hash": "16436276462215048434"
+        },
+        {
+          "file": "CONTRIBUTING.md",
+          "hash": "1454421933661683866"
+        },
+        {
+          "file": "README.md",
+          "hash": "5131508925647437584"
+        },
+        {
+          "file": "demo-ussd.js",
+          "hash": "8867690199103097190",
+          "deps": [
+            "npm:express"
+          ]
+        },
+        {
+          "file": "docker-compose.dev.yml",
+          "hash": "11435278762316462687"
+        },
+        {
+          "file": "docs/Screenshot 2025-09-07 201338.png",
+          "hash": "18053153105155803799"
+        },
+        {
+          "file": "docs/api/airtel-money-credentials-management.md",
+          "hash": "2778150507921196639"
+        },
+        {
+          "file": "docs/api/external-services-integration-timeline.md",
+          "hash": "17277895069542046741"
+        },
+        {
+          "file": "docs/api/niger-cultural-calendar-sms-optimization.md",
+          "hash": "15358129785431840583"
+        },
+        {
+          "file": "docs/architecture.md",
+          "hash": "8832474199527516961"
+        },
+        {
+          "file": "docs/architecture/api-specification.md",
+          "hash": "21495223726150940"
+        },
+        {
+          "file": "docs/architecture/components.md",
+          "hash": "185327065549140815"
+        },
+        {
+          "file": "docs/architecture/core-workflows.md",
+          "hash": "10108417762350808952"
+        },
+        {
+          "file": "docs/architecture/data-models.md",
+          "hash": "4057450297228276069"
+        },
+        {
+          "file": "docs/architecture/database-schema.md",
+          "hash": "14193614540798633736"
+        },
+        {
+          "file": "docs/architecture/development-workflow.md",
+          "hash": "6524300700281212999"
+        },
+        {
+          "file": "docs/architecture/error-handling-strategy.md",
+          "hash": "10100647192848721530"
+        },
+        {
+          "file": "docs/architecture/external-apis.md",
+          "hash": "11691515396271038687"
+        },
+        {
+          "file": "docs/architecture/high-level-architecture.md",
+          "hash": "8609090231169048210"
+        },
+        {
+          "file": "docs/architecture/index.md",
+          "hash": "11524024327388150995"
+        },
+        {
+          "file": "docs/architecture/introduction.md",
+          "hash": "17628216639462286457"
+        },
+        {
+          "file": "docs/architecture/security-architecture.md",
+          "hash": "1042754518260843025"
+        },
+        {
+          "file": "docs/architecture/tech-stack.md",
+          "hash": "14234496401015965862"
+        },
+        {
+          "file": "docs/architecture/unified-project-structure.md",
+          "hash": "13334148101261953602"
+        },
+        {
+          "file": "docs/brainstorming-session-results.md",
+          "hash": "12104506048813756272"
+        },
+        {
+          "file": "docs/developer-onboarding.md",
+          "hash": "11513281601875666717"
+        },
+        {
+          "file": "docs/front-end-spec.md",
+          "hash": "16829730947017243218"
+        },
+        {
+          "file": "docs/prd.md",
+          "hash": "2832859482282979980"
+        },
+        {
+          "file": "docs/prd/checklist-results-report.md",
+          "hash": "18010287121393978916"
+        },
+        {
+          "file": "docs/prd/epic-2-patient-journey-appointment-booking.md",
+          "hash": "3031216298050504648"
+        },
+        {
+          "file": "docs/prd/epic-3-clinic-dashboard-staff-workflow.md",
+          "hash": "10230669999262108871"
+        },
+        {
+          "file": "docs/prd/epic-4-mobile-money-payment-integration.md",
+          "hash": "2915670616315357020"
+        },
+        {
+          "file": "docs/prd/epic-list.md",
+          "hash": "18391773960325204543"
+        },
+        {
+          "file": "docs/prd/goals-and-background-context.md",
+          "hash": "16937752859585445130"
+        },
+        {
+          "file": "docs/prd/index.md",
+          "hash": "1657589052634822647"
+        },
+        {
+          "file": "docs/prd/next-steps.md",
+          "hash": "17262913004831457440"
+        },
+        {
+          "file": "docs/prd/requirements.md",
+          "hash": "6460275552239848904"
+        },
+        {
+          "file": "docs/prd/technical-assumptions.md",
+          "hash": "10655747438550833510"
+        },
+        {
+          "file": "docs/prd/user-interface-design-goals.md",
+          "hash": "14652437120008496814"
+        },
+        {
+          "file": "docs/stories/0.1.external-service-account-setup.md",
+          "hash": "16253213910376176953"
+        },
+        {
+          "file": "docs/stories/1.1.project-setup-ussd-foundation.md",
+          "hash": "12801522907635300436"
+        },
+        {
+          "file": "docs/stories/1.2.core-data-models-business-services.md",
+          "hash": "6807279540397383253"
+        },
+        {
+          "file": "docs/stories/1.3.ussd-session-management-bilingual-support.md",
+          "hash": "13731711954626637569"
+        },
+        {
+          "file": "docs/stories/1.4.sms-service-cultural-calendar-integration.md",
+          "hash": "7514692949973056513"
+        },
+        {
+          "file": "docs/stories/2.1.clinic-service-selection-interface.md",
+          "hash": "2734616797613060104"
+        },
+        {
+          "file": "docs/stories/2.2.available-appointment-slot-display.md",
+          "hash": "4307252596339175826"
+        },
+        {
+          "file": "docs/stories/2.3.patient-information-collection-verification.md",
+          "hash": "12978944035555402866"
+        },
+        {
+          "file": "docs/stories/2.4.appointment-confirmation-sms-integration.md",
+          "hash": "18105916265548803206"
+        },
+        {
+          "file": "docs/stories/3.1.week-glance-appointment-dashboard.md",
+          "hash": "3235203619918637308"
+        },
+        {
+          "file": "docs/stories/4.1.mobile-money-api-integration-and-pre-authorization.story.md",
+          "hash": "3804060796911186405"
+        },
+        {
+          "file": "docs/stories/4.1.nx-backend-services-configuration.md",
+          "hash": "6315496904683461748"
+        },
+        {
+          "file": "docs/stories/4.2.nx-frontend-service-configuration.md",
+          "hash": "3823587839396277933"
+        },
+        {
+          "file": "docs/stories/4.3.build-pipeline-validation.md",
+          "hash": "14360847238834146602"
+        },
+        {
+          "file": "jest.config.js",
+          "hash": "11715355085006500498",
+          "deps": [
+            "npm:@nx/jest"
+          ]
+        },
+        {
+          "file": "jest.env.js",
+          "hash": "15366468448432909038"
+        },
+        {
+          "file": "jest.preset.js",
+          "hash": "6281276856634646350",
+          "deps": [
+            "npm:@nx/devkit"
+          ]
+        },
+        {
+          "file": "jest.setup.js",
+          "hash": "7856043921328474918"
+        },
+        {
+          "file": "nx.json",
+          "hash": "6708995840867728956"
+        },
+        {
+          "file": "package-lock.json",
+          "hash": "14890182230122816104"
+        },
+        {
+          "file": "package.json",
+          "hash": "6664296933767472524",
+          "deps": [
+            "npm:@nx/eslint",
+            "npm:@nx/jest",
+            "npm:@nx/js",
+            "npm:@nx/node",
+            "npm:@nx/react",
+            "npm:@nx/vite",
+            "npm:@nx/workspace",
+            "npm:@playwright/test",
+            "npm:@types/express",
+            "npm:@types/jest",
+            "npm:@types/node",
+            "npm:@typescript-eslint/eslint-plugin",
+            "npm:@typescript-eslint/parser",
+            "npm:eslint",
+            "npm:eslint-config-prettier",
+            "npm:eslint-plugin-prettier",
+            "npm:jest",
+            "npm:jest-environment-node",
+            "npm:nx",
+            "npm:prettier",
+            "npm:ts-jest",
+            "npm:ts-node",
+            "npm:typescript",
+            "npm:@aws-sdk/client-s3",
+            "npm:@aws-sdk/client-secrets-manager",
+            "npm:bcryptjs",
+            "npm:express",
+            "npm:jsonwebtoken",
+            "npm:pg",
+            "npm:redis",
+            "npm:winston",
+            "npm:zod"
+          ]
+        },
+        {
+          "file": "start-demo.bat",
+          "hash": "10394322418805813063"
+        },
+        {
+          "file": "start-ussd-direct.js",
+          "hash": "4562569086745947439"
+        },
+        {
+          "file": "tsconfig.base.json",
+          "hash": "12650997494720802976"
+        }
+      ],
+      "cache": [
+        {
+          "file": "packages/cache/jest.config.ts",
+          "hash": "2763882021944243215"
+        },
+        {
+          "file": "packages/cache/package.json",
+          "hash": "3780765589660936102",
+          "deps": [
+            "npm:redis",
+            "npm:@types/redis",
+            "npm:ioredis",
+            "npm:@types/ioredis",
+            "npm:uuid",
+            "npm:@types/uuid"
+          ]
+        },
+        {
+          "file": "packages/cache/project.json",
+          "hash": "751290552984253667"
+        },
+        {
+          "file": "packages/cache/src/appointment-cache.ts",
+          "hash": "15355162769766481619"
+        },
+        {
+          "file": "packages/cache/src/index.ts",
+          "hash": "9650864921385780150"
+        },
+        {
+          "file": "packages/cache/src/patient-cache.ts",
+          "hash": "10854945987941827574"
+        },
+        {
+          "file": "packages/cache/src/redis-manager.ts",
+          "hash": "18334968891496016358",
+          "deps": [
+            "npm:ioredis"
+          ]
+        },
+        {
+          "file": "packages/cache/src/session-manager.ts",
+          "hash": "12702430781850563104",
+          "deps": [
+            "npm:uuid"
+          ]
+        },
+        {
+          "file": "packages/cache/tsconfig.lib.json",
+          "hash": "10934560466653841855"
+        },
+        {
+          "file": "packages/cache/tsconfig.spec.json",
+          "hash": "16975008922214983067"
+        }
+      ],
+      "audit-domain": [
+        {
+          "file": "apps/audit-domain/jest.config.ts",
+          "hash": "16763767064484207810"
+        },
+        {
+          "file": "apps/audit-domain/project.json",
+          "hash": "16269468018845164715"
+        },
+        {
+          "file": "apps/audit-domain/src/main.ts",
+          "hash": "2221494605739239584",
+          "deps": [
+            "npm:express"
+          ]
+        },
+        {
+          "file": "apps/audit-domain/tsconfig.app.json",
+          "hash": "10339966714680662100"
+        },
+        {
+          "file": "apps/audit-domain/tsconfig.spec.json",
+          "hash": "7699487533351179848"
+        }
+      ],
       "clinic-interface": [
         {
           "file": "apps/clinic-interface/index.html",
@@ -279,7 +855,7 @@
         },
         {
           "file": "apps/clinic-interface/src/App.tsx",
-          "hash": "11263150652093737315",
+          "hash": "17173272784934032060",
           "deps": [
             "npm:react@18.3.1"
           ]
@@ -861,371 +1437,6 @@
           ]
         }
       ],
-      "sahacare": [
-        {
-          "file": ".env.example",
-          "hash": "4268369542254955507"
-        },
-        {
-          "file": ".gitignore",
-          "hash": "12981258315248821620"
-        },
-        {
-          "file": ".ignore/brief.md",
-          "hash": "13239096660400019177"
-        },
-        {
-          "file": "CLAUDE.md",
-          "hash": "16436276462215048434"
-        },
-        {
-          "file": "CONTRIBUTING.md",
-          "hash": "1454421933661683866"
-        },
-        {
-          "file": "README.md",
-          "hash": "5131508925647437584"
-        },
-        {
-          "file": "demo-ussd.js",
-          "hash": "8867690199103097190",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "docker-compose.dev.yml",
-          "hash": "11435278762316462687"
-        },
-        {
-          "file": "docs/Screenshot 2025-09-07 201338.png",
-          "hash": "18053153105155803799"
-        },
-        {
-          "file": "docs/api/airtel-money-credentials-management.md",
-          "hash": "2778150507921196639"
-        },
-        {
-          "file": "docs/api/external-services-integration-timeline.md",
-          "hash": "17277895069542046741"
-        },
-        {
-          "file": "docs/api/niger-cultural-calendar-sms-optimization.md",
-          "hash": "15358129785431840583"
-        },
-        {
-          "file": "docs/architecture.md",
-          "hash": "8832474199527516961"
-        },
-        {
-          "file": "docs/architecture/api-specification.md",
-          "hash": "21495223726150940"
-        },
-        {
-          "file": "docs/architecture/components.md",
-          "hash": "185327065549140815"
-        },
-        {
-          "file": "docs/architecture/core-workflows.md",
-          "hash": "10108417762350808952"
-        },
-        {
-          "file": "docs/architecture/data-models.md",
-          "hash": "4057450297228276069"
-        },
-        {
-          "file": "docs/architecture/database-schema.md",
-          "hash": "14193614540798633736"
-        },
-        {
-          "file": "docs/architecture/development-workflow.md",
-          "hash": "6524300700281212999"
-        },
-        {
-          "file": "docs/architecture/error-handling-strategy.md",
-          "hash": "10100647192848721530"
-        },
-        {
-          "file": "docs/architecture/external-apis.md",
-          "hash": "11691515396271038687"
-        },
-        {
-          "file": "docs/architecture/high-level-architecture.md",
-          "hash": "8609090231169048210"
-        },
-        {
-          "file": "docs/architecture/index.md",
-          "hash": "11524024327388150995"
-        },
-        {
-          "file": "docs/architecture/introduction.md",
-          "hash": "17628216639462286457"
-        },
-        {
-          "file": "docs/architecture/security-architecture.md",
-          "hash": "1042754518260843025"
-        },
-        {
-          "file": "docs/architecture/tech-stack.md",
-          "hash": "14234496401015965862"
-        },
-        {
-          "file": "docs/architecture/unified-project-structure.md",
-          "hash": "13334148101261953602"
-        },
-        {
-          "file": "docs/brainstorming-session-results.md",
-          "hash": "12104506048813756272"
-        },
-        {
-          "file": "docs/developer-onboarding.md",
-          "hash": "11513281601875666717"
-        },
-        {
-          "file": "docs/front-end-spec.md",
-          "hash": "16829730947017243218"
-        },
-        {
-          "file": "docs/prd.md",
-          "hash": "2832859482282979980"
-        },
-        {
-          "file": "docs/prd/checklist-results-report.md",
-          "hash": "18010287121393978916"
-        },
-        {
-          "file": "docs/prd/epic-2-patient-journey-appointment-booking.md",
-          "hash": "3031216298050504648"
-        },
-        {
-          "file": "docs/prd/epic-3-clinic-dashboard-staff-workflow.md",
-          "hash": "10230669999262108871"
-        },
-        {
-          "file": "docs/prd/epic-4-mobile-money-payment-integration.md",
-          "hash": "2915670616315357020"
-        },
-        {
-          "file": "docs/prd/epic-list.md",
-          "hash": "18391773960325204543"
-        },
-        {
-          "file": "docs/prd/goals-and-background-context.md",
-          "hash": "16937752859585445130"
-        },
-        {
-          "file": "docs/prd/index.md",
-          "hash": "1657589052634822647"
-        },
-        {
-          "file": "docs/prd/next-steps.md",
-          "hash": "17262913004831457440"
-        },
-        {
-          "file": "docs/prd/requirements.md",
-          "hash": "6460275552239848904"
-        },
-        {
-          "file": "docs/prd/technical-assumptions.md",
-          "hash": "10655747438550833510"
-        },
-        {
-          "file": "docs/prd/user-interface-design-goals.md",
-          "hash": "14652437120008496814"
-        },
-        {
-          "file": "docs/stories/0.1.external-service-account-setup.md",
-          "hash": "16253213910376176953"
-        },
-        {
-          "file": "docs/stories/1.1.project-setup-ussd-foundation.md",
-          "hash": "12801522907635300436"
-        },
-        {
-          "file": "docs/stories/1.2.core-data-models-business-services.md",
-          "hash": "6807279540397383253"
-        },
-        {
-          "file": "docs/stories/1.3.ussd-session-management-bilingual-support.md",
-          "hash": "13731711954626637569"
-        },
-        {
-          "file": "docs/stories/1.4.sms-service-cultural-calendar-integration.md",
-          "hash": "7514692949973056513"
-        },
-        {
-          "file": "docs/stories/2.1.clinic-service-selection-interface.md",
-          "hash": "2734616797613060104"
-        },
-        {
-          "file": "docs/stories/2.2.available-appointment-slot-display.md",
-          "hash": "4307252596339175826"
-        },
-        {
-          "file": "docs/stories/2.3.patient-information-collection-verification.md",
-          "hash": "12978944035555402866"
-        },
-        {
-          "file": "docs/stories/2.4.appointment-confirmation-sms-integration.md",
-          "hash": "18105916265548803206"
-        },
-        {
-          "file": "docs/stories/3.1.week-glance-appointment-dashboard.md",
-          "hash": "3235203619918637308"
-        },
-        {
-          "file": "docs/stories/4.1.mobile-money-api-integration-and-pre-authorization.story.md",
-          "hash": "3804060796911186405"
-        },
-        {
-          "file": "docs/stories/4.1.nx-backend-services-configuration.md",
-          "hash": "6315496904683461748"
-        },
-        {
-          "file": "docs/stories/4.2.nx-frontend-service-configuration.md",
-          "hash": "3823587839396277933"
-        },
-        {
-          "file": "docs/stories/4.3.build-pipeline-validation.md",
-          "hash": "14360847238834146602"
-        },
-        {
-          "file": "jest.config.js",
-          "hash": "11715355085006500498",
-          "deps": [
-            "npm:@nx/jest"
-          ]
-        },
-        {
-          "file": "jest.env.js",
-          "hash": "15366468448432909038"
-        },
-        {
-          "file": "jest.preset.js",
-          "hash": "6281276856634646350",
-          "deps": [
-            "npm:@nx/devkit"
-          ]
-        },
-        {
-          "file": "jest.setup.js",
-          "hash": "7856043921328474918"
-        },
-        {
-          "file": "nx.json",
-          "hash": "6708995840867728956"
-        },
-        {
-          "file": "package-lock.json",
-          "hash": "14890182230122816104"
-        },
-        {
-          "file": "package.json",
-          "hash": "6664296933767472524",
-          "deps": [
-            "npm:@nx/eslint",
-            "npm:@nx/jest",
-            "npm:@nx/js",
-            "npm:@nx/node",
-            "npm:@nx/react",
-            "npm:@nx/vite",
-            "npm:@nx/workspace",
-            "npm:@playwright/test",
-            "npm:@types/express",
-            "npm:@types/jest",
-            "npm:@types/node",
-            "npm:@typescript-eslint/eslint-plugin",
-            "npm:@typescript-eslint/parser",
-            "npm:eslint",
-            "npm:eslint-config-prettier",
-            "npm:eslint-plugin-prettier",
-            "npm:jest",
-            "npm:jest-environment-node",
-            "npm:nx",
-            "npm:prettier",
-            "npm:ts-jest",
-            "npm:ts-node",
-            "npm:typescript",
-            "npm:@aws-sdk/client-s3",
-            "npm:@aws-sdk/client-secrets-manager",
-            "npm:bcryptjs",
-            "npm:express",
-            "npm:jsonwebtoken",
-            "npm:pg",
-            "npm:redis",
-            "npm:winston",
-            "npm:zod"
-          ]
-        },
-        {
-          "file": "start-demo.bat",
-          "hash": "10394322418805813063"
-        },
-        {
-          "file": "start-ussd-direct.js",
-          "hash": "4562569086745947439"
-        },
-        {
-          "file": "tsconfig.base.json",
-          "hash": "12650997494720802976"
-        }
-      ],
-      "cache": [
-        {
-          "file": "packages/cache/jest.config.ts",
-          "hash": "2763882021944243215"
-        },
-        {
-          "file": "packages/cache/package.json",
-          "hash": "3780765589660936102",
-          "deps": [
-            "npm:redis",
-            "npm:@types/redis",
-            "npm:ioredis",
-            "npm:@types/ioredis",
-            "npm:uuid",
-            "npm:@types/uuid"
-          ]
-        },
-        {
-          "file": "packages/cache/project.json",
-          "hash": "751290552984253667"
-        },
-        {
-          "file": "packages/cache/src/appointment-cache.ts",
-          "hash": "15355162769766481619"
-        },
-        {
-          "file": "packages/cache/src/index.ts",
-          "hash": "9650864921385780150"
-        },
-        {
-          "file": "packages/cache/src/patient-cache.ts",
-          "hash": "10854945987941827574"
-        },
-        {
-          "file": "packages/cache/src/redis-manager.ts",
-          "hash": "18334968891496016358",
-          "deps": [
-            "npm:ioredis"
-          ]
-        },
-        {
-          "file": "packages/cache/src/session-manager.ts",
-          "hash": "12702430781850563104",
-          "deps": [
-            "npm:uuid"
-          ]
-        },
-        {
-          "file": "packages/cache/tsconfig.lib.json",
-          "hash": "10934560466653841855"
-        },
-        {
-          "file": "packages/cache/tsconfig.spec.json",
-          "hash": "16975008922214983067"
-        }
-      ],
       "database": [
         {
           "file": "packages/database/jest.config.ts",
@@ -1249,7 +1460,7 @@
         },
         {
           "file": "packages/database/src/connection.ts",
-          "hash": "9992272195536893272",
+          "hash": "11992723032932744070",
           "deps": [
             "npm:pg"
           ]
@@ -1264,7 +1475,7 @@
         },
         {
           "file": "packages/database/src/migrations/runner.ts",
-          "hash": "4911036022491855483",
+          "hash": "2630436786512999150",
           "deps": [
             "npm:pg"
           ]
@@ -1290,102 +1501,6 @@
         {
           "file": "packages/database/tsconfig.spec.json",
           "hash": "16975008922214983067"
-        }
-      ],
-      "appointment-domain": [
-        {
-          "file": "apps/appointment-domain/jest.config.ts",
-          "hash": "6862175007221174630"
-        },
-        {
-          "file": "apps/appointment-domain/package.json",
-          "hash": "8026610001445256824",
-          "deps": [
-            "npm:express",
-            "npm:@types/express",
-            "npm:cors",
-            "npm:helmet",
-            "npm:pg",
-            "npm:redis",
-            "npm:winston",
-            "npm:joi",
-            "npm:uuid",
-            "npm:@types/uuid"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/project.json",
-          "hash": "15780883581210763978"
-        },
-        {
-          "file": "apps/appointment-domain/src/integrations/islamic-calendar-api.client.ts",
-          "hash": "4233566994128862667",
-          "deps": [
-            "npm:axios"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/main.ts",
-          "hash": "3380455797625884318",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/__tests__/cultural-calendar.service.test.ts",
-          "hash": "12999965805733278422",
-          "deps": [
-            "npm:axios"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/__tests__/cultural-scheduling.service.test.ts",
-          "hash": "18392101560639106448"
-        },
-        {
-          "file": "apps/appointment-domain/src/services/advanced-appointment-management.service.ts",
-          "hash": "1082653776805899196",
-          "deps": [
-            "cache",
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/cultural-calendar.service.ts",
-          "hash": "16304072661415278899",
-          "deps": [
-            "npm:axios",
-            "npm:date-fns"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/cultural-scheduling.service.ts",
-          "hash": "11399184741196392963",
-          "deps": [
-            "npm:date-fns"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/medical-records.service.ts",
-          "hash": "2615827284775339523",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/src/services/provider-network.service.ts",
-          "hash": "5930086040226547818",
-          "deps": [
-            "shared-types"
-          ]
-        },
-        {
-          "file": "apps/appointment-domain/tsconfig.app.json",
-          "hash": "7863883729319332717"
-        },
-        {
-          "file": "apps/appointment-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
         }
       ],
       "payment-domain": [
@@ -1483,211 +1598,100 @@
           "hash": "17564891714597672557"
         }
       ],
-      "communication-domain": [
+      "appointment-domain": [
         {
-          "file": "apps/communication-domain/jest.config.ts",
-          "hash": "15948150442828496305"
+          "file": "apps/appointment-domain/jest.config.ts",
+          "hash": "6862175007221174630"
         },
         {
-          "file": "apps/communication-domain/package.json",
-          "hash": "13148218113591792934",
+          "file": "apps/appointment-domain/package.json",
+          "hash": "8026610001445256824",
           "deps": [
             "npm:express",
             "npm:@types/express",
             "npm:cors",
             "npm:helmet",
-            "npm:compression",
+            "npm:pg",
+            "npm:redis",
             "npm:winston",
             "npm:joi",
-            "npm:redis",
+            "npm:uuid",
+            "npm:@types/uuid"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/project.json",
+          "hash": "15780883581210763978"
+        },
+        {
+          "file": "apps/appointment-domain/src/integrations/islamic-calendar-api.client.ts",
+          "hash": "4233566994128862667",
+          "deps": [
             "npm:axios"
           ]
         },
         {
-          "file": "apps/communication-domain/project.json",
-          "hash": "3087557581331280272"
-        },
-        {
-          "file": "apps/communication-domain/src/controllers/sms.controller.ts",
-          "hash": "11991876857559812275",
+          "file": "apps/appointment-domain/src/main.ts",
+          "hash": "3380455797625884318",
           "deps": [
             "npm:express"
           ]
         },
         {
-          "file": "apps/communication-domain/src/controllers/ussd.controller.ts",
-          "hash": "9136740457323121731",
+          "file": "apps/appointment-domain/src/services/__tests__/cultural-calendar.service.test.ts",
+          "hash": "12999965805733278422",
           "deps": [
-            "npm:express",
+            "npm:axios"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/__tests__/cultural-scheduling.service.test.ts",
+          "hash": "18392101560639106448"
+        },
+        {
+          "file": "apps/appointment-domain/src/services/advanced-appointment-management.service.ts",
+          "hash": "1082653776805899196",
+          "deps": [
+            "cache",
             "shared-types"
           ]
         },
         {
-          "file": "apps/communication-domain/src/main.ts",
-          "hash": "1096757036944771578",
+          "file": "apps/appointment-domain/src/services/cultural-calendar.service.ts",
+          "hash": "16304072661415278899",
           "deps": [
-            "npm:express"
+            "npm:axios",
+            "npm:date-fns"
           ]
         },
         {
-          "file": "apps/communication-domain/src/services/mobile-money-integration.service.ts",
-          "hash": "7566780318781530357",
+          "file": "apps/appointment-domain/src/services/cultural-scheduling.service.ts",
+          "hash": "11399184741196392963",
+          "deps": [
+            "npm:date-fns"
+          ]
+        },
+        {
+          "file": "apps/appointment-domain/src/services/medical-records.service.ts",
+          "hash": "2615827284775339523",
           "deps": [
             "shared-types"
           ]
         },
         {
-          "file": "apps/communication-domain/src/services/sms-delivery.service.ts",
-          "hash": "3568042385665959646"
+          "file": "apps/appointment-domain/src/services/provider-network.service.ts",
+          "hash": "5930086040226547818",
+          "deps": [
+            "shared-types"
+          ]
         },
         {
-          "file": "apps/communication-domain/tsconfig.app.json",
+          "file": "apps/appointment-domain/tsconfig.app.json",
           "hash": "7863883729319332717"
         },
         {
-          "file": "apps/communication-domain/tsconfig.spec.json",
+          "file": "apps/appointment-domain/tsconfig.spec.json",
           "hash": "7699487533351179848"
-        }
-      ],
-      "audit-domain": [
-        {
-          "file": "apps/audit-domain/jest.config.ts",
-          "hash": "16763767064484207810"
-        },
-        {
-          "file": "apps/audit-domain/project.json",
-          "hash": "16269468018845164715"
-        },
-        {
-          "file": "apps/audit-domain/src/main.ts",
-          "hash": "2221494605739239584",
-          "deps": [
-            "npm:express"
-          ]
-        },
-        {
-          "file": "apps/audit-domain/tsconfig.app.json",
-          "hash": "10339966714680662100"
-        },
-        {
-          "file": "apps/audit-domain/tsconfig.spec.json",
-          "hash": "7699487533351179848"
-        }
-      ],
-      "monitoring": [
-        {
-          "file": "packages/monitoring/jest.config.ts",
-          "hash": "88830188239339451"
-        },
-        {
-          "file": "packages/monitoring/project.json",
-          "hash": "16875560328304052588"
-        },
-        {
-          "file": "packages/monitoring/src/index.ts",
-          "hash": "5979113401954870329"
-        },
-        {
-          "file": "packages/monitoring/src/metrics/niger-performance-metrics.ts",
-          "hash": "12555774847878426325"
-        },
-        {
-          "file": "packages/monitoring/tsconfig.lib.json",
-          "hash": "10934560466653841855"
-        },
-        {
-          "file": "packages/monitoring/tsconfig.spec.json",
-          "hash": "16975008922214983067"
-        }
-      ],
-      "shared-types": [
-        {
-          "file": "packages/shared-types/jest.config.ts",
-          "hash": "17875921439884634865"
-        },
-        {
-          "file": "packages/shared-types/package.json",
-          "hash": "17859529154621428311"
-        },
-        {
-          "file": "packages/shared-types/project.json",
-          "hash": "9515832759629739521"
-        },
-        {
-          "file": "packages/shared-types/src/constants/appointment-status.ts",
-          "hash": "5379471630161813265"
-        },
-        {
-          "file": "packages/shared-types/src/constants/languages.ts",
-          "hash": "15375430636942078799"
-        },
-        {
-          "file": "packages/shared-types/src/constants/niger-regions.ts",
-          "hash": "17988278800993910927"
-        },
-        {
-          "file": "packages/shared-types/src/constants/payment-providers.ts",
-          "hash": "17267968601920545817"
-        },
-        {
-          "file": "packages/shared-types/src/index.ts",
-          "hash": "4706725890703248120"
-        },
-        {
-          "file": "packages/shared-types/src/types/appointment.types.ts",
-          "hash": "15743689789126737845"
-        },
-        {
-          "file": "packages/shared-types/src/types/audit.types.ts",
-          "hash": "3143449909003691692"
-        },
-        {
-          "file": "packages/shared-types/src/types/clinic.types.ts",
-          "hash": "15310028002940899674"
-        },
-        {
-          "file": "packages/shared-types/src/types/cultural-calendar.types.ts",
-          "hash": "7335213079209956164"
-        },
-        {
-          "file": "packages/shared-types/src/types/localization.types.ts",
-          "hash": "4574456859703639114"
-        },
-        {
-          "file": "packages/shared-types/src/types/medical-records.types.ts",
-          "hash": "6248646812011365093"
-        },
-        {
-          "file": "packages/shared-types/src/types/patient.types.ts",
-          "hash": "12720911878906038504"
-        },
-        {
-          "file": "packages/shared-types/src/types/payment.types.ts",
-          "hash": "10201882403858762634"
-        },
-        {
-          "file": "packages/shared-types/src/types/provider-network.types.ts",
-          "hash": "2660086710832190971"
-        },
-        {
-          "file": "packages/shared-types/src/types/sms.types.ts",
-          "hash": "5378497788175395600"
-        },
-        {
-          "file": "packages/shared-types/src/types/ussd.types.ts",
-          "hash": "6085232309777136500"
-        },
-        {
-          "file": "packages/shared-types/src/utils/api-resilience.ts",
-          "hash": "15818828205350400729"
-        },
-        {
-          "file": "packages/shared-types/tsconfig.lib.json",
-          "hash": "18259697920845391431"
-        },
-        {
-          "file": "packages/shared-types/tsconfig.spec.json",
-          "hash": "8749380135164726058"
         }
       ]
     }
