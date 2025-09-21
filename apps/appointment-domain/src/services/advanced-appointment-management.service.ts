@@ -26,8 +26,10 @@
 import { EventEmitter } from 'events';
 import { redisCache } from '@sahacare/cache';
 import { CulturalSchedulingService } from './cultural-scheduling.service';
+import { SMSNotificationService } from '../../communication-domain/src/services/sms-notification.service';
 import { 
   AppointmentDetails,
+  PatientProfile,
   HealthcareProvider,
   AppointmentStatus
 } from '@sahacare/shared-types';

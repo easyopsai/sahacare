@@ -119,16 +119,43 @@ export enum USSDMenuState {
   
   /** Payment method selection */
   PAYMENT_SELECTION = 'payment_selection',
-  
+
+  /** Deposit amount selection for mobile money */
+  DEPOSIT_AMOUNT_SELECTION = 'deposit_amount_selection',
+
+  /** Payment processing and confirmation */
+  PAYMENT_PROCESSING = 'payment_processing',
+
   /** Existing appointments management */
   MANAGE_APPOINTMENTS = 'manage_appointments',
-  
+
+  /** View list of patient's appointments */
+  APPOINTMENT_LIST = 'appointment_list',
+
+  /** Select appointment for modification */
+  APPOINTMENT_SELECTION = 'appointment_selection',
+
+  /** Choose modification action (reschedule/cancel/view) */
+  APPOINTMENT_ACTION = 'appointment_action',
+
+  /** Reschedule appointment - date selection */
+  RESCHEDULE_DATE = 'reschedule_date',
+
+  /** Reschedule appointment - time selection */
+  RESCHEDULE_TIME = 'reschedule_time',
+
+  /** Confirm appointment reschedule */
+  RESCHEDULE_CONFIRMATION = 'reschedule_confirmation',
+
+  /** Confirm appointment cancellation */
+  CANCEL_CONFIRMATION = 'cancel_confirmation',
+
   /** Patient profile management */
   PROFILE_MANAGEMENT = 'profile_management',
-  
+
   /** Help and support menu */
   HELP_SUPPORT = 'help_support',
-  
+
   /** Session termination confirmation */
   SESSION_END = 'session_end'
 }
@@ -201,6 +228,30 @@ export interface USSDSessionData {
   
   /** Items per page for list displays */
   itemsPerPage?: number;
+  
+  /** Selected mobile money payment provider */
+  selectedPaymentProvider?: 'airtel' | 'moov';
+
+  /** Selected deposit amount for mobile money pre-authorization */
+  selectedDepositAmount?: number;
+
+  /** Selected deposit percentage (25%, 50%, 100%) */
+  selectedDepositPercentage?: number;
+
+  /** Payment transaction ID from mobile money provider */
+  paymentTransactionId?: string;
+
+  /** Selected appointment for modification */
+  selectedAppointment?: any;
+
+  /** Reschedule data */
+  rescheduleData?: {
+    selectedDate?: string;
+    selectedTime?: string;
+  };
+
+  /** Authenticated patient information */
+  authenticatedPatient?: any;
 }
 
 /**
@@ -230,6 +281,9 @@ export interface PatientRegistrationData {
  * Appointment confirmation details.
  */
 export interface AppointmentDetails {
+  /** Appointment unique identifier */
+  id?: string;
+
   /** Patient identifier */
   patientId: string;
   
@@ -349,8 +403,8 @@ export enum USSDMenuAction {
  * character optimization for 2G network constraints.
  */
 export interface USSDResponse {
-  /** Session identifier */
-  sessionId: string;
+  /** Session identifier (optional for ended sessions) */
+  sessionId?: string;
   
   /** Response message text */
   message: string;

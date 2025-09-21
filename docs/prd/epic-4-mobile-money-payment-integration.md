@@ -2,7 +2,7 @@
 
 **Expanded Goal:** Integrate Airtel Money and Moov Money pre-authorization holds with transparent refund processing and cultural calendar-aware SMS delivery optimization. Transform SahaCare from a scheduling platform into a comprehensive payment-enabled healthcare solution, reducing no-show rates through dignity-preserving deposit systems while maintaining transparent, trustworthy financial interactions that feel familiar to Niger's established mobile money users.
 
-### Story 4.1: Mobile Money API Integration and Pre-Authorization
+## Story 4.1: Mobile Money API Integration and Pre-Authorization
 As a **patient**,
 I want **to secure my appointment with a mobile money deposit that feels familiar and trustworthy**,
 so that **I can confirm my healthcare commitment while knowing my money is protected with transparent refund policies**.
@@ -16,7 +16,7 @@ so that **I can confirm my healthcare commitment while knowing my money is prote
 6. Failed pre-authorization gracefully allows appointment booking without deposit (flagged for clinic awareness)
 7. All payment attempts logged with transaction IDs for audit trail and customer service support
 
-### Story 4.2: Transparent Refund Processing and Customer Protection
+## Story 4.2: Transparent Refund Processing and Customer Protection
 As a **patient**,
 I want **automatic refunds when clinics cancel appointments and clear refund timelines**,
 so that **I trust the payment system and understand exactly when and how I'll receive my money back**.
@@ -30,7 +30,7 @@ so that **I trust the payment system and understand exactly when and how I'll re
 6. Refund failure handling with alternative payment methods (bank transfer, cash pickup at clinic)
 7. Complete refund audit trail with reason codes and staff authorization for regulatory compliance
 
-### Story 4.3: Cultural Calendar and SMS Delivery Optimization
+## Story 4.3: Cultural Calendar and SMS Delivery Optimization
 As a **patient**,
 I want **payment confirmations and reminders that respect cultural timing and deliver reliably**,
 so that **I receive important financial information at appropriate times without missing critical updates due to network issues**.
@@ -44,7 +44,7 @@ so that **I receive important financial information at appropriate times without
 6. Customizable SMS scheduling: patients can set preferred communication times (morning, afternoon, evening)
 7. Emergency payment notifications (refund delays, system issues) override timing restrictions with immediate delivery
 
-### Story 4.4: Clinic Payment Dashboard and Financial Reconciliation
+## Story 4.4: Clinic Payment Dashboard and Financial Reconciliation
 As a **clinic administrator**,
 I want **clear visibility into payment statuses and automated financial reconciliation**,
 so that **I can track appointment deposits, manage refunds, and reconcile daily revenue efficiently**.
@@ -58,7 +58,7 @@ so that **I can track appointment deposits, manage refunds, and reconcile daily 
 6. Revenue reporting with appointment fee breakdown, deposit collection rates, and refund impact analysis
 7. Integration with clinic accounting systems via CSV export and API endpoints for financial software
 
-### Story 4.5: Payment System Resilience and Fraud Prevention
+## Story 4.5: Payment System Resilience and Fraud Prevention
 As a **system administrator**,
 I want **robust payment system resilience with fraud prevention and security monitoring**,
 so that **patient financial data is protected and payment processing remains reliable during network or system failures**.
@@ -72,7 +72,7 @@ so that **patient financial data is protected and payment processing remains rel
 6. Geographic payment analysis to detect unusual transaction patterns and potential account compromise
 7. Payment system circuit breaker pattern: Graceful degradation to appointment-only mode during widespread payment service failures
 
-### Payment Security and Compliance Framework
+## Payment Security and Compliance Framework
 
 **PCI DSS Compliance Architecture:**
 - **Card Data Scope:** None (mobile money only, no card processing)
@@ -99,7 +99,7 @@ Real-Time Monitoring:
     low_risk: "Established patient + normal patterns = immediate processing"
 ```
 
-### Mobile Money Partnership and Integration Strategy
+## Mobile Money Partnership and Integration Strategy
 
 **Partnership Development Timeline:**
 - **Airtel Money Integration:** 6-10 weeks (legal framework, technical integration, certification)
@@ -120,7 +120,7 @@ Payment State Machine:
   audit_trail: "All state transitions captured with timestamps"
 ```
 
-### Cultural Payment Integration
+## Cultural Payment Integration
 
 **Niger Mobile Money Cultural Analysis:**
 ```yaml
@@ -142,7 +142,7 @@ Cultural Messaging Framework:
     confirmation: "Confirmation sécurisée" (secure confirmation)
 ```
 
-### Revenue Model and Business Architecture
+## Revenue Model and Business Architecture
 
 **Transaction-Based Revenue Model:**
 ```yaml
@@ -161,7 +161,7 @@ Revenue Projections:
   break_even: "Month 18 with sustained 5-clinic operation"
 ```
 
-### Complete Patient Payment Journey
+## Complete Patient Payment Journey
 
 **Pre-Appointment Payment Flow:**
 ```
@@ -186,7 +186,7 @@ SMS Confirmation (Hausa):
 - **Patient Cancellation <24hrs:** 50% refund with clear policy explanation
 - **Emergency Override:** Manual full refund with manager approval and reason codes
 
-### Regulatory Compliance Requirements
+## Regulatory Compliance Requirements
 
 **Central Bank of Niger (BCN) Framework:**
 - **Payment Service Provider License:** 8-16 weeks, 25 million CFA capital requirement
@@ -199,7 +199,7 @@ SMS Confirmation (Hausa):
 - **Islamic Finance Compliance:** Pre-authorization holds align with Sharia principles
 - **Regional Reporting:** Standardized format for West African Monetary Union
 
-### Risk Assessment and Mitigation
+## Risk Assessment and Mitigation
 
 **Critical Payment Integration Risks:**
 | Risk | Impact | Mitigation |
@@ -214,4 +214,3 @@ SMS Confirmation (Hausa):
 - **Provider Downtime:** Multi-provider failover ensures appointment booking continues
 - **Fraud Detection:** Real-time monitoring with manual review process for disputed transactions
 - **Regulatory Changes:** Legal monitoring and compliance adaptation strategies
-

@@ -81,20 +81,18 @@ export class HealthCheckController {
   private startTime: Date;
   private requestCount: number = 0;
   private lastMinuteRequests: number = 0;
-  private lastMinuteReset: Date;
 
   /**
    * Creates health check controller instance.
    */
   constructor() {
     this.startTime = new Date();
-    this.lastMinuteReset = new Date();
     
     // Reset request counter every minute
     setInterval(() => {
       this.lastMinuteRequests = this.requestCount;
       this.requestCount = 0;
-      this.lastMinuteReset = new Date();
+      // Reset timestamp for tracking
     }, 60000);
   }
 
@@ -107,7 +105,7 @@ export class HealthCheckController {
    * @param req - Express request
    * @param res - Express response with health status
    */
-  async healthCheck(req: Request, res: Response): Promise<void> {
+  async healthCheck(_req: Request, res: Response): Promise<void> {
     const startTime = Date.now();
     this.requestCount++;
     
@@ -147,11 +145,11 @@ export class HealthCheckController {
       
       res.status(statusCode).json(result);
       
-    } catch (error) {
+    } catch (error: unknown) {
       res.status(503).json({
         service: 'SahaCare USSD Gateway',
         status: 'unhealthy',
-        error: error.message,
+        error: (error as Error).message,
         timestamp: new Date().toISOString(),
         responseTime: Date.now() - startTime
       });
@@ -167,7 +165,7 @@ export class HealthCheckController {
    * @param req - Express request
    * @param res - Express response with readiness status
    */
-  async readinessCheck(req: Request, res: Response): Promise<void> {
+  async readinessCheck(_req: Request, res: Response): Promise<void> {
     try {
       // Check critical dependencies for readiness
       const databaseReady = await this.isDatabaseReady();
@@ -188,10 +186,10 @@ export class HealthCheckController {
       
       res.status(ready ? 200 : 503).json(result);
       
-    } catch (error) {
+    } catch (error: unknown) {
       res.status(503).json({
         ready: false,
-        error: error.message,
+        error: (error as Error).message,
         timestamp: new Date().toISOString()
       });
     }
@@ -206,7 +204,7 @@ export class HealthCheckController {
    * @param req - Express request
    * @param res - Express response with liveness status
    */
-  async livenessCheck(req: Request, res: Response): Promise<void> {
+  async livenessCheck(_req: Request, res: Response): Promise<void> {
     try {
       // Simple liveness check - process is running and responsive
       const memoryUsage = process.memoryUsage();
@@ -228,10 +226,10 @@ export class HealthCheckController {
       
       res.status(alive ? 200 : 503).json(result);
       
-    } catch (error) {
+    } catch (error: unknown) {
       res.status(503).json({
         alive: false,
-        error: error.message,
+        error: (error as Error).message,
         timestamp: new Date().toISOString()
       });
     }
@@ -258,12 +256,12 @@ export class HealthCheckController {
         }
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         lastChecked: new Date().toISOString(),
-        error: error.message
+        error: (error as Error).message
       };
     }
   }
@@ -294,12 +292,12 @@ export class HealthCheckController {
         }
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         lastChecked: new Date().toISOString(),
-        error: error.message
+        error: (error as Error).message
       };
     }
   }
@@ -328,12 +326,12 @@ export class HealthCheckController {
         }
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         lastChecked: new Date().toISOString(),
-        error: error.message
+        error: (error as Error).message
       };
     }
   }
@@ -375,12 +373,12 @@ export class HealthCheckController {
         }
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         lastChecked: new Date().toISOString(),
-        error: error.message
+        error: (error as Error).message
       };
     }
   }
@@ -423,12 +421,12 @@ export class HealthCheckController {
         }
       };
       
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         lastChecked: new Date().toISOString(),
-        error: error.message
+        error: (error as Error).message
       };
     }
   }

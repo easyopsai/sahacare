@@ -15,7 +15,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
+      "executor": "@nx/eslint:eslint",
       "options": {
         "lintFilePatterns": ["packages/shared-types/**/*.ts"]
       }
@@ -24,7 +24,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "packages/shared-types/jest.config.ts",
+        "jestConfig": "packages/shared-types/jest.config.js",
         "passWithNoTests": true
       }
     },

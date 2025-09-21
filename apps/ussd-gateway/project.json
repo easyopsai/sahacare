@@ -42,7 +42,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
+      "executor": "@nx/eslint:eslint",
       "options": {
         "lintFilePatterns": ["apps/ussd-gateway/**/*.ts"]
       }

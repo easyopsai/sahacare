@@ -396,7 +396,6 @@ export const USSD_TRANSLATIONS = {
       targetLength: 35
     }
   } as USSDTranslationKey,
-
   systemError: {
     french: 'Erreur système. Réessayez.',
     hausa: 'Matsala ta faru. Ka sake gwadawa.',
@@ -405,11 +404,30 @@ export const USSD_TRANSLATIONS = {
     }
   } as USSDTranslationKey,
 
+  rateLimitExceeded: {
+    french: 'Trop de demandes. Veuillez réessayer bientôt.',
+    hausa: 'Yawan buƙatu. Don Allah sake gwadawa nan gaba kaɗan.',
+    optimization: {
+      targetLength: 60,
+      shortVersion: {
+        french: 'Trop de demandes. Réessayez.',
+        hausa: 'Yawan buƙatu. Ka sake gwadawa.'
+      }
+    }
+  } as USSDTranslationKey,
   sessionTimeout: {
     french: 'Session expirée. Redémarrez.',
     hausa: 'Lokaci ya ƙare. Ka sake farawa.',
     optimization: {
       targetLength: 35
+    }
+  } as USSDTranslationKey,
+
+  networkError: {
+    french: 'Erreur réseau. Veuillez réessayer.',
+    hausa: 'Matsalar hanyar sadarwa. Ka sake gwadawa.',
+    optimization: {
+      targetLength: 40
     }
   } as USSDTranslationKey,
 

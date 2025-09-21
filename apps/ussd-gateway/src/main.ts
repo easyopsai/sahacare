@@ -27,6 +27,7 @@ import { ussdValidationMiddleware } from './middleware/ussd-validation.middlewar
 import { nigerNetworkOptimizationMiddleware } from './middleware/niger-network-optimization.middleware';
 import { redisCache } from '@sahacare/cache';
 import { db } from '@sahacare/database';
+import { localizationService, type SupportedLanguage } from '@sahacare/localization';
 
 /**
  * USSD Gateway Application for Niger healthcare appointment booking.
@@ -35,6 +36,24 @@ import { db } from '@sahacare/database';
  * session management, and healthcare-compliant appointment booking
  * workflows optimized for Niger's 2G network infrastructure.
  */
+
+
+type USSDErrorTranslationKey = Extract<Parameters<typeof localizationService.translateUSSD>[0], 'systemError' | 'sessionTimeout' | 'invalidSelection' | 'networkError' | 'rateLimitExceeded'>;
+
+const translateUSSDError = (
+  key: USSDErrorTranslationKey,
+  language: SupportedLanguage,
+  useShortVersion = false
+): string => localizationService.translateUSSD(key, language, useShortVersion);
+
+const RATE_LIMIT_MESSAGES = {
+  french: translateUSSDError('rateLimitExceeded', 'french'),
+  hausa: translateUSSDError('rateLimitExceeded', 'hausa')
+} as const;
+
+const normalizeSupportedLanguage = (language?: unknown): SupportedLanguage =>
+  language === 'french' ? 'french' : 'hausa';
+
 class USSDGatewayApp {
   private app: express.Application;
   private server: any;
@@ -85,8 +104,8 @@ class USSDGatewayApp {
       windowMs: 1000, // 1 second window
       max: 5, // Max 5 requests per second per IP
       message: {
-        error: 'Trop de demandes. Veuillez réessayer dans un moment.',
-        error_hausa: 'Yawan buƙatu. Don Allah sake gwadawa nan gaba.'
+        error: RATE_LIMIT_MESSAGES.french,
+        error_hausa: RATE_LIMIT_MESSAGES.hausa
       },
       standardHeaders: true,
       legacyHeaders: false,
@@ -255,7 +274,8 @@ class USSDGatewayApp {
       
       // For USSD requests, return appropriate error response
       if (req.path.startsWith('/ussd')) {
-        const errorResponse = this.createUSSDErrorResponse(err, req.body?.language || 'hausa');
+        const language = normalizeSupportedLanguage(req.body?.language);
+        const errorResponse = this.createUSSDErrorResponse(err, language);
         return res.status(200).json(errorResponse); // USSD always returns 200
       }
       
@@ -370,40 +390,28 @@ class USSDGatewayApp {
    * 
    * @private
    */
-  private createUSSDErrorResponse(error: any, language: 'hausa' | 'french') {
-    const messages = {
-      hausa: {
-        systemError: 'Aikin ya yi kuskure. Don Allah sake gwadawa.',
-        sessionExpired: 'Lokacin ya ƙare. Don Allah sake farawa.',
-        invalidInput: 'Shigarwar ba daidai ba ce. Don Allah sake gwadawa.',
-        networkError: 'Matsalar hanyar sadarwa. Don Allah sake gwadawa.'
-      },
-      french: {
-        systemError: 'Erreur système. Veuillez réessayer.',
-        sessionExpired: 'Session expirée. Veuillez recommencer.',
-        invalidInput: 'Entrée invalide. Veuillez réessayer.',
-        networkError: 'Erreur réseau. Veuillez réessayer.'
-      }
-    };
-    
-    let message = messages[language].systemError;
-    
-    if (error.message?.includes('session')) {
-      message = messages[language].sessionExpired;
-    } else if (error.message?.includes('validation')) {
-      message = messages[language].invalidInput;
-    } else if (error.message?.includes('network') || error.message?.includes('timeout')) {
-      message = messages[language].networkError;
+  private createUSSDErrorResponse(error: any, language: SupportedLanguage) {
+    const safeLanguage = normalizeSupportedLanguage(language);
+    const normalizedMessage = String(error?.message ?? '').toLowerCase();
+
+    let translationKey: USSDErrorTranslationKey = 'systemError';
+
+    if (normalizedMessage.includes('session')) {
+      translationKey = 'sessionTimeout';
+    } else if (normalizedMessage.includes('validation') || normalizedMessage.includes('invalid')) {
+      translationKey = 'invalidSelection';
+    } else if (normalizedMessage.includes('network') || normalizedMessage.includes('timeout')) {
+      translationKey = 'networkError';
     }
-    
+
     return {
-      response: message,
+      response: translateUSSDError(translationKey, safeLanguage),
       action: 'end',
       sessionId: null
     };
   }
-}
 
+}
 // Create and start the application
 const app = new USSDGatewayApp();
 

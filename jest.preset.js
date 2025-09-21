@@ -15,7 +15,7 @@ module.exports = {
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
   coverageReporters: ['html'],
-  moduleNameMapper: {
+  moduleNameMapping: {
     '^@sahacare/shared-types$': `${workspaceRoot}/packages/shared-types/src`,
     '^@sahacare/database$': `${workspaceRoot}/packages/database/src`,
     '^@sahacare/localization$': `${workspaceRoot}/packages/localization/src`,

@@ -282,12 +282,22 @@ export class MigrationRunner {
         ? executedMigrations[executedMigrations.length - 1]
         : undefined;
       
-      return {
+      const result: {
+        currentVersion: string;
+        executedMigrations: number;
+        pendingMigrations: number;
+        lastMigration?: { id: string; executedAt: Date };
+      } = {
         currentVersion: await this.getCurrentSchemaVersion(client),
         executedMigrations: executedMigrations.length,
         pendingMigrations: availableMigrations.length - executedMigrations.length,
-        lastMigration
       };
+
+      if (lastMigration) {
+        result.lastMigration = { id: lastMigration.id, executedAt: lastMigration.executedAt };
+      }
+
+      return result;
       
     } finally {
       client.release();
@@ -376,7 +386,7 @@ export class MigrationRunner {
     // const complianceMatch = content.match(/-- COMPLIANCE: (.+)$/m);
     const nigerContextMatch = content.match(/-- NIGER_CONTEXT: (.+)$/m);
     
-    return {
+    const migration: Migration = {
       id,
       name,
       up,
@@ -386,13 +396,18 @@ export class MigrationRunner {
         affectsAuditTables: content.includes('-- AFFECTS_AUDIT_TABLES: true'),
         requiresBackup: content.includes('-- REQUIRES_BACKUP: true'),
         criticalityLevel: this.extractCriticalityLevel(content)
-      },
-      nigerContext: nigerContextMatch ? {
+      }
+    };
+
+    if (nigerContextMatch) {
+      migration.nigerContext = {
         affectsBilingualData: content.includes('-- AFFECTS_BILINGUAL_DATA: true'),
         affectsCulturalCalendar: content.includes('-- AFFECTS_CULTURAL_CALENDAR: true'),
         affectsMobileMoneyTables: content.includes('-- AFFECTS_MOBILE_MONEY_TABLES: true')
-      } : undefined
-    };
+      };
+    }
+
+    return migration;
   }
 
   /**
@@ -543,7 +558,7 @@ export class MigrationRunner {
    * @private
    */
   private async logMigrationEvent(
-    client: PoolClient, 
+    _client: PoolClient, 
     eventType: string, 
     data: any
   ): Promise<void> {
@@ -556,7 +571,7 @@ export class MigrationRunner {
         environment: process.env.NODE_ENV || 'development'
       });
     } catch (error) {
-      console.warn('Failed to log migration event:', error.message);
+      console.warn('Failed to log migration event:', error instanceof Error ? error.message : String(error));
     }
   }
 }
@@ -604,7 +619,7 @@ export async function runMigrationsCLI() {
     }
     
   } catch (error) {
-    console.error('Migration error:', error.message);
+    console.error('Migration error:', error instanceof Error ? error.message : String(error));
     process.exit(1);
     
   } finally {

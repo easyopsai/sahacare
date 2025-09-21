@@ -101,6 +101,8 @@ export class DatabaseManager {
   private config: DatabaseConfig;
   private isConnected = false;
   private connectionAttempts = 0;
+  // TODO: Implement audit logger interface
+  // private auditLogger: any;
 
   /**
    * Initializes database manager with Niger healthcare configuration.

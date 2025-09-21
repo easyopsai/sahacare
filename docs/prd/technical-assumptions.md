@@ -1,23 +1,23 @@
 # Technical Assumptions
 
-### Repository Structure: Monorepo
+## Repository Structure: Monorepo
 **Rationale:** Based on your brief's architecture requirements, a monorepo approach with separate packages (ussd-gateway, clinic-dashboard, payment-integration, sms-service) enables shared libraries for language localization and appointment logic while maintaining deployment consistency across clinic installations.
 
-### Service Architecture
+## Service Architecture
 **Architecture Decision:** SlotSnapshot-based microservices within monorepo structure
 - **SlotSnapshot Service:** Precomputed appointment availability with versioned Redis caching for sub-2-second USSD response times
 - **Payment Orchestration Service:** Abstraction layer over Airtel Money/Moov Money APIs with pre-authorization hold logic and automatic refund workflows
 - **USSD Gateway Service:** Custom integration with Niger telecom USSD infrastructure, performance-first design with circuit breakers and graceful SMS fallback
 - **Localization Service:** Centralized Hausa/French translation management with context-aware medical terminology
 
-### Testing Requirements
+## Testing Requirements
 **Testing Strategy:** Unit + Integration with Niger-specific performance testing
 - **Unit Testing:** Core business logic (appointment scheduling, payment processing, language handling)
 - **Integration Testing:** Mobile money API integrations, SMS delivery, USSD session simulation
 - **Performance Testing:** Real-world USSD latency testing with SIM-farm probes across Niger network conditions
 - **Manual Testing Convenience:** Emergency backup systems, paper workflow integration, offline-to-online synchronization
 
-### Integration Timeline and Partnership Requirements
+## Integration Timeline and Partnership Requirements
 
 **Mobile Money Partnership Timelines:**
 | Provider | Integration Steps | Estimated Timeline | Key Requirements |
@@ -36,7 +36,7 @@
 - USSD shortcode availability limited - may require alternative shortcodes (*88#, *77#)
 - Ramadan/cultural periods create approval delays of 2-4 additional weeks
 
-### Performance Benchmarking Strategy
+## Performance Benchmarking Strategy
 
 **USSD Performance Testing Framework:**
 - **Real-World Test Conditions:** Peak hours (7-9 AM, 5-7 PM), network load during Ramadan evenings, geographic coverage from urban Niamey to peripheral neighborhoods
@@ -49,7 +49,7 @@
 - **Cultural Calendar Awareness:** Ramadan evening delivery success rates and timing optimization
 - **Test Infrastructure:** SIM farm with 50+ SIMs across Airtel/Moov networks, geographic distribution across 10+ Niamey neighborhoods
 
-### Security and Compliance Framework
+## Security and Compliance Framework
 
 **Niger-Specific Compliance Requirements:**
 - **Data Protection (Niger Data Protection Act):** Patient data residency within Niger borders, explicit opt-in for SMS communications, 7-year medical data retention limit
@@ -61,7 +61,7 @@
 - **Diaspora Payment Features:** Special authorization required for USD/EUR to XOF conversion
 - **Data Residency:** Health data must remain in Niger while payment routing may involve regional infrastructure
 
-### Development Environment Requirements
+## Development Environment Requirements
 
 **Niger-Specific Development Setup:**
 - **USSD Simulator:** Custom Niger telecom protocol simulation for local development
@@ -75,7 +75,7 @@
 - **Mock Services:** Mobile money and SMS gateway simulation with failure scenario testing
 - **Language Validation:** Hausa character encoding (ƙ, ɓ, ɗ) and medical terminology testing
 
-### Cultural Technology Adaptation
+## Cultural Technology Adaptation
 
 **Niger Technology Adoption Patterns:**
 - **Mobile Money Trust:** Users prefer services with physical agent networks (Airtel Money: 2,000+ agents, Moov: 1,200+ agents)
@@ -95,7 +95,7 @@
 - **Device Distribution:** 70% feature phones, 25% basic smartphones, 5% mid-range smartphones
 - **Digital Literacy:** High mobile money competency but limited web browsing experience
 
-### Additional Technical Assumptions and Requests
+## Additional Technical Assumptions and Requests
 
 **Frontend Technology Stack:**
 - **Clinic Dashboard:** React.js with large button UI components, optimized for 1024x768+ displays with progressive enhancement
@@ -113,4 +113,3 @@
 - **Deployment:** Infrastructure-as-code approach ensuring consistent deployment across clinic installations
 - **Backup Systems:** Local database replication at clinic level for emergency offline operation during power outages
 - **Cultural Integration:** SMS delivery timing adjustments for Ramadan and cultural periods with automatic network congestion detection
-

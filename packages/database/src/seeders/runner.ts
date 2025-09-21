@@ -183,6 +183,8 @@ export class SeedRunner {
    * 
    * @private
    */
+  // TODO(bmad-backlog): Introduce topological ordering so SeederConfig.dependencies are enforced
+  // instead of manual array sequencing.
   private getSeedersForEnvironment(): SeederConfig[] {
     const baseSeeders: SeederConfig[] = [
       {

@@ -4,6 +4,7 @@
  */
 
 import { AppointmentStatus, HealthcareServiceType } from './appointment.types';
+// import { Patient } from './patient.types'; // TODO: Remove unused import
 
 // Provider Network Core Types
 export interface HealthcareProvider {

@@ -50,7 +50,8 @@
               "main": "apps/communication-domain/src/main.ts",
               "tsConfig": "apps/communication-domain/tsconfig.app.json",
               "assets": [
-                "apps/communication-domain/src/assets"
+                "apps/communication-domain/src/assets",
+                "apps/communication-domain/src/bootstrap.js"
               ]
             },
             "configurations": {},
@@ -67,7 +68,7 @@
           "serve": {
             "executor": "nx:run-commands",
             "options": {
-              "command": "node dist/apps/communication-domain/main.js",
+              "command": "node dist/apps/communication-domain/src/bootstrap.js",
               "cwd": ""
             },
             "dependsOn": [
@@ -77,7 +78,7 @@
             "parallelism": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "apps/communication-domain/**/*.ts"
@@ -213,7 +214,7 @@
             "parallelism": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "apps/appointment-domain/**/*.ts"
@@ -274,12 +275,42 @@
       "type": "app",
       "data": {
         "root": "apps/clinic-interface",
-        "projectType": "application",
         "metadata": {
           "targetGroups": {},
           "description": "SahaCare clinic dashboard PWA for Niger healthcare platform"
         },
         "targets": {
+          "typecheck": {
+            "executor": "nx:run-commands",
+            "options": {
+              "command": "tsc --project apps/clinic-interface/tsconfig.app.json --noEmit"
+            },
+            "configurations": {},
+            "parallelism": true,
+            "inputs": [
+              "default",
+              "^production"
+            ],
+            "cache": true
+          },
+          "test": {
+            "executor": "@nx/vite:test",
+            "outputs": [
+              "{workspaceRoot}/coverage/{projectRoot}"
+            ],
+            "options": {
+              "passWithNoTests": true,
+              "reportsDirectory": "../../coverage/apps/clinic-interface"
+            },
+            "configurations": {},
+            "parallelism": true,
+            "inputs": [
+              "default",
+              "^production",
+              "{workspaceRoot}/jest.preset.js"
+            ],
+            "cache": true
+          },
           "build": {
             "executor": "@nx/vite:build",
             "outputs": [
@@ -337,37 +368,6 @@
             "configurations": {},
             "parallelism": true
           },
-          "typecheck": {
-            "executor": "nx:run-commands",
-            "options": {
-              "command": "tsc --project apps/clinic-interface/tsconfig.app.json --noEmit"
-            },
-            "configurations": {},
-            "parallelism": true,
-            "inputs": [
-              "default",
-              "^production"
-            ],
-            "cache": true
-          },
-          "test": {
-            "executor": "@nx/vite:test",
-            "outputs": [
-              "{workspaceRoot}/coverage/{projectRoot}"
-            ],
-            "options": {
-              "passWithNoTests": true,
-              "reportsDirectory": "../../coverage/apps/clinic-interface"
-            },
-            "configurations": {},
-            "parallelism": true,
-            "inputs": [
-              "default",
-              "^production",
-              "{workspaceRoot}/jest.preset.js"
-            ],
-            "cache": true
-          },
           "nx-release-publish": {
             "executor": "@nx/js:release-publish",
             "dependsOn": [
@@ -393,6 +393,7 @@
             "cache": true
           }
         },
+        "projectType": "application",
         "sourceRoot": "apps/clinic-interface/src",
         "name": "clinic-interface",
         "tags": [
@@ -425,7 +426,7 @@
               "{workspaceRoot}/coverage/{projectRoot}"
             ],
             "options": {
-              "jestConfig": "packages/localization/jest.config.ts",
+              "jestConfig": "packages/localization/jest.config.js",
               "passWithNoTests": true
             },
             "configurations": {},
@@ -462,7 +463,7 @@
             "cache": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "packages/localization/**/*.ts"
@@ -513,7 +514,7 @@
               "{workspaceRoot}/coverage/{projectRoot}"
             ],
             "options": {
-              "jestConfig": "packages/shared-types/jest.config.ts",
+              "jestConfig": "packages/shared-types/jest.config.js",
               "passWithNoTests": true
             },
             "configurations": {},
@@ -559,7 +560,7 @@
             "cache": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "packages/shared-types/**/*.ts"
@@ -624,7 +625,7 @@
               "{workspaceRoot}/coverage/{projectRoot}"
             ],
             "options": {
-              "jestConfig": "packages/monitoring/jest.config.ts",
+              "jestConfig": "packages/monitoring/jest.config.js",
               "passWithNoTests": true
             },
             "configurations": {},
@@ -661,7 +662,7 @@
             "cache": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "packages/monitoring/**/*.ts"
@@ -839,7 +840,7 @@
             "parallelism": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "apps/payment-domain/**/*.ts"
@@ -973,7 +974,7 @@
             "parallelism": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "apps/audit-domain/**/*.ts"
@@ -1029,7 +1030,7 @@
               "{workspaceRoot}/coverage/{projectRoot}"
             ],
             "options": {
-              "jestConfig": "packages/database/jest.config.ts",
+              "jestConfig": "packages/database/jest.config.js",
               "passWithNoTests": true
             },
             "configurations": {},
@@ -1099,7 +1100,7 @@
             "cache": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "packages/database/**/*.ts"
@@ -1259,7 +1260,7 @@
             "parallelism": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "apps/ussd-gateway/**/*.ts"
@@ -1334,7 +1335,7 @@
               "{workspaceRoot}/coverage/{projectRoot}"
             ],
             "options": {
-              "jestConfig": "packages/cache/jest.config.ts",
+              "jestConfig": "packages/cache/jest.config.js",
               "passWithNoTests": true
             },
             "configurations": {},
@@ -1380,7 +1381,7 @@
             "cache": true
           },
           "lint": {
-            "executor": "@nx/eslint:lint",
+            "executor": "@nx/eslint:eslint",
             "options": {
               "lintFilePatterns": [
                 "packages/cache/**/*.ts"
@@ -4035,6 +4036,15 @@
         "hash": "sha512-9zESzOO5aDByvhIAsOy9TbpZ0Ur2AJbUI7UT73kcUTS2mxAMHOBaa1st/jAymNoCtvrit99kkzT1FZuXVcgfIQ=="
       }
     },
+    "npm:@noble/hashes": {
+      "type": "npm",
+      "name": "npm:@noble/hashes",
+      "data": {
+        "version": "1.8.0",
+        "packageName": "@noble/hashes",
+        "hash": "sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A=="
+      }
+    },
     "npm:@nodelib/fs.scandir": {
       "type": "npm",
       "name": "npm:@nodelib/fs.scandir",
@@ -4357,6 +4367,15 @@
         "version": "19.8.14",
         "packageName": "@nx/workspace",
         "hash": "sha512-Yb3d5WVjCyLill8MycKU+P/kbTyatKKqoUCu5zWokkysABiMWRLlrCYNzqwjTjeIIGj9MMGRHAQEemkBdL4tdg=="
+      }
+    },
+    "npm:@paralleldrive/cuid2": {
+      "type": "npm",
+      "name": "npm:@paralleldrive/cuid2",
+      "data": {
+        "version": "2.2.2",
+        "packageName": "@paralleldrive/cuid2",
+        "hash": "sha512-ZOBkgDwEdoYVlSeRbYYXs0S9MejQofiVYoTbKzy/6GQa39/q5tQU2IX46+shYnUkpEl3wc+J6wRlar7r2EK2xA=="
       }
     },
     "npm:@phenomnomnominal/tsquery": {
@@ -5709,6 +5728,15 @@
         "hash": "sha512-HLFeCYgz89uk22N5Qg3dvGvsv46B8GLvKKo1zKG4NybA8U2DiEO3w9lqGg29t/tfLRJpJ6iQxnVw4OnB7MoM9g=="
       }
     },
+    "npm:@types/compression": {
+      "type": "npm",
+      "name": "npm:@types/compression",
+      "data": {
+        "version": "1.8.1",
+        "packageName": "@types/compression",
+        "hash": "sha512-kCFuWS0ebDbmxs0AXYn6e2r2nrGAb5KwQhknjSPSPgJcGd8+HVSILlUyFhGqML2gk39HcG7D1ydW9/qpYkN00Q=="
+      }
+    },
     "npm:@types/connect": {
       "type": "npm",
       "name": "npm:@types/connect",
@@ -5716,6 +5744,15 @@
         "version": "3.4.38",
         "packageName": "@types/connect",
         "hash": "sha512-K6uROf1LD88uDQqJCktA4yzL1YYAK6NgfsI0v/mTgyPKWsX1CnJ0XPSDhViejru1GcRkLWb8RlzFYJRqGUbaug=="
+      }
+    },
+    "npm:@types/cookiejar": {
+      "type": "npm",
+      "name": "npm:@types/cookiejar",
+      "data": {
+        "version": "2.1.5",
+        "packageName": "@types/cookiejar",
+        "hash": "sha512-he+DHOWReW0nghN24E1WUqM0efK4kI9oTqDm6XmK8ZPe2djZ90BSNdGnIyCLzCPw7/pogPlGbzI2wHGGmi4O/Q=="
       }
     },
     "npm:@types/cors": {
@@ -5842,6 +5879,15 @@
         "version": "7.0.15",
         "packageName": "@types/json-schema",
         "hash": "sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA=="
+      }
+    },
+    "npm:@types/methods": {
+      "type": "npm",
+      "name": "npm:@types/methods",
+      "data": {
+        "version": "1.1.4",
+        "packageName": "@types/methods",
+        "hash": "sha512-ymXWVrDiCxTBE3+RIrrP533E70eA+9qu7zdWoHuOmGujkYtzf4HQF96b8nwHLqhuf4ykX61IGRIB38CC6/sImQ=="
       }
     },
     "npm:@types/mime": {
@@ -5977,6 +6023,24 @@
         "version": "2.0.3",
         "packageName": "@types/stack-utils",
         "hash": "sha512-9aEbYZ3TbYMznPdcdr3SmIrLXwC/AKZXQeCf9Pgao5CKb8CyHuEX5jzWPTkvregvhRJHcpRO6BFoGW9ycaOkYw=="
+      }
+    },
+    "npm:@types/superagent": {
+      "type": "npm",
+      "name": "npm:@types/superagent",
+      "data": {
+        "version": "8.1.9",
+        "packageName": "@types/superagent",
+        "hash": "sha512-pTVjI73witn+9ILmoJdajHGW2jkSaOzhiFYF1Rd3EQ94kymLqB9PjD9ISg7WaALC7+dCHT0FGe9T2LktLq/3GQ=="
+      }
+    },
+    "npm:@types/supertest": {
+      "type": "npm",
+      "name": "npm:@types/supertest",
+      "data": {
+        "version": "6.0.3",
+        "packageName": "@types/supertest",
+        "hash": "sha512-8WzXq62EXFhJ7QsH3Ocb/iKQ/Ty9ZVWnVzoTKc9tyyFRRF3a74Tk2+TLFgaFFw364Ere+npzHKEJ6ga2LzIL7w=="
       }
     },
     "npm:@types/triple-beam": {
@@ -6616,6 +6680,15 @@
         "version": "1.0.4",
         "packageName": "arraybuffer.prototype.slice",
         "hash": "sha512-BNoCY6SXXPQ7gF2opIP4GBE+Xw7U+pHMYKuzjgCN3GwiaIR09UUeKfheyIry77QtrCBlC0KK0q5/TER/tYh3PQ=="
+      }
+    },
+    "npm:asap": {
+      "type": "npm",
+      "name": "npm:asap",
+      "data": {
+        "version": "2.0.6",
+        "packageName": "asap",
+        "hash": "sha512-BSHWgDSAiKs50o2Re8ppvp3seVHXSRM44cdSsT9FfNEUUZLOGWVCsiWaRPWM1Znn+mqZ1OfVZ3z3DWEzSp7hRA=="
       }
     },
     "npm:assertion-error": {
@@ -7365,6 +7438,15 @@
         "hash": "sha512-gk/Z852D2Wtb//0I+kRFNKKE9dIIVirjoqPoA1wJU+XePVXZfGeBpk45+A1rKO4Q43prqWBNY/MiIeRLbPWUaA=="
       }
     },
+    "npm:component-emitter": {
+      "type": "npm",
+      "name": "npm:component-emitter",
+      "data": {
+        "version": "1.3.1",
+        "packageName": "component-emitter",
+        "hash": "sha512-T0+barUSQRTUQASh8bx02dl+DhF54GtIDY13Y3m9oWTklKbb3Wv974meRpeZ3lp1JpLVECWWNHC4vaG2XHXouQ=="
+      }
+    },
     "npm:compressible": {
       "type": "npm",
       "name": "npm:compressible",
@@ -7453,6 +7535,15 @@
         "version": "1.0.6",
         "packageName": "cookie-signature",
         "hash": "sha512-QADzlaHc8icV8I7vbaJXJwod9HWYp8uCqf1xa4OfNu1T7JVxQIrUgOWtHdNDtPiywmFbiS12VjotIXLrKM3orQ=="
+      }
+    },
+    "npm:cookiejar": {
+      "type": "npm",
+      "name": "npm:cookiejar",
+      "data": {
+        "version": "2.1.4",
+        "packageName": "cookiejar",
+        "hash": "sha512-LDx6oHrK+PhzLKJU9j5S7/Y3jM/mUHvD/DeI1WQmJn652iPC5Y4TBzC9l+5OMOXlyTTA+SmVUPm0HQUwpD5Jqw=="
       }
     },
     "npm:cookies": {
@@ -7804,6 +7895,15 @@
         "version": "1.6.1",
         "packageName": "detect-port",
         "hash": "sha512-CmnVc+Hek2egPx1PeTFVta2W78xy2K/9Rkf6cC4T59S50tVnzKj+tnx5mmx5lwvCkujZ4uRrpRSuV+IVs3f90Q=="
+      }
+    },
+    "npm:dezalgo": {
+      "type": "npm",
+      "name": "npm:dezalgo",
+      "data": {
+        "version": "1.0.4",
+        "packageName": "dezalgo",
+        "hash": "sha512-rXSP0bf+5n0Qonsb+SVVfNfIsimO4HEtmnIpPHY8Q1UCzKlQrDMfdobr8nJOOsRgWCyMRqeSBQzmWUMq7zvVig=="
       }
     },
     "npm:diff": {
@@ -8517,6 +8617,15 @@
         "hash": "sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw=="
       }
     },
+    "npm:fast-safe-stringify": {
+      "type": "npm",
+      "name": "npm:fast-safe-stringify",
+      "data": {
+        "version": "2.1.1",
+        "packageName": "fast-safe-stringify",
+        "hash": "sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA=="
+      }
+    },
     "npm:fast-uri": {
       "type": "npm",
       "name": "npm:fast-uri",
@@ -8695,6 +8804,15 @@
         "version": "4.0.4",
         "packageName": "form-data",
         "hash": "sha512-KrGhL9Q4zjj0kiUt5OO4Mr/A/jlI2jDYs5eHBpYHPcBEVSiipAvn2Ko2HnPe20rmcuuvMHNdZFp+4IlGTMF0Ow=="
+      }
+    },
+    "npm:formidable": {
+      "type": "npm",
+      "name": "npm:formidable",
+      "data": {
+        "version": "3.5.4",
+        "packageName": "formidable",
+        "hash": "sha512-YikH+7CUTOtP44ZTnUhR7Ic2UASBPOqmaRkRKxRbywPTe5VxF7RRCck4af9wutiZ/QKM5nME9Bie2fFaPz5Gug=="
       }
     },
     "npm:forwarded": {
@@ -10704,6 +10822,15 @@
         "hash": "sha512-7fm3l3NAF9WfN6W3JOmf5drwpVqX78JtoGJ3A6W0a6ZnldM41w2fV5D490psKFTpMds8TJse/eHLFFsNHHjHgg=="
       }
     },
+    "npm:lucide-react": {
+      "type": "npm",
+      "name": "npm:lucide-react",
+      "data": {
+        "version": "0.542.0",
+        "packageName": "lucide-react",
+        "hash": "sha512-w3hD8/SQB7+lzU2r4VdFyzzOzKnUjTZIF/MQJGSSvni7Llewni4vuViRppfRAa2guOsY5k4jZyxw/i9DQHv+dw=="
+      }
+    },
     "npm:luxon": {
       "type": "npm",
       "name": "npm:luxon",
@@ -10810,6 +10937,15 @@
         "version": "1.6.0",
         "packageName": "mime",
         "hash": "sha512-x0Vn8spI+wuJ1O6S7gnbaQg8Pxh4NNHb7KSINmEWKiPE4RKOplvijn+NkmYmmRgP68mc70j2EbeTFRsrswaQeg=="
+      }
+    },
+    "npm:mime@2.6.0": {
+      "type": "npm",
+      "name": "npm:mime@2.6.0",
+      "data": {
+        "version": "2.6.0",
+        "packageName": "mime",
+        "hash": "sha512-USPkMeET31rOMiarsBNIHZKLGgvKc/LrjofAnBlOttf5ajRvqiRA8QsenbcooctK6d6Ts6aqZXBA+XbkKthiQg=="
       }
     },
     "npm:mime-db": {
@@ -12414,6 +12550,24 @@
         "hash": "sha512-B3Hgul+z0L9a236FAUC9iZsL+nVHgoCJnqCbN588DjYxvGXaXaaFbfmQ/JhvKjZwsOukuR72XbHv71Qkug0HxA=="
       }
     },
+    "npm:superagent": {
+      "type": "npm",
+      "name": "npm:superagent",
+      "data": {
+        "version": "10.2.3",
+        "packageName": "superagent",
+        "hash": "sha512-y/hkYGeXAj7wUMjxRbB21g/l6aAEituGXM9Rwl4o20+SX3e8YOSV6BxFXl+dL3Uk0mjSL3kCbNkwURm8/gEDig=="
+      }
+    },
+    "npm:supertest": {
+      "type": "npm",
+      "name": "npm:supertest",
+      "data": {
+        "version": "7.1.4",
+        "packageName": "supertest",
+        "hash": "sha512-tjLPs7dVyqgItVFirHYqe2T+MfWc2VOBQ8QFKKbWTA3PU7liZR8zoSpAi/C1k1ilm9RsXIKYf197oap9wXGVYg=="
+      }
+    },
     "npm:supports-preserve-symlinks-flag": {
       "type": "npm",
       "name": "npm:supports-preserve-symlinks-flag",
@@ -12457,6 +12611,15 @@
         "version": "6.2.0",
         "packageName": "tabbable",
         "hash": "sha512-Cat63mxsVJlzYvN51JmVXIgNoUokrIaT2zLclCXjRd8boZ0004U4KCs/sToJ75C6sdlByWxpYnb5Boif1VSFew=="
+      }
+    },
+    "npm:tailwind-merge": {
+      "type": "npm",
+      "name": "npm:tailwind-merge",
+      "data": {
+        "version": "3.3.1",
+        "packageName": "tailwind-merge",
+        "hash": "sha512-gBXpgUm/3rp1lMZZrM/w7D8GKqshif0zAymAhbCyIt8KMe+0v9DQ7cdYLR4FHH/cKpdTXb+A/tKKU3eolfsI+g=="
       }
     },
     "npm:tailwindcss": {
@@ -13519,6 +13682,11 @@
       },
       {
         "source": "communication-domain",
+        "target": "npm:express",
+        "type": "dynamic"
+      },
+      {
+        "source": "communication-domain",
         "target": "npm:@types/express",
         "type": "static"
       },
@@ -13560,6 +13728,26 @@
       {
         "source": "communication-domain",
         "target": "shared-types",
+        "type": "static"
+      },
+      {
+        "source": "communication-domain",
+        "target": "npm:uuid",
+        "type": "static"
+      },
+      {
+        "source": "communication-domain",
+        "target": "npm:express-rate-limit",
+        "type": "static"
+      },
+      {
+        "source": "communication-domain",
+        "target": "npm:@jest/globals",
+        "type": "static"
+      },
+      {
+        "source": "communication-domain",
+        "target": "npm:supertest",
         "type": "static"
       }
     ],
@@ -13631,6 +13819,26 @@
       },
       {
         "source": "appointment-domain",
+        "target": "npm:compression",
+        "type": "static"
+      },
+      {
+        "source": "appointment-domain",
+        "target": "npm:express-rate-limit",
+        "type": "static"
+      },
+      {
+        "source": "appointment-domain",
+        "target": "npm:express-validator",
+        "type": "static"
+      },
+      {
+        "source": "appointment-domain",
+        "target": "shared-types",
+        "type": "static"
+      },
+      {
+        "source": "appointment-domain",
         "target": "npm:axios",
         "type": "static"
       },
@@ -13641,12 +13849,12 @@
       },
       {
         "source": "appointment-domain",
-        "target": "shared-types",
+        "target": "npm:date-fns",
         "type": "static"
       },
       {
         "source": "appointment-domain",
-        "target": "npm:date-fns",
+        "target": "npm:ioredis",
         "type": "static"
       }
     ],
@@ -13745,6 +13953,16 @@
         "source": "clinic-interface",
         "target": "shared-types",
         "type": "static"
+      },
+      {
+        "source": "clinic-interface",
+        "target": "npm:lucide-react",
+        "type": "static"
+      },
+      {
+        "source": "clinic-interface",
+        "target": "npm:tailwind-merge",
+        "type": "static"
       }
     ],
     "localization": [],
@@ -13769,6 +13987,11 @@
       {
         "source": "payment-domain",
         "target": "npm:@types/cors",
+        "type": "static"
+      },
+      {
+        "source": "payment-domain",
+        "target": "npm:@types/compression",
         "type": "static"
       },
       {
@@ -13799,6 +14022,16 @@
       {
         "source": "payment-domain",
         "target": "npm:ts-jest",
+        "type": "static"
+      },
+      {
+        "source": "payment-domain",
+        "target": "npm:supertest",
+        "type": "static"
+      },
+      {
+        "source": "payment-domain",
+        "target": "npm:@types/supertest",
         "type": "static"
       },
       {
@@ -13849,6 +14082,11 @@
       {
         "source": "payment-domain",
         "target": "database",
+        "type": "static"
+      },
+      {
+        "source": "payment-domain",
+        "target": "npm:uuid",
         "type": "static"
       },
       {
@@ -13908,6 +14146,11 @@
       {
         "source": "database",
         "target": "npm:@types/bcryptjs",
+        "type": "static"
+      },
+      {
+        "source": "database",
+        "target": "npm:@jest/globals",
         "type": "static"
       }
     ],
@@ -13994,12 +14237,32 @@
       },
       {
         "source": "ussd-gateway",
-        "target": "payment-domain",
+        "target": "npm:commander",
+        "type": "static"
+      },
+      {
+        "source": "ussd-gateway",
+        "target": "npm:chalk",
+        "type": "static"
+      },
+      {
+        "source": "ussd-gateway",
+        "target": "npm:supertest",
         "type": "static"
       },
       {
         "source": "ussd-gateway",
         "target": "localization",
+        "type": "static"
+      },
+      {
+        "source": "ussd-gateway",
+        "target": "npm:compression",
+        "type": "static"
+      },
+      {
+        "source": "ussd-gateway",
+        "target": "npm:axios",
         "type": "static"
       }
     ],
@@ -14039,6 +14302,11 @@
       {
         "source": "sahacare",
         "target": "npm:express",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:ts-node",
         "type": "static"
       },
       {
@@ -14088,6 +14356,11 @@
       },
       {
         "source": "sahacare",
+        "target": "npm:@types/compression",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
         "target": "npm:@types/express",
         "type": "static"
       },
@@ -14099,6 +14372,11 @@
       {
         "source": "sahacare",
         "target": "npm:@types/node",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:@types/supertest",
         "type": "static"
       },
       {
@@ -14148,12 +14426,12 @@
       },
       {
         "source": "sahacare",
-        "target": "npm:ts-jest",
+        "target": "npm:supertest",
         "type": "static"
       },
       {
         "source": "sahacare",
-        "target": "npm:ts-node",
+        "target": "npm:ts-jest",
         "type": "static"
       },
       {
@@ -14173,12 +14451,32 @@
       },
       {
         "source": "sahacare",
+        "target": "npm:axios",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
         "target": "npm:bcryptjs",
         "type": "static"
       },
       {
         "source": "sahacare",
+        "target": "npm:clsx",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:commander",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
         "target": "npm:jsonwebtoken",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:lucide-react",
         "type": "static"
       },
       {
@@ -14193,6 +14491,16 @@
       },
       {
         "source": "sahacare",
+        "target": "npm:redis",
+        "type": "dynamic"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:tailwind-merge",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
         "target": "npm:winston",
         "type": "static"
       },
@@ -14200,6 +14508,16 @@
         "source": "sahacare",
         "target": "npm:zod",
         "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "npm:@jest/globals",
+        "type": "static"
+      },
+      {
+        "source": "sahacare",
+        "target": "database",
+        "type": "dynamic"
       }
     ],
     "npm:react@18.3.1": [
@@ -20579,6 +20897,13 @@
         "type": "static"
       }
     ],
+    "npm:@paralleldrive/cuid2": [
+      {
+        "source": "npm:@paralleldrive/cuid2",
+        "target": "npm:@noble/hashes",
+        "type": "static"
+      }
+    ],
     "npm:@phenomnomnominal/tsquery": [
       {
         "source": "npm:@phenomnomnominal/tsquery",
@@ -22377,6 +22702,18 @@
         "type": "static"
       }
     ],
+    "npm:@types/compression": [
+      {
+        "source": "npm:@types/compression",
+        "target": "npm:@types/express",
+        "type": "static"
+      },
+      {
+        "source": "npm:@types/compression",
+        "target": "npm:@types/node",
+        "type": "static"
+      }
+    ],
     "npm:@types/connect": [
       {
         "source": "npm:@types/connect",
@@ -22577,6 +22914,40 @@
       {
         "source": "npm:@types/serve-static",
         "target": "npm:@types/send",
+        "type": "static"
+      }
+    ],
+    "npm:@types/superagent": [
+      {
+        "source": "npm:@types/superagent",
+        "target": "npm:@types/cookiejar",
+        "type": "static"
+      },
+      {
+        "source": "npm:@types/superagent",
+        "target": "npm:@types/methods",
+        "type": "static"
+      },
+      {
+        "source": "npm:@types/superagent",
+        "target": "npm:@types/node",
+        "type": "static"
+      },
+      {
+        "source": "npm:@types/superagent",
+        "target": "npm:form-data",
+        "type": "static"
+      }
+    ],
+    "npm:@types/supertest": [
+      {
+        "source": "npm:@types/supertest",
+        "target": "npm:@types/methods",
+        "type": "static"
+      },
+      {
+        "source": "npm:@types/supertest",
+        "target": "npm:@types/superagent",
         "type": "static"
       }
     ],
@@ -24422,6 +24793,18 @@
         "type": "static"
       }
     ],
+    "npm:dezalgo": [
+      {
+        "source": "npm:dezalgo",
+        "target": "npm:asap",
+        "type": "static"
+      },
+      {
+        "source": "npm:dezalgo",
+        "target": "npm:wrappy",
+        "type": "static"
+      }
+    ],
     "npm:dir-glob": [
       {
         "source": "npm:dir-glob",
@@ -25777,6 +26160,23 @@
       {
         "source": "npm:form-data",
         "target": "npm:mime-types",
+        "type": "static"
+      }
+    ],
+    "npm:formidable": [
+      {
+        "source": "npm:formidable",
+        "target": "npm:@paralleldrive/cuid2",
+        "type": "static"
+      },
+      {
+        "source": "npm:formidable",
+        "target": "npm:dezalgo",
+        "type": "static"
+      },
+      {
+        "source": "npm:formidable",
+        "target": "npm:once",
         "type": "static"
       }
     ],
@@ -28410,6 +28810,13 @@
         "type": "static"
       }
     ],
+    "npm:lucide-react": [
+      {
+        "source": "npm:lucide-react",
+        "target": "npm:react",
+        "type": "static"
+      }
+    ],
     "npm:magic-string": [
       {
         "source": "npm:magic-string",
@@ -30227,6 +30634,65 @@
       {
         "source": "npm:strong-log-transformer",
         "target": "npm:through",
+        "type": "static"
+      }
+    ],
+    "npm:superagent": [
+      {
+        "source": "npm:superagent",
+        "target": "npm:component-emitter",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:cookiejar",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:debug",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:fast-safe-stringify",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:form-data",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:formidable",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:methods",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:mime@2.6.0",
+        "type": "static"
+      },
+      {
+        "source": "npm:superagent",
+        "target": "npm:qs",
+        "type": "static"
+      }
+    ],
+    "npm:supertest": [
+      {
+        "source": "npm:supertest",
+        "target": "npm:methods",
+        "type": "static"
+      },
+      {
+        "source": "npm:supertest",
+        "target": "npm:superagent",
         "type": "static"
       }
     ],

@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 
 // Import components from the existing app
-import SimplePatientArrival from './components/SimplePatientArrival';
-import RobustPatientArrival from './components/RobustPatientArrival';
+import PatientSearch from './components/common/PatientSearch/PatientSearch';
+import EmergencyPrint from './components/dashboard/EmergencyPrint/EmergencyPrint';
+import AppointmentGrid from './components/dashboard/AppointmentGrid/AppointmentGrid';
+import ReminderManagement from './components/dashboard/ReminderManagement/ReminderManagement';
+import { useAppointments } from './hooks/useAppointments';
 
 interface Patient {
   id: string;
@@ -21,7 +24,8 @@ interface Patient {
   department: string;
 }
 
-interface Appointment {
+// Import the Appointment interface from the hook file instead of redefining it
+type AppointmentDisplay = {
   id: string;
   appointmentNumber: string;
   patientName: string;
@@ -56,9 +60,29 @@ interface Medication {
   description?: string;
 }
 
+interface Prescription {
+  id: string;
+  prescriptionNumber: string;
+  patientName: string;
+  patientId: string;
+  doctorName: string;
+  dateIssued: string;
+  status: 'active' | 'completed' | 'cancelled';
+  medications: Array<{
+    medicationId: string;
+    name: string;
+    dosage: string;
+    frequency: string;
+    duration: string;
+    instructions: string;
+  }>;
+  diagnosis: string;
+  notes?: string;
+}
+
 const Design1FunctionalApp: React.FC = () => {
   // View management
-  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'appointments' | 'prescriptions' | 'pharmacy' | 'admin' | 'patient-arrival'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'patients' | 'appointments' | 'prescriptions' | 'pharmacy' | 'admin' | 'patient-arrival' | 'emergency-print' | 'week-glance' | 'reminder-management'>('dashboard');
   const [currentLanguage, setCurrentLanguage] = useState<'french' | 'hausa'>('french');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -80,6 +104,105 @@ const Design1FunctionalApp: React.FC = () => {
   const [patientSearch, setPatientSearch] = useState('');
   const [genderFilter, setGenderFilter] = useState<'all' | 'M' | 'F'>('all');
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+
+  // Appointment filtering and details
+  const [appointmentSearch, setAppointmentSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'scheduled' | 'confirmed' | 'completed' | 'cancelled'>('all');
+  const [selectedAppointment, setSelectedAppointment] = useState<AppointmentDisplay | null>(null);
+  const [showAppointmentDetails, setShowAppointmentDetails] = useState(false);
+
+  // Patient Arrival management
+  const [arrivalSearch, setArrivalSearch] = useState('');
+  const [arrivalStatusFilter, setArrivalStatusFilter] = useState<'all' | 'scheduled' | 'arrived' | 'late' | 'no_show'>('all');
+  const [selectedArrivalAppointment, setSelectedArrivalAppointment] = useState<any>(null);
+  const [showUndoNotification, setShowUndoNotification] = useState<{
+    show: boolean;
+    appointmentId: string;
+    originalStatus: string;
+    countdown: number;
+  }>({ show: false, appointmentId: '', originalStatus: '', countdown: 10 });
+  const [notifications, setNotifications] = useState<Array<{
+    id: string;
+    type: 'success' | 'warning' | 'info';
+    message: string;
+    timestamp: Date;
+  }>>([]);
+
+  // Prescription management
+  const [prescriptionSearch, setPrescriptionSearch] = useState('');
+  const [prescriptionStatusFilter, setPrescriptionStatusFilter] = useState<'all' | 'active' | 'completed' | 'cancelled'>('all');
+  const [selectedPrescription, setSelectedPrescription] = useState<any>(null);
+  const [showPrescriptionDetails, setShowPrescriptionDetails] = useState(false);
+
+  // Pharmacy management
+  const [medicationSearch, setMedicationSearch] = useState('');
+  const [medicationCategoryFilter, setMedicationCategoryFilter] = useState<'all' | 'antibiotic' | 'painkiller' | 'antihistamine' | 'antihypertensive' | 'antidiabetic' | 'other'>('all');
+  const [selectedMedication, setSelectedMedication] = useState<Medication | null>(null);
+  const [showMedicationDetails, setShowMedicationDetails] = useState(false);
+
+  // Administration management
+  const [adminSection, setAdminSection] = useState<'users' | 'settings' | 'reports' | 'audit'>('users');
+
+  // Appointment management hook
+  const { appointments: hookAppointments, loading: appointmentsLoading, error: appointmentsError, updateAppointmentStatus } = useAppointments(currentDate);
+
+  // Transform hook appointments to display format
+  const transformAppointmentToDisplay = (appointment: any): AppointmentDisplay => {
+    const serviceTypeMap = {
+      'general': 'Médecine Générale',
+      'pediatric': 'Pédiatrie',
+      'antenatal': 'Soins Prénatals',
+      'emergency': 'Urgence',
+      'follow-up': 'Suivi'
+    };
+
+    const statusMap = {
+      'confirmed': 'confirmed' as const,
+      'arrived': 'confirmed' as const,
+      'no-show': 'cancelled' as const,
+      'completed': 'completed' as const,
+      'cancelled': 'cancelled' as const
+    };
+
+    const typeMap = {
+      'general': 'Routine Check-Up' as const,
+      'pediatric': 'Routine Check-Up' as const,
+      'antenatal': 'Follow-Up Visit' as const,
+      'emergency': 'Emergency' as const,
+      'follow-up': 'Follow-Up Visit' as const
+    };
+
+    return {
+      id: appointment.id,
+      appointmentNumber: `APT${appointment.id.padStart(6, '0')}`,
+      patientName: appointment.patientName,
+      doctorName: 'Dr. Amara', // Default doctor for now
+      serviceName: serviceTypeMap[appointment.serviceType] || appointment.serviceType,
+      appointmentDate: appointment.appointmentTime.toISOString().split('T')[0],
+      time: appointment.appointmentTime.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      status: statusMap[appointment.status] || 'scheduled',
+      priority: 'normal' as const,
+      totalCost: 15000, // Default cost in CFA
+      duration: appointment.duration,
+      notes: appointment.notes,
+      type: typeMap[appointment.serviceType] || 'Consultation'
+    };
+  };
+
+  const appointments = hookAppointments.map(transformAppointmentToDisplay);
+
+  // Filter appointments based on search and status
+  const filteredAppointments = appointments.filter(appointment => {
+    const matchesSearch = appointmentSearch === '' ||
+      appointment.patientName.toLowerCase().includes(appointmentSearch.toLowerCase()) ||
+      appointment.doctorName.toLowerCase().includes(appointmentSearch.toLowerCase()) ||
+      appointment.serviceName.toLowerCase().includes(appointmentSearch.toLowerCase()) ||
+      appointment.appointmentNumber.toLowerCase().includes(appointmentSearch.toLowerCase());
+
+    const matchesStatus = statusFilter === 'all' || appointment.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   // Enhanced mock data - dynamic and updatable
   const [patients, setPatients] = useState<Patient[]>([
@@ -130,50 +253,6 @@ const Design1FunctionalApp: React.FC = () => {
     }
   ]);
 
-  const [appointments, setAppointments] = useState<Appointment[]>([
-    {
-      id: '1',
-      appointmentNumber: 'APT240001',
-      patientName: 'Rupert Twinny',
-      doctorName: 'Dr. Amara',
-      serviceName: 'Routine Check-Up',
-      appointmentDate: '2024-12-20',
-      time: '09:00 AM',
-      status: 'confirmed',
-      priority: 'normal',
-      totalCost: 15000,
-      duration: 30,
-      type: 'Routine Check-Up'
-    },
-    {
-      id: '2',
-      appointmentNumber: 'APT240002',
-      patientName: 'Ruth Herdinger',
-      doctorName: 'Dr. Moussa',
-      serviceName: 'Follow-Up Visit',
-      appointmentDate: '2024-12-20',
-      time: '10:00 AM',
-      status: 'confirmed',
-      priority: 'normal',
-      totalCost: 12000,
-      duration: 20,
-      type: 'Follow-Up Visit'
-    },
-    {
-      id: '3',
-      appointmentNumber: 'APT240003',
-      patientName: 'Caren G. Simpson',
-      doctorName: 'Dr. Fatima',
-      serviceName: 'Routine Check-Up',
-      appointmentDate: '2024-12-20',
-      time: '11:00 AM',
-      status: 'confirmed',
-      priority: 'normal',
-      totalCost: 15000,
-      duration: 30,
-      type: 'Routine Check-Up'
-    }
-  ]);
 
   const [healthReports, setHealthReports] = useState<HealthReport[]>([
     {
@@ -195,7 +274,83 @@ const Design1FunctionalApp: React.FC = () => {
   const [medications, setMedications] = useState<Medication[]>([
     { id: 'MED001', name: 'Paracétamol', dosage: '500mg', type: 'tablet', category: 'painkiller', stock: 500, price: 50, description: 'Antalgique et antipyrétique' },
     { id: 'MED002', name: 'Amoxicilline', dosage: '250mg', type: 'capsule', category: 'antibiotic', stock: 200, price: 150, description: 'Antibiotique à large spectre' },
-    { id: 'MED003', name: 'Salbutamol', dosage: '100mcg', type: 'inhaler', category: 'other', stock: 50, price: 2500, description: 'Bronchodilatateur pour l\'asthme' }
+    { id: 'MED003', name: 'Salbutamol', dosage: '100mcg', type: 'inhaler', category: 'other', stock: 50, price: 2500, description: 'Bronchodilatateur pour l\'asthme' },
+    { id: 'MED004', name: 'Métronidazole', dosage: '500mg', type: 'tablet', category: 'antibiotic', stock: 150, price: 75, description: 'Antibiotique et antiparasitaire' },
+    { id: 'MED005', name: 'Oméprazole', dosage: '20mg', type: 'capsule', category: 'other', stock: 300, price: 100, description: 'Inhibiteur de la pompe à protons' },
+    { id: 'MED006', name: 'Cétirizine', dosage: '10mg', type: 'tablet', category: 'antihistamine', stock: 250, price: 60, description: 'Antihistaminique H1' }
+  ]);
+
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([
+    {
+      id: 'PRESC001',
+      prescriptionNumber: 'ORD-2024-001',
+      patientName: 'Aminatou Abdou',
+      patientId: 'P001',
+      doctorName: 'Dr. Fatima Issoufou',
+      dateIssued: '2024-01-15',
+      status: 'active',
+      diagnosis: 'Infection respiratoire haute',
+      medications: [
+        {
+          medicationId: 'MED002',
+          name: 'Amoxicilline',
+          dosage: '250mg',
+          frequency: '3 fois par jour',
+          duration: '7 jours',
+          instructions: 'À prendre après les repas'
+        },
+        {
+          medicationId: 'MED001',
+          name: 'Paracétamol',
+          dosage: '500mg',
+          frequency: '3 fois par jour si besoin',
+          duration: '5 jours',
+          instructions: 'En cas de fièvre ou douleur'
+        }
+      ],
+      notes: 'Revoir dans 1 semaine si les symptômes persistent'
+    },
+    {
+      id: 'PRESC002',
+      prescriptionNumber: 'ORD-2024-002',
+      patientName: 'Ibrahim Moussa',
+      patientId: 'P002',
+      doctorName: 'Dr. Aminata Diallo',
+      dateIssued: '2024-01-14',
+      status: 'completed',
+      diagnosis: 'Asthme bronchique',
+      medications: [
+        {
+          medicationId: 'MED003',
+          name: 'Salbutamol',
+          dosage: '100mcg',
+          frequency: '2 inhalations selon besoin',
+          duration: '30 jours',
+          instructions: 'En cas de crise ou avant effort'
+        }
+      ],
+      notes: 'Patient éduqué sur l\'utilisation de l\'inhalateur'
+    },
+    {
+      id: 'PRESC003',
+      prescriptionNumber: 'ORD-2024-003',
+      patientName: 'Fatima Hassan',
+      patientId: 'P003',
+      doctorName: 'Dr. Halima Moussa',
+      dateIssued: '2024-01-16',
+      status: 'active',
+      diagnosis: 'Gastrite',
+      medications: [
+        {
+          medicationId: 'MED005',
+          name: 'Oméprazole',
+          dosage: '20mg',
+          frequency: '1 fois par jour',
+          duration: '14 jours',
+          instructions: 'Le matin à jeun, 30 min avant le petit-déjeuner'
+        }
+      ]
+    }
   ]);
 
   const departmentStats = [
@@ -228,10 +383,95 @@ const Design1FunctionalApp: React.FC = () => {
         'pharmacy': 'Pharmacie',
         'admin': 'Administration',
         'patient_arrival': 'Arrivée Patient',
+        'emergency_print': 'Impression Urgence',
+        'week_glance': 'Vue Semaine',
+        'reminder_management': 'Gestion Rappels',
         'patient_overview': 'Aperçu des patients',
         'schedule': 'Calendrier',
         'health_reports': 'Rapports médicaux',
-        'appointment_stats': 'Statistiques RDV'
+        'appointment_stats': 'Statistiques RDV',
+        'new_patient': 'Nouveau Patient',
+        'new_appointment': 'Nouveau Rendez-vous',
+        'patient_management': 'Gestion des Patients',
+        'search_manage_add': 'Rechercher, gérer et ajouter de nouveaux patients',
+        'add_new_patient': 'Ajouter un Nouveau Patient',
+        'all_patients': 'Tous les Patients',
+        'all_genders': 'Tous les Sexes',
+        'male': 'Homme',
+        'female': 'Femme',
+        'last_visit': 'Dernière visite',
+        'appointment_management': 'Gestion des Rendez-vous',
+        'prescription_management': 'Gestion des Ordonnances',
+        'pharmacy_management': 'Gestion de la Pharmacie',
+        'administration_panel': 'Panneau d\'Administration',
+        'prescription_features': 'Les fonctionnalités de gestion des ordonnances seront affichées ici.',
+        'pharmacy_features': 'Les fonctionnalités de gestion de la pharmacie seront affichées ici.',
+        'admin_features': 'Les fonctionnalités d\'administration seront affichées ici.',
+        'today_appointments': 'Rendez-vous d\'aujourd\'hui',
+        'filter_by_status': 'Filtrer par statut',
+        'all_status': 'Tous les statuts',
+        'scheduled': 'Programmé',
+        'confirmed': 'Confirmé',
+        'completed': 'Terminé',
+        'cancelled': 'Annulé',
+        'patient_name': 'Nom du patient',
+        'doctor': 'Docteur',
+        'service': 'Service',
+        'time': 'Heure',
+        'status': 'Statut',
+        'actions': 'Actions',
+        'view_details': 'Voir les détails',
+        'edit': 'Modifier',
+        'cancel': 'Annuler',
+        'confirm': 'Confirmer',
+        'complete': 'Terminer',
+        'search_appointments': 'Rechercher des rendez-vous...',
+        'no_appointments': 'Aucun rendez-vous trouvé',
+        'loading': 'Chargement...',
+        'error': 'Erreur',
+        'total_cost': 'Coût total',
+        'duration': 'Durée',
+        'notes': 'Notes',
+        'priority': 'Priorité',
+        'normal': 'Normal',
+        'high': 'Élevé',
+        'urgent': 'Urgent',
+        'appointment_type': 'Type de rendez-vous',
+        'routine_checkup': 'Contrôle de routine',
+        'followup_visit': 'Visite de suivi',
+        'emergency': 'Urgence',
+        'consultation': 'Consultation',
+        'by_age_range': 'par Tranche d\'Âge',
+        'last_6_days': 'Derniers 6 Jours',
+        'last_week': 'Semaine Dernière',
+        'last_month': 'Mois Dernier',
+        'child': 'Enfant',
+        'adult': 'Adulte',
+        'elderly': 'Âgé',
+        'by_departments': 'par Départements',
+        'overall': 'Global',
+        'total_patients': 'Total Patients',
+        'blue_member': 'MEMBRE BLEU',
+        'valid_till': 'Valide jusqu\'au',
+        'this_week': 'Cette Semaine',
+        'staff_meeting': 'Réunion Personnel',
+        'meeting': 'Réunion',
+        'administrative_work': 'Travail Administratif',
+        'task': 'Tâche',
+        'healthcare_system': 'Système de Gestion de Santé pour le Niger',
+        'total_appointments': 'Total Rendez-vous',
+        'regular_patients': 'Patients Réguliers',
+        'available_medications': 'Médicaments Disponibles',
+        'schedules_today': 'horaires aujourd\'hui',
+        'today_button': 'Aujourd\'hui',
+        'quick_actions': 'Actions rapides',
+        'view_details_context': 'Voir les détails',
+        'mark_arrived': 'Marquer comme arrivé',
+        'mark_completed': 'Marquer comme terminé',
+        'mark_cancelled': 'Marquer comme annulé',
+        'overdue': 'En retard',
+        'service_types': 'Types de service',
+        'status_legend': 'États'
       },
       hausa: {
         'dashboard': 'Dashboard',
@@ -241,10 +481,95 @@ const Design1FunctionalApp: React.FC = () => {
         'pharmacy': 'Kantin magani',
         'admin': 'Gudanarwa',
         'patient_arrival': 'Zuwan mai ciwon',
+        'emergency_print': 'Bugu na Gaggawa',
+        'week_glance': 'Kallon Mako',
+        'reminder_management': 'Sarrafa Tunawa',
         'patient_overview': 'Bayyani marasa lafiya',
         'schedule': 'Jadawalin',
         'health_reports': 'Rahoton lafiya',
-        'appointment_stats': 'Ƙididdigar alƙawari'
+        'appointment_stats': 'Ƙididdigar alƙawari',
+        'new_patient': 'Mai ciwon sabo',
+        'new_appointment': 'Alƙawari sabo',
+        'patient_management': 'Sarrafa marasa lafiya',
+        'search_manage_add': 'Bincika, sarrafa da ƙara sabbin marasa lafiya',
+        'add_new_patient': 'Ƙara mai ciwon sabo',
+        'all_patients': 'Dukkan marasa lafiya',
+        'all_genders': 'Dukkan jinsi',
+        'male': 'Namiji',
+        'female': 'Mace',
+        'last_visit': 'Ziyara ta ƙarshe',
+        'appointment_management': 'Sarrafa alƙawari',
+        'prescription_management': 'Sarrafa magungunan',
+        'pharmacy_management': 'Sarrafa kantin magani',
+        'administration_panel': 'Panel na gudanarwa',
+        'prescription_features': 'Abubuwan sarrafa magungunan za a nuna anan.',
+        'pharmacy_features': 'Abubuwan sarrafa kantin magani za a nuna anan.',
+        'admin_features': 'Abubuwan gudanarwa za a nuna anan.',
+        'today_appointments': 'Alƙawarin yau',
+        'filter_by_status': 'Tace ta hanyar matsayi',
+        'all_status': 'Dukkan matsayi',
+        'scheduled': 'An shirya',
+        'confirmed': 'An tabbatar',
+        'completed': 'An gama',
+        'cancelled': 'An soke',
+        'patient_name': 'Sunan mai ciwon',
+        'doctor': 'Likita',
+        'service': 'Sabis',
+        'time': 'Lokaci',
+        'status': 'Matsayi',
+        'actions': 'Ayyuka',
+        'view_details': 'Duba cikakkun bayanai',
+        'edit': 'Gyara',
+        'cancel': 'Soke',
+        'confirm': 'Tabbatar',
+        'complete': 'Gama',
+        'search_appointments': 'Binciki alƙawari...',
+        'no_appointments': 'Babu alƙawari da aka samu',
+        'loading': 'Ana loda...',
+        'error': 'Kuskure',
+        'total_cost': 'Jimillar farashi',
+        'duration': 'Tsawon lokaci',
+        'notes': 'Bayanai',
+        'priority': 'Fifiko',
+        'normal': 'Na yau da kullun',
+        'high': 'Babba',
+        'urgent': 'Gaggawa',
+        'appointment_type': 'Nau\'in alƙawari',
+        'routine_checkup': 'Duba na yau da kullun',
+        'followup_visit': 'Ziyara ta biyo baya',
+        'emergency': 'Gaggawa',
+        'consultation': 'Shawarwari',
+        'by_age_range': 'ta shekarun',
+        'last_6_days': 'Kwanaki 6 da suka gabata',
+        'last_week': 'Makon da ya gabata',
+        'last_month': 'Watan da ya gabata',
+        'child': 'Yaro',
+        'adult': 'Babba',
+        'elderly': 'Tsoho',
+        'by_departments': 'ta sassan',
+        'overall': 'Gabaɗaya',
+        'total_patients': 'Jimillar marasa lafiya',
+        'blue_member': 'MEMBA BLUE',
+        'valid_till': 'Mai aiki har zuwa',
+        'this_week': 'Wannan mako',
+        'staff_meeting': 'Taron ma\'aikata',
+        'meeting': 'Taro',
+        'administrative_work': 'Aikin gudanarwa',
+        'task': 'Aiki',
+        'healthcare_system': 'Tsarin kula da lafiya na Nijar',
+        'total_appointments': 'Jimillar alƙawari',
+        'regular_patients': 'Marasa lafiya na yau da kullun',
+        'available_medications': 'Magungunan da ke akwai',
+        'schedules_today': 'jadawalin yau',
+        'today_button': 'Yau',
+        'quick_actions': 'Ayyuka masu sauri',
+        'view_details_context': 'Duba cikakkun bayanai',
+        'mark_arrived': 'Yiwa alamar isowa',
+        'mark_completed': 'Yiwa alamar kammalawa',
+        'mark_cancelled': 'Yiwa alamar sokewa',
+        'overdue': 'Makare',
+        'service_types': 'Nau\'in sabis',
+        'status_legend': 'Matsayi'
       }
     };
     return translations[currentLanguage]?.[key] || key;
@@ -272,21 +597,21 @@ const Design1FunctionalApp: React.FC = () => {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">{t('patient_overview')}</h3>
-              <p className="text-sm text-gray-500">by Age Range</p>
+              <p className="text-sm text-gray-500">{t('by_age_range')}</p>
             </div>
             <select className="text-sm border rounded-lg px-3 py-1.5 bg-gray-50">
-              <option>Last 6 Days</option>
-              <option>Last Week</option>
-              <option>Last Month</option>
+              <option>{t('last_6_days')}</option>
+              <option>{t('last_week')}</option>
+              <option>{t('last_month')}</option>
             </select>
           </div>
 
           {/* Age Group Chart */}
           <div className="mb-6">
             <div className="flex justify-between text-xs text-gray-500 mb-2">
-              <span>Child</span>
-              <span>Adult</span>
-              <span>Elderly</span>
+              <span>{t('child')}</span>
+              <span>{t('adult')}</span>
+              <span>{t('elderly')}</span>
             </div>
             <div className="flex items-end justify-between h-32 space-x-2">
               {[80, 95, 85, 110, 105, 90].map((height, index) => (
@@ -312,7 +637,7 @@ const Design1FunctionalApp: React.FC = () => {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">{t('patient_overview')}</h3>
-              <p className="text-sm text-gray-500">by Departments</p>
+              <p className="text-sm text-gray-500">{t('by_departments')}</p>
             </div>
             <button className="text-gray-400 hover:text-gray-600">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -336,9 +661,9 @@ const Design1FunctionalApp: React.FC = () => {
                         strokeDashoffset={`-${(35 + 28) * 3.77}`}/>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-sm text-gray-500">Overall</span>
+                <span className="text-sm text-gray-500">{t('overall')}</span>
                 <span className="text-3xl font-bold text-gray-900">{patients.length}</span>
-                <span className="text-sm text-gray-500">Total Patients</span>
+                <span className="text-sm text-gray-500">{t('total_patients')}</span>
               </div>
             </div>
           </div>
@@ -373,7 +698,7 @@ const Design1FunctionalApp: React.FC = () => {
             </div>
           </div>
           <div className="mb-6">
-            <p className="text-sm opacity-80 tracking-wider mb-1">BLUE MEMBER</p>
+            <p className="text-sm opacity-80 tracking-wider mb-1">{t('blue_member')}</p>
           </div>
           <div className="flex justify-between items-end">
             <div>
@@ -381,7 +706,7 @@ const Design1FunctionalApp: React.FC = () => {
               <p className="text-sm opacity-80">ID: 301</p>
             </div>
             <div className="text-right">
-              <p className="text-sm opacity-80">Valid till</p>
+              <p className="text-sm opacity-80">{t('valid_till')}</p>
               <p className="text-sm font-medium">12/31</p>
             </div>
           </div>
@@ -426,7 +751,7 @@ const Design1FunctionalApp: React.FC = () => {
         <div className="bg-white rounded-xl shadow-sm p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-lg font-semibold text-gray-900">{t('appointment_stats')}</h3>
-            <span className="text-xs bg-gray-900 text-white px-2 py-1 rounded">This Week</span>
+            <span className="text-xs bg-gray-900 text-white px-2 py-1 rounded">{t('this_week')}</span>
           </div>
 
           <div className="flex items-end justify-between h-32 space-x-3 mb-4">
@@ -450,15 +775,15 @@ const Design1FunctionalApp: React.FC = () => {
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
               <p className="text-2xl font-bold text-gray-900">{appointments.length}</p>
-              <p className="text-xs text-gray-500">Total Appointments</p>
+              <p className="text-xs text-gray-500">{t('total_appointments')}</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{patients.filter(p => p.lastVisit).length}</p>
-              <p className="text-xs text-gray-500">Regular Patients</p>
+              <p className="text-xs text-gray-500">{t('regular_patients')}</p>
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{medications.length}</p>
-              <p className="text-xs text-gray-500">Available Medications</p>
+              <p className="text-xs text-gray-500">{t('available_medications')}</p>
             </div>
           </div>
         </div>
@@ -511,7 +836,7 @@ const Design1FunctionalApp: React.FC = () => {
 
           {/* Today's Schedule */}
           <div className="mb-6">
-            <p className="text-sm text-gray-500 mb-4">{appointments.length} schedules today</p>
+            <p className="text-sm text-gray-500 mb-4">{appointments.length} {t('schedules_today')}</p>
           </div>
 
           {/* Appointments List */}
@@ -531,8 +856,8 @@ const Design1FunctionalApp: React.FC = () => {
             <div className="flex items-start space-x-3">
               <div className="w-1 h-12 bg-purple-400 rounded-full flex-shrink-0"></div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900">Staff Meeting</p>
-                <p className="text-xs text-gray-500">Meeting</p>
+                <p className="text-sm font-medium text-gray-900">{t('staff_meeting')}</p>
+                <p className="text-xs text-gray-500">{t('meeting')}</p>
               </div>
               <span className="text-xs text-gray-500 flex-shrink-0">01:00 PM</span>
             </div>
@@ -541,8 +866,8 @@ const Design1FunctionalApp: React.FC = () => {
             <div className="flex items-start space-x-3">
               <div className="w-1 h-12 bg-orange-400 rounded-full flex-shrink-0"></div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900">Administrative Work</p>
-                <p className="text-xs text-gray-500">Task</p>
+                <p className="text-sm font-medium text-gray-900">{t('administrative_work')}</p>
+                <p className="text-xs text-gray-500">{t('task')}</p>
               </div>
               <span className="text-xs text-gray-500 flex-shrink-0">03:00 PM</span>
             </div>
@@ -582,11 +907,39 @@ const Design1FunctionalApp: React.FC = () => {
       )
     },
     {
+      key: 'week-glance',
+      label: t('week_glance'),
+      icon: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8z" clipRule="evenodd"/>
+        </svg>
+      )
+    },
+    {
       key: 'patient-arrival',
       label: t('patient_arrival'),
       icon: (
         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
           <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      )
+    },
+    {
+      key: 'emergency-print',
+      label: t('emergency_print'),
+      icon: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clipRule="evenodd"/>
+        </svg>
+      )
+    },
+    {
+      key: 'reminder-management',
+      label: t('reminder_management'),
+      icon: (
+        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
         </svg>
       )
     },
@@ -618,6 +971,881 @@ const Design1FunctionalApp: React.FC = () => {
       )
     }
   ];
+
+  // Render Prescriptions Management view
+  const renderPrescriptions = () => {
+    const filteredPrescriptions = prescriptions.filter(prescription => {
+      const matchesSearch = prescriptionSearch === '' ||
+        prescription.patientName.toLowerCase().includes(prescriptionSearch.toLowerCase()) ||
+        prescription.prescriptionNumber.toLowerCase().includes(prescriptionSearch.toLowerCase()) ||
+        prescription.doctorName.toLowerCase().includes(prescriptionSearch.toLowerCase());
+
+      const matchesStatus = prescriptionStatusFilter === 'all' || prescription.status === prescriptionStatusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3 mb-2">
+            📋 {currentLanguage === 'french' ? 'Gestion des Ordonnances' : 'Sarrafa Magungunan'}
+          </h1>
+          <p className="text-gray-600">
+            {currentLanguage === 'french' ?
+              'Gérez les prescriptions médicales et suivez leur statut' :
+              'Sarrafa magungunan likitanci kuma ku bi matsayinsu'
+            }
+          </p>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <input
+                type="text"
+                placeholder={currentLanguage === 'french' ? 'Rechercher ordonnance...' : 'Binciki magani...'}
+                value={prescriptionSearch}
+                onChange={(e) => setPrescriptionSearch(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg"
+              />
+            </div>
+
+            <select
+              value={prescriptionStatusFilter}
+              onChange={(e) => setPrescriptionStatusFilter(e.target.value as typeof prescriptionStatusFilter)}
+              className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg min-w-[150px]"
+            >
+              <option value="all">{currentLanguage === 'french' ? 'Tous les statuts' : 'Dukan matsayi'}</option>
+              <option value="active">{currentLanguage === 'french' ? 'Actives' : 'Masu aiki'}</option>
+              <option value="completed">{currentLanguage === 'french' ? 'Terminées' : 'An gama'}</option>
+              <option value="cancelled">{currentLanguage === 'french' ? 'Annulées' : 'An soke'}</option>
+            </select>
+
+            <button
+              onClick={() => setShowPrescriptionForm(true)}
+              className="bg-gray-800 text-white px-6 py-3 rounded-lg hover:bg-gray-900 transition-colors font-medium"
+            >
+              + {currentLanguage === 'french' ? 'Nouvelle Ordonnance' : 'Sabon Magani'}
+            </button>
+          </div>
+        </div>
+
+        {/* Prescriptions Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filteredPrescriptions.map((prescription) => (
+            <div
+              key={prescription.id}
+              className="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => {
+                setSelectedPrescription(prescription);
+                setShowPrescriptionDetails(true);
+              }}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-semibold text-gray-900">{prescription.patientName}</h3>
+                  <p className="text-sm text-gray-500">#{prescription.prescriptionNumber}</p>
+                </div>
+                <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  prescription.status === 'active' ? 'bg-green-100 text-green-800' :
+                  prescription.status === 'completed' ? 'bg-blue-100 text-blue-800' :
+                  'bg-red-100 text-red-800'
+                }`}>
+                  {prescription.status === 'active' ? (currentLanguage === 'french' ? 'Active' : 'Yana aiki') :
+                   prescription.status === 'completed' ? (currentLanguage === 'french' ? 'Terminée' : 'An gama') :
+                   (currentLanguage === 'french' ? 'Annulée' : 'An soke')}
+                </div>
+              </div>
+
+              {/* Details */}
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Médecin' : 'Likita'}:</span>
+                  <span className="font-medium">{prescription.doctorName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Date' : 'Kwanan wata'}:</span>
+                  <span className="font-medium">
+                    {new Date(prescription.dateIssued).toLocaleDateString(currentLanguage === 'hausa' ? 'ha' : 'fr-FR')}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Diagnostic' : 'Bincike'}:</span>
+                  <span className="font-medium text-right">{prescription.diagnosis}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Médicaments' : 'Magunguna'}:</span>
+                  <span className="font-medium">{prescription.medications.length}</span>
+                </div>
+              </div>
+
+              {/* Medications Preview */}
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <p className="text-xs text-gray-500 mb-2">
+                  {currentLanguage === 'french' ? 'Médicaments prescrits:' : 'Magungunan da aka rubuta:'}
+                </p>
+                <div className="space-y-1">
+                  {prescription.medications.slice(0, 2).map((med, index) => (
+                    <div key={index} className="text-xs text-gray-700">
+                      • {med.name} {med.dosage} - {med.frequency}
+                    </div>
+                  ))}
+                  {prescription.medications.length > 2 && (
+                    <div className="text-xs text-gray-500">
+                      +{prescription.medications.length - 2} {currentLanguage === 'french' ? 'autres' : 'wasu'}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {filteredPrescriptions.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">📋</div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              {currentLanguage === 'french' ? 'Aucune ordonnance trouvée' : 'Babu magungunan da aka samu'}
+            </h3>
+            <p className="text-gray-500">
+              {currentLanguage === 'french' ?
+                'Aucune ordonnance ne correspond à vos critères de recherche.' :
+                'Babu magungunan da ya dace da bukatun binciken ku.'
+              }
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Render Pharmacy Management view
+  const renderPharmacy = () => {
+    const filteredMedications = medications.filter(medication => {
+      const matchesSearch = medicationSearch === '' ||
+        medication.name.toLowerCase().includes(medicationSearch.toLowerCase()) ||
+        medication.description?.toLowerCase().includes(medicationSearch.toLowerCase());
+
+      const matchesCategory = medicationCategoryFilter === 'all' || medication.category === medicationCategoryFilter;
+
+      return matchesSearch && matchesCategory;
+    });
+
+    const lowStockMedications = medications.filter(med => med.stock < 100);
+    const totalValue = medications.reduce((total, med) => total + (med.stock * med.price), 0);
+
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3 mb-2">
+            💊 {currentLanguage === 'french' ? 'Gestion de la Pharmacie' : 'Sarrafa Kantin Magani'}
+          </h1>
+          <p className="text-gray-600">
+            {currentLanguage === 'french' ?
+              'Gérez l\'inventaire des médicaments et surveillez les stocks' :
+              'Sarrafa kididdigar magunguna kuma ku lura da ajiya'
+            }
+          </p>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-white rounded-xl shadow-sm border p-4">
+            <div className="text-2xl font-bold text-gray-900">{medications.length}</div>
+            <div className="text-gray-600 text-sm">
+              {currentLanguage === 'french' ? 'Total Médicaments' : 'Jimlar Magunguna'}
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border p-4">
+            <div className="text-2xl font-bold text-red-600">{lowStockMedications.length}</div>
+            <div className="text-gray-600 text-sm">
+              {currentLanguage === 'french' ? 'Stock Faible' : 'Karancin Ajiya'}
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border p-4">
+            <div className="text-2xl font-bold text-gray-900">
+              {medications.reduce((total, med) => total + med.stock, 0)}
+            </div>
+            <div className="text-gray-600 text-sm">
+              {currentLanguage === 'french' ? 'Unités en Stock' : 'Raka\'o a Ajiya'}
+            </div>
+          </div>
+          <div className="bg-white rounded-xl shadow-sm border p-4">
+            <div className="text-2xl font-bold text-green-600">
+              {totalValue.toLocaleString()} CFA
+            </div>
+            <div className="text-gray-600 text-sm">
+              {currentLanguage === 'french' ? 'Valeur Totale' : 'Jimlar Darajar'}
+            </div>
+          </div>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <input
+                type="text"
+                placeholder={currentLanguage === 'french' ? 'Rechercher médicament...' : 'Binciki magani...'}
+                value={medicationSearch}
+                onChange={(e) => setMedicationSearch(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg"
+              />
+            </div>
+
+            <select
+              value={medicationCategoryFilter}
+              onChange={(e) => setMedicationCategoryFilter(e.target.value as typeof medicationCategoryFilter)}
+              className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg min-w-[150px]"
+            >
+              <option value="all">{currentLanguage === 'french' ? 'Toutes catégories' : 'Dukan nau\'i'}</option>
+              <option value="antibiotic">{currentLanguage === 'french' ? 'Antibiotiques' : 'Maganin kashe-kashe'}</option>
+              <option value="painkiller">{currentLanguage === 'french' ? 'Antalgiques' : 'Maganin zafi'}</option>
+              <option value="antihistamine">{currentLanguage === 'french' ? 'Antihistaminiques' : 'Maganin hazo'}</option>
+              <option value="antihypertensive">{currentLanguage === 'french' ? 'Antihypertenseurs' : 'Maganin hawan jini'}</option>
+              <option value="antidiabetic">{currentLanguage === 'french' ? 'Antidiabétiques' : 'Maganin sukari'}</option>
+              <option value="other">{currentLanguage === 'french' ? 'Autres' : 'Wasu'}</option>
+            </select>
+
+            <button
+              onClick={() => setShowMedicationForm(true)}
+              className="bg-gray-800 text-white px-6 py-3 rounded-lg hover:bg-gray-900 transition-colors font-medium"
+            >
+              + {currentLanguage === 'french' ? 'Ajouter Médicament' : 'Ƙara Magani'}
+            </button>
+          </div>
+        </div>
+
+        {/* Medications Grid */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filteredMedications.map((medication) => (
+            <div
+              key={medication.id}
+              className="bg-white rounded-xl shadow-sm border p-6 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => {
+                setSelectedMedication(medication);
+                setShowMedicationDetails(true);
+              }}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-semibold text-gray-900">{medication.name}</h3>
+                  <p className="text-sm text-gray-500">{medication.dosage}</p>
+                </div>
+                <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  medication.stock < 50 ? 'bg-red-100 text-red-800' :
+                  medication.stock < 100 ? 'bg-yellow-100 text-yellow-800' :
+                  'bg-green-100 text-green-800'
+                }`}>
+                  {medication.stock} {currentLanguage === 'french' ? 'unités' : 'raka\'o'}
+                </div>
+              </div>
+
+              {/* Details */}
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Type' : 'Nau\'i'}:</span>
+                  <span className="font-medium capitalize">{medication.type}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Catégorie' : 'Iri'}:</span>
+                  <span className="font-medium capitalize">{medication.category}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Prix' : 'Farashi'}:</span>
+                  <span className="font-medium">{medication.price} CFA</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Valeur' : 'Daraja'}:</span>
+                  <span className="font-medium">{(medication.stock * medication.price).toLocaleString()} CFA</span>
+                </div>
+              </div>
+
+              {/* Description */}
+              {medication.description && (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                  <p className="text-xs text-gray-600">{medication.description}</p>
+                </div>
+              )}
+
+              {/* Stock Warning */}
+              {medication.stock < 100 && (
+                <div className="mt-4 p-2 bg-orange-50 border border-orange-200 rounded text-xs text-orange-800">
+                  ⚠️ {currentLanguage === 'french' ? 'Stock faible - Réapprovisionner' : 'Ajiya kaɗan - A sake cika'}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {filteredMedications.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">💊</div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              {currentLanguage === 'french' ? 'Aucun médicament trouvé' : 'Babu maganin da aka samu'}
+            </h3>
+            <p className="text-gray-500">
+              {currentLanguage === 'french' ?
+                'Aucun médicament ne correspond à vos critères de recherche.' :
+                'Babu maganin da ya dace da bukatun binciken ku.'
+              }
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Render Administration view
+  const renderAdministration = () => {
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3 mb-2">
+            ⚙️ {currentLanguage === 'french' ? 'Panneau d\'Administration' : 'Panel na Gudanarwa'}
+          </h1>
+          <p className="text-gray-600">
+            {currentLanguage === 'french' ?
+              'Gérez les utilisateurs, paramètres et rapports du système' :
+              'Sarrafa masu amfani, saitunan da rahoton tsarin'
+            }
+          </p>
+        </div>
+
+        {/* Section Navigation */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          <div className="flex flex-wrap gap-2">
+            {[
+              { key: 'users', label: currentLanguage === 'french' ? 'Utilisateurs' : 'Masu Amfani', icon: '👥' },
+              { key: 'settings', label: currentLanguage === 'french' ? 'Paramètres' : 'Saitunan', icon: '⚙️' },
+              { key: 'reports', label: currentLanguage === 'french' ? 'Rapports' : 'Rahotanni', icon: '📊' },
+              { key: 'audit', label: currentLanguage === 'french' ? 'Audit' : 'Bincike', icon: '🔍' }
+            ].map((section) => (
+              <button
+                key={section.key}
+                onClick={() => setAdminSection(section.key as typeof adminSection)}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  adminSection === section.key
+                    ? 'bg-gray-800 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {section.icon} {section.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section Content */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          {adminSection === 'users' && (
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {currentLanguage === 'french' ? 'Gestion des Utilisateurs' : 'Sarrafa Masu Amfani'}
+              </h3>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { name: 'Dr. Fatima Issoufou', role: 'Médecin', status: 'active', lastLogin: '2024-01-15' },
+                  { name: 'Dr. Aminata Diallo', role: 'Pédiatre', status: 'active', lastLogin: '2024-01-14' },
+                  { name: 'Infirmière Marie', role: 'Infirmière', status: 'active', lastLogin: '2024-01-16' },
+                  { name: 'Admin Système', role: 'Administrateur', status: 'active', lastLogin: '2024-01-16' }
+                ].map((user, index) => (
+                  <div key={index} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium text-gray-900">{user.name}</h4>
+                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    </div>
+                    <p className="text-sm text-gray-600">{user.role}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {currentLanguage === 'french' ? 'Dernière connexion' : 'Shiga na ƙarshe'}: {user.lastLogin}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {adminSection === 'settings' && (
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {currentLanguage === 'french' ? 'Paramètres du Système' : 'Saitunan Tsarin'}
+              </h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between py-3 border-b border-gray-200">
+                  <div>
+                    <h4 className="font-medium text-gray-900">
+                      {currentLanguage === 'french' ? 'Notifications automatiques' : 'Sanarwar atomatik'}
+                    </h4>
+                    <p className="text-sm text-gray-600">
+                      {currentLanguage === 'french' ?
+                        'Envoyer des rappels SMS aux patients' :
+                        'Aika tunawa SMS ga majiyyata'
+                      }
+                    </p>
+                  </div>
+                  <div className="w-12 h-6 bg-green-500 rounded-full relative">
+                    <div className="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5"></div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between py-3 border-b border-gray-200">
+                  <div>
+                    <h4 className="font-medium text-gray-900">
+                      {currentLanguage === 'french' ? 'Sauvegarde automatique' : 'Ajiyar atomatik'}
+                    </h4>
+                    <p className="text-sm text-gray-600">
+                      {currentLanguage === 'french' ?
+                        'Sauvegarde quotidienne des données' :
+                        'Ajiyar bayanai na yau da kullun'
+                      }
+                    </p>
+                  </div>
+                  <div className="w-12 h-6 bg-green-500 rounded-full relative">
+                    <div className="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {adminSection === 'reports' && (
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {currentLanguage === 'french' ? 'Rapports et Statistiques' : 'Rahotanni da Kididdiga'}
+              </h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="border border-gray-200 rounded-lg p-4">
+                  <h4 className="font-medium text-gray-900 mb-2">
+                    {currentLanguage === 'french' ? 'Patients ce mois' : 'Majiyyata wannan wata'}
+                  </h4>
+                  <div className="text-3xl font-bold text-gray-900">247</div>
+                  <p className="text-sm text-green-600">+12% vs mois dernier</p>
+                </div>
+                <div className="border border-gray-200 rounded-lg p-4">
+                  <h4 className="font-medium text-gray-900 mb-2">
+                    {currentLanguage === 'french' ? 'Revenus ce mois' : 'Kudade wannan wata'}
+                  </h4>
+                  <div className="text-3xl font-bold text-gray-900">1.2M CFA</div>
+                  <p className="text-sm text-green-600">+8% vs mois dernier</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {adminSection === 'audit' && (
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {currentLanguage === 'french' ? 'Journal d\'Audit' : 'Littafin Bincike'}
+              </h3>
+              <div className="space-y-3">
+                {[
+                  { action: 'Connexion utilisateur', user: 'Dr. Fatima Issoufou', time: '15:30', date: '2024-01-16' },
+                  { action: 'Création ordonnance', user: 'Dr. Aminata Diallo', time: '14:22', date: '2024-01-16' },
+                  { action: 'Modification patient', user: 'Infirmière Marie', time: '13:15', date: '2024-01-16' },
+                  { action: 'Sauvegarde système', user: 'Système', time: '12:00', date: '2024-01-16' }
+                ].map((log, index) => (
+                  <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div>
+                      <p className="font-medium text-gray-900">{log.action}</p>
+                      <p className="text-sm text-gray-600">{log.user}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-900">{log.time}</p>
+                      <p className="text-xs text-gray-500">{log.date}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Render Patient Arrival Management view
+  const renderPatientArrival = () => {
+    // Patient arrival notification functions
+    const addNotification = (type: 'success' | 'warning' | 'info', message: string) => {
+      const notification = {
+        id: Date.now().toString(),
+        type,
+        message,
+        timestamp: new Date()
+      };
+
+      setNotifications(prev => [notification, ...prev.slice(0, 3)]);
+
+      setTimeout(() => {
+        setNotifications(prev => prev.filter(n => n.id !== notification.id));
+      }, 5000);
+    };
+
+    const playNotificationSound = () => {
+      if (typeof window !== 'undefined' && window.AudioContext) {
+        const audioContext = new AudioContext();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = 800;
+        oscillator.type = 'sine';
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+      }
+    };
+
+    const triggerVisualFlash = (color: string) => {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: ${color};
+        opacity: 0.4;
+        z-index: 9999;
+        pointer-events: none;
+        animation: fadeInOut 300ms ease-out;
+      `;
+
+      if (!document.getElementById('flash-animation')) {
+        const style = document.createElement('style');
+        style.id = 'flash-animation';
+        style.textContent = `
+          @keyframes fadeInOut {
+            0% { opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      document.body.appendChild(overlay);
+      setTimeout(() => document.body.removeChild(overlay), 300);
+    };
+
+    const handleStatusUpdate = (appointmentId: string, newStatus: 'arrived' | 'no_show' | 'in_progress' | 'completed') => {
+      // Visual and audio feedback
+      if (newStatus === 'arrived') {
+        triggerVisualFlash('#10B981');
+        playNotificationSound();
+        addNotification('success',
+          currentLanguage === 'hausa' ?
+            `Majiyyaci ya zo` :
+            `Patient arrivé`
+        );
+      } else if (newStatus === 'no_show') {
+        triggerVisualFlash('#EF4444');
+        addNotification('warning',
+          currentLanguage === 'hausa' ?
+            `Majiyyaci bai zo ba` :
+            `Patient absent`
+        );
+
+        // Show undo functionality
+        setShowUndoNotification({
+          show: true,
+          appointmentId,
+          originalStatus: 'scheduled',
+          countdown: 10
+        });
+
+        const countdownTimer = setInterval(() => {
+          setShowUndoNotification(prev => {
+            if (prev.countdown <= 1) {
+              clearInterval(countdownTimer);
+              return { show: false, appointmentId: '', originalStatus: '', countdown: 10 };
+            }
+            return { ...prev, countdown: prev.countdown - 1 };
+          });
+        }, 1000);
+
+        setTimeout(() => {
+          setShowUndoNotification({ show: false, appointmentId: '', originalStatus: '', countdown: 10 });
+        }, 10000);
+      }
+
+      // Update appointment status using the hook
+      updateAppointmentStatus(appointmentId, newStatus);
+    };
+
+    const handleUndo = () => {
+      if (showUndoNotification.show) {
+        updateAppointmentStatus(showUndoNotification.appointmentId, showUndoNotification.originalStatus);
+        setShowUndoNotification({ show: false, appointmentId: '', originalStatus: '', countdown: 10 });
+        addNotification('info',
+          currentLanguage === 'hausa' ? 'An sake dawo da yanayin da ya kasance' : 'Statut précédent restauré'
+        );
+      }
+    };
+
+    // Filter appointments for today that are relevant for arrival tracking
+    const todayArrivalAppointments = appointments.filter(appointment => {
+      const matchesSearch = arrivalSearch === '' ||
+        appointment.patientName.toLowerCase().includes(arrivalSearch.toLowerCase()) ||
+        appointment.appointmentNumber.toLowerCase().includes(arrivalSearch.toLowerCase());
+
+      const matchesStatus = arrivalStatusFilter === 'all' ||
+        (arrivalStatusFilter === 'scheduled' && appointment.status === 'confirmed') ||
+        appointment.status === arrivalStatusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    const stats = {
+      total: appointments.length,
+      waiting: appointments.filter(apt => apt.status === 'arrived').length,
+      arrived: appointments.filter(apt => apt.status === 'arrived').length,
+      late: appointments.filter(apt => apt.status === 'late').length,
+      completed: appointments.filter(apt => apt.status === 'completed').length
+    };
+
+    return (
+      <div className="space-y-6">
+        {/* Header with Stats */}
+        <div className="bg-white rounded-xl shadow-sm border p-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                🏥 {currentLanguage === 'french' ? 'Gestion Arrivée Patients' : 'Sarrafa Zuwan Majiyyaci'}
+              </h1>
+              <p className="text-gray-600 mt-1">
+                {new Date().toLocaleDateString(currentLanguage === 'hausa' ? 'ha' : 'fr-FR')}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-3xl font-bold text-gray-900">{stats.waiting}</div>
+              <div className="text-gray-600 text-sm">
+                {currentLanguage === 'french' ? 'En Attente' : 'Masu Jira'}
+              </div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-3xl font-bold text-gray-900">{stats.arrived}</div>
+              <div className="text-gray-600 text-sm">
+                {currentLanguage === 'french' ? 'Arrivés' : 'Sun zo'}
+              </div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-3xl font-bold text-gray-900">{stats.late}</div>
+              <div className="text-gray-600 text-sm">
+                {currentLanguage === 'french' ? 'En Retard' : 'Masu makara'}
+              </div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 rounded-lg">
+              <div className="text-3xl font-bold text-gray-900">{stats.completed}</div>
+              <div className="text-gray-600 text-sm">
+                {currentLanguage === 'french' ? 'Terminés' : 'An gama'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <input
+                type="text"
+                placeholder={currentLanguage === 'french' ? 'Rechercher patient...' : 'Binciki majiyyaci...'}
+                value={arrivalSearch}
+                onChange={(e) => setArrivalSearch(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg"
+              />
+            </div>
+
+            <select
+              value={arrivalStatusFilter}
+              onChange={(e) => setArrivalStatusFilter(e.target.value as typeof arrivalStatusFilter)}
+              className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent text-lg min-w-[150px]"
+            >
+              <option value="all">{currentLanguage === 'french' ? 'Tous' : 'Duka'}</option>
+              <option value="scheduled">{currentLanguage === 'french' ? 'Programmés' : 'An shirya'}</option>
+              <option value="arrived">{currentLanguage === 'french' ? 'Arrivés' : 'Sun zo'}</option>
+              <option value="late">{currentLanguage === 'french' ? 'En retard' : 'Masu makara'}</option>
+              <option value="no_show">{currentLanguage === 'french' ? 'Absents' : 'Ba su zo ba'}</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Patient Arrival Cards */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {todayArrivalAppointments.map((appointment, index) => (
+            <div
+              key={appointment.id}
+              className="bg-white rounded-xl shadow-sm border-l-4 border-gray-400 p-6 hover:shadow-md transition-shadow"
+            >
+              {/* Patient Header */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    {appointment.patientName.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{appointment.patientName}</h3>
+                    <p className="text-sm text-gray-500">#{appointment.appointmentNumber}</p>
+                  </div>
+                </div>
+                <div className="text-2xl">
+                  {appointment.status === 'arrived' ? '✅' :
+                   appointment.status === 'no_show' ? '❌' :
+                   appointment.status === 'completed' ? '✨' : '📅'}
+                </div>
+              </div>
+
+              {/* Appointment Details */}
+              <div className="space-y-2 mb-4 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Heure' : 'Lokaci'}:</span>
+                  <span className="font-medium">{appointment.time}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Service' : 'Sabis'}:</span>
+                  <span className="font-medium">{appointment.serviceName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">{currentLanguage === 'french' ? 'Médecin' : 'Likita'}:</span>
+                  <span className="font-medium">{appointment.doctorName}</span>
+                </div>
+              </div>
+
+              {/* Status Badge */}
+              <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium mb-4 ${
+                appointment.status === 'arrived' ? 'bg-green-100 text-green-800' :
+                appointment.status === 'no_show' ? 'bg-red-100 text-red-800' :
+                appointment.status === 'completed' ? 'bg-blue-100 text-blue-800' :
+                'bg-yellow-100 text-yellow-800'
+              }`}>
+                {appointment.status === 'arrived' ? (currentLanguage === 'french' ? 'Arrivé' : 'Ya zo') :
+                 appointment.status === 'no_show' ? (currentLanguage === 'french' ? 'Absent' : 'Bai zo ba') :
+                 appointment.status === 'completed' ? (currentLanguage === 'french' ? 'Terminé' : 'An gama') :
+                 (currentLanguage === 'french' ? 'Programmé' : 'An shirya')}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-2">
+                {(appointment.status === 'confirmed' || appointment.status === 'scheduled') && (
+                  <>
+                    <button
+                      onClick={() => handleStatusUpdate(appointment.id, 'arrived')}
+                      className="flex-1 bg-gray-800 text-white py-3 px-4 rounded-lg hover:bg-gray-900 transition-colors duration-200 font-medium text-sm"
+                    >
+                      ✅ {currentLanguage === 'french' ? 'ARRIVÉ' : 'YA ZO'}
+                    </button>
+
+                    <button
+                      onClick={() => handleStatusUpdate(appointment.id, 'no_show')}
+                      className="flex-1 bg-gray-700 text-white py-3 px-4 rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm"
+                    >
+                      ❌ {currentLanguage === 'french' ? 'ABSENT' : 'BAI ZO BA'}
+                    </button>
+                  </>
+                )}
+
+                {appointment.status === 'arrived' && (
+                  <button
+                    onClick={() => handleStatusUpdate(appointment.id, 'in_progress')}
+                    className="w-full bg-gray-600 text-white py-3 px-4 rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium text-sm"
+                  >
+                    🏥 {currentLanguage === 'french' ? 'CONSULTATION' : 'DUBAWA'}
+                  </button>
+                )}
+
+                {appointment.status === 'in_progress' && (
+                  <button
+                    onClick={() => handleStatusUpdate(appointment.id, 'completed')}
+                    className="w-full bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition-colors duration-200 font-medium text-sm"
+                  >
+                    ✨ {currentLanguage === 'french' ? 'TERMINÉ' : 'AN GAMA'}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {todayArrivalAppointments.length === 0 && (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">🏥</div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              {currentLanguage === 'french' ? 'Aucun rendez-vous trouvé' : 'Babu alƙawari da aka samu'}
+            </h3>
+            <p className="text-gray-500">
+              {currentLanguage === 'french' ?
+                'Aucun patient ne correspond à vos critères de recherche.' :
+                'Babu majiyyaci da ya dace da bukatun binciken ku.'
+              }
+            </p>
+          </div>
+        )}
+
+        {/* Undo Notification */}
+        {showUndoNotification.show && (
+          <div className="fixed bottom-6 right-6 bg-gray-800 text-white p-4 rounded-lg shadow-lg z-50 max-w-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">
+                  {currentLanguage === 'french' ? 'Action annulable' : 'Ana iya sokewa'}
+                </p>
+                <p className="text-xs opacity-90">
+                  {currentLanguage === 'french' ?
+                    `Annulation dans ${showUndoNotification.countdown}s` :
+                    `Soke a ${showUndoNotification.countdown} daƙiƙa`
+                  }
+                </p>
+              </div>
+              <button
+                onClick={handleUndo}
+                className="bg-white text-gray-800 px-3 py-1 rounded font-semibold text-sm hover:bg-gray-100"
+              >
+                {currentLanguage === 'french' ? 'ANNULER' : 'SOKE'}
+              </button>
+            </div>
+            <div className="w-full bg-gray-700 rounded-full h-1 mt-2">
+              <div
+                className="bg-white h-1 rounded-full transition-all duration-1000 ease-linear"
+                style={{ width: `${((10 - showUndoNotification.countdown) / 10) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Notifications */}
+        <div className="fixed top-6 right-6 z-50 space-y-3">
+          {notifications.map((notification) => (
+            <div
+              key={notification.id}
+              className={`max-w-sm p-4 rounded-lg shadow-lg text-white ${
+                notification.type === 'success' ? 'bg-gray-700' :
+                notification.type === 'warning' ? 'bg-gray-600' : 'bg-gray-800'
+              }`}
+            >
+              <p className="font-medium text-sm">{notification.message}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -730,9 +1958,12 @@ const Design1FunctionalApp: React.FC = () => {
                  currentView === 'prescriptions' ? t('prescriptions') :
                  currentView === 'pharmacy' ? t('pharmacy') :
                  currentView === 'patient-arrival' ? t('patient_arrival') :
+                 currentView === 'emergency-print' ? t('emergency_print') :
+                 currentView === 'week-glance' ? t('week_glance') :
+                 currentView === 'reminder-management' ? t('reminder_management') :
                  t('admin')}
               </h2>
-              <p className="text-gray-600">Healthcare Management System for Niger</p>
+              <p className="text-gray-600">{t('healthcare_system')}</p>
             </div>
 
             <div className="flex items-center space-x-4">
@@ -777,7 +2008,7 @@ const Design1FunctionalApp: React.FC = () => {
                 onClick={() => setShowPatientForm(true)}
                 className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500"
               >
-                + New Patient
+                + {t('new_patient')}
               </button>
             </div>
           </div>
@@ -789,66 +2020,750 @@ const Design1FunctionalApp: React.FC = () => {
           {/* Render Content Based on Current View */}
           {currentView === 'dashboard' && renderDashboard()}
 
-          {currentView === 'patient-arrival' && (
+          {currentView === 'patient-arrival' && renderPatientArrival()}
+
+          {currentView === 'emergency-print' && (
+            <EmergencyPrint
+              clinicId="clinic-001"
+              selectedDate={currentDate}
+              isOfflineMode={false}
+              appointments={appointments.map(apt => ({
+                id: apt.id,
+                patientId: apt.id,
+                patientName: apt.patientName,
+                phoneNumber: '+22770123456', // Mock phone number
+                serviceType: apt.serviceName,
+                appointmentDate: new Date(apt.appointmentDate),
+                appointmentTime: apt.time,
+                status: apt.status as 'pending' | 'confirmed' | 'arrived' | 'completed' | 'cancelled' | 'no_show',
+                specialInstructions: apt.notes,
+                confirmationNumber: apt.appointmentNumber
+              }))}
+              currentLanguage={currentLanguage}
+              onPrintComplete={(success) => {
+                console.log('Print completed:', success);
+              }}
+            />
+          )}
+
+          {currentView === 'week-glance' && (
             <div className="space-y-6">
-              <SimplePatientArrival />
-              <RobustPatientArrival />
-            </div>
-          )}
-
-          {currentView === 'patients' && (
-            <div className="bg-white rounded-xl shadow-sm p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Patient Management</h3>
-              <p className="text-gray-600">Patient management features will be displayed here.</p>
-            </div>
-          )}
-
-          {currentView === 'appointments' && (
-            <div className="bg-white rounded-xl shadow-sm p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Appointment Management</h3>
-              <div className="space-y-4">
-                {appointments.map((appointment) => (
-                  <div key={appointment.id} className="border border-gray-200 rounded-lg p-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-medium text-gray-900">{appointment.patientName}</h4>
-                        <p className="text-sm text-gray-600">Dr. {appointment.doctorName}</p>
-                        <p className="text-sm text-gray-500">{appointment.serviceName}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-medium text-gray-900">{appointment.time}</p>
-                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
-                          appointment.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                          appointment.status === 'scheduled' ? 'bg-blue-100 text-blue-800' :
-                          appointment.status === 'completed' ? 'bg-gray-100 text-gray-800' :
-                          'bg-red-100 text-red-800'
-                        }`}>
-                          {appointment.status.toUpperCase()}
-                        </span>
-                      </div>
+              <div className="bg-white rounded-lg shadow-sm border">
+                <div className="p-6 border-b">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {t('week_glance')} - {currentLanguage === 'french' ? 'Aperçu Hebdomadaire' : 'Duban Mako'}
+                      </h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {currentLanguage === 'french'
+                          ? 'Gestion des rendez-vous avec navigation par semaine et marquage d\'arrivée'
+                          : 'Sarrafa alƙawari tare da kewayawa ta mako da alamar isowa'
+                        }
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => setCurrentDate(new Date())}
+                        className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+{t('today_button')}
+                      </button>
+                      <button
+                        onClick={() => setShowAppointmentForm(true)}
+                        className="bg-teal-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      >
+                        + {t('new_appointment')}
+                      </button>
                     </div>
                   </div>
-                ))}
+                </div>
+
+                {appointmentsLoading ? (
+                  <div className="p-8 text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                    <p className="text-gray-600 mt-2">
+                      {currentLanguage === 'french' ? 'Chargement des rendez-vous...' : 'Ana ɗaukar alƙawari...'}
+                    </p>
+                  </div>
+                ) : appointmentsError ? (
+                  <div className="p-8 text-center">
+                    <div className="text-red-600 text-sm">
+                      {currentLanguage === 'french' ? 'Erreur de chargement' : 'Kuskuren ɗaukaka'}: {appointmentsError}
+                    </div>
+                  </div>
+                ) : (
+                  <AppointmentGrid
+                    appointments={hookAppointments}
+                    currentLanguage={currentLanguage}
+                    selectedDate={currentDate}
+                    onDateChange={setCurrentDate}
+                    onAppointmentClick={(appointment) => {
+                      // Convert hook appointment to display format for modal
+                      const displayAppointment = transformAppointmentToDisplay(appointment);
+                      setSelectedAppointment(displayAppointment);
+                      setShowAppointmentDetails(true);
+                    }}
+                    onStatusUpdate={async (appointmentId, newStatus) => {
+                      try {
+                        await updateAppointmentStatus(appointmentId, newStatus);
+                        console.log('Status updated successfully');
+                      } catch (error) {
+                        console.error('Failed to update status:', error);
+                      }
+                    }}
+                  />
+                )}
               </div>
             </div>
           )}
 
-          {(currentView === 'prescriptions' || currentView === 'pharmacy' || currentView === 'admin') && (
-            <div className="bg-white rounded-xl shadow-sm p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                {currentView === 'prescriptions' ? 'Prescription Management' :
-                 currentView === 'pharmacy' ? 'Pharmacy Management' :
-                 'Administration Panel'}
-              </h3>
-              <p className="text-gray-600">
-                {currentView === 'prescriptions' ? 'Prescription management features will be displayed here.' :
-                 currentView === 'pharmacy' ? 'Pharmacy management features will be displayed here.' :
-                 'Administration features will be displayed here.'}
-              </p>
+          {currentView === 'patients' && (
+            <div className="space-y-6">
+              {/* Patient Search Header */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">{t('patient_management')}</h3>
+                    <p className="text-gray-600">{t('search_manage_add')}</p>
+                  </div>
+                  <button
+                    onClick={() => setShowPatientForm(true)}
+                    className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  >
+                    + {t('add_new_patient')}
+                  </button>
+                </div>
+
+                {/* Patient Search Component */}
+                <PatientSearch
+                  currentLanguage={currentLanguage}
+                  allPatients={patients.map(p => ({
+                    id: p.id,
+                    firstName: p.firstName,
+                    lastName: p.lastName,
+                    phoneNumber: p.phone,
+                    preferredLanguage: p.preferredLanguage,
+                    lastVisitDate: p.lastVisit,
+                    medicalRecordNumber: p.patientNumber
+                  }))}
+                  onPatientSelect={(searchPatient) => {
+                    // Find the full patient object from our patients array
+                    const fullPatient = patients.find(p => p.id === searchPatient.id);
+                    if (fullPatient) {
+                      setSelectedPatient(fullPatient);
+                      setShowPatientDetails(true);
+                    }
+                  }}
+                  onQuickAdd={async (patientData) => {
+                    // Create new patient from quick add
+                    const newPatient: Patient = {
+                      id: Math.random().toString(36).substr(2, 9),
+                      patientNumber: `PAT${Date.now().toString().slice(-6)}`,
+                      firstName: patientData.firstName || '',
+                      lastName: patientData.lastName || '',
+                      dateOfBirth: '1990-01-01', // Default, will be updated
+                      gender: 'M', // Default, will be updated
+                      phone: patientData.phoneNumber || '',
+                      emergencyContact: '',
+                      address: '',
+                      preferredLanguage: patientData.preferredLanguage || currentLanguage,
+                      department: 'General Medicine'
+                    };
+
+                    setPatients(prev => [...prev, newPatient]);
+                    setSelectedPatient(newPatient);
+                    setShowPatientDetails(true);
+
+                    // Return the PatientSearch-compatible format
+                    return {
+                      id: newPatient.id,
+                      firstName: newPatient.firstName,
+                      lastName: newPatient.lastName,
+                      phoneNumber: newPatient.phone,
+                      preferredLanguage: newPatient.preferredLanguage,
+                      lastVisitDate: newPatient.lastVisit,
+                      medicalRecordNumber: newPatient.patientNumber
+                    };
+                  }}
+                  className="w-full"
+                />
+              </div>
+
+              {/* Patient Grid */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="text-lg font-semibold text-gray-900">{t('all_patients')}</h4>
+                  <div className="flex space-x-2">
+                    <select
+                      value={genderFilter}
+                      onChange={(e) => setGenderFilter(e.target.value as 'all' | 'M' | 'F')}
+                      className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    >
+                      <option value="all">{t('all_genders')}</option>
+                      <option value="M">{t('male')}</option>
+                      <option value="F">{t('female')}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {patients
+                    .filter(patient => genderFilter === 'all' || patient.gender === genderFilter)
+                    .filter(patient =>
+                      patientSearch === '' ||
+                      patient.firstName.toLowerCase().includes(patientSearch.toLowerCase()) ||
+                      patient.lastName.toLowerCase().includes(patientSearch.toLowerCase()) ||
+                      patient.phone.includes(patientSearch) ||
+                      patient.patientNumber.toLowerCase().includes(patientSearch.toLowerCase())
+                    )
+                    .map((patient) => (
+                      <div
+                        key={patient.id}
+                        className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                        onClick={() => {
+                          setSelectedPatient(patient);
+                          setShowPatientDetails(true);
+                        }}
+                      >
+                        <div className="flex justify-between items-start mb-2">
+                          <div>
+                            <h5 className="font-medium text-gray-900">
+                              {patient.firstName} {patient.lastName}
+                            </h5>
+                            <p className="text-sm text-gray-600">{patient.patientNumber}</p>
+                          </div>
+                          <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                            patient.gender === 'M' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'
+                          }`}>
+                            {patient.gender === 'M' ? t('male') : t('female')}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1 text-sm text-gray-600">
+                          <p>📞 {patient.phone}</p>
+                          <p>🏥 {patient.department}</p>
+                          <p>🗣️ {patient.preferredLanguage === 'french' ? 'Français' : 'Hausa'}</p>
+                          {patient.lastVisit && (
+                            <p>📅 {t('last_visit')}: {new Date(patient.lastVisit).toLocaleDateString()}</p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
             </div>
           )}
+
+          {currentView === 'appointments' && (
+            <div className="space-y-6">
+              {/* Appointments Header */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">{t('appointment_management')}</h3>
+                    <p className="text-gray-600">{t('today_appointments')}</p>
+                  </div>
+                  <button
+                    onClick={() => setShowAppointmentForm(true)}
+                    className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  >
+                    + {t('new_appointment')}
+                  </button>
+                </div>
+
+                {/* Filters and Search */}
+                <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder={t('search_appointments')}
+                      value={appointmentSearch}
+                      onChange={(e) => setAppointmentSearch(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    />
+                  </div>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                    className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  >
+                    <option value="all">{t('all_status')}</option>
+                    <option value="scheduled">{t('scheduled')}</option>
+                    <option value="confirmed">{t('confirmed')}</option>
+                    <option value="completed">{t('completed')}</option>
+                    <option value="cancelled">{t('cancelled')}</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Appointments Statistics */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd"/>
+                      </svg>
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">Total</p>
+                      <p className="text-2xl font-bold text-gray-900">{filteredAppointments.length}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/>
+                      </svg>
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('confirmed')}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {filteredAppointments.filter(a => a.status === 'confirmed').length}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/>
+                      </svg>
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('scheduled')}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {filteredAppointments.filter(a => a.status === 'scheduled').length}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex items-center">
+                    <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd"/>
+                      </svg>
+                    </div>
+                    <div className="ml-4">
+                      <p className="text-sm font-medium text-gray-600">{t('completed')}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {filteredAppointments.filter(a => a.status === 'completed').length}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Appointments List */}
+              <div className="bg-white rounded-xl shadow-sm border">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h4 className="text-lg font-semibold text-gray-900">{t('today_appointments')}</h4>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('patient_name')}
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('doctor')}
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('service')}
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('time')}
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('status')}
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          {t('actions')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {filteredAppointments.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                            <div className="flex flex-col items-center">
+                              <svg className="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3a4 4 0 118 0v4m-4 6v6m0-6h.01" />
+                              </svg>
+                              <h3 className="text-lg font-medium text-gray-900 mb-1">{t('no_appointments')}</h3>
+                              <p className="text-gray-500">Aucun rendez-vous trouvé pour aujourd'hui</p>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredAppointments.map((appointment) => (
+                          <tr key={appointment.id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
+                                <div className="w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
+                                  <span className="text-sm font-medium text-teal-600">
+                                    {appointment.patientName.split(' ').map(n => n[0]).join('')}
+                                  </span>
+                                </div>
+                                <div className="ml-4">
+                                  <div className="text-sm font-medium text-gray-900">{appointment.patientName}</div>
+                                  <div className="text-sm text-gray-500">#{appointment.appointmentNumber}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-gray-900">Dr. {appointment.doctorName}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-gray-900">{appointment.serviceName}</div>
+                              <div className="text-sm text-gray-500">{appointment.duration} min</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-gray-900">{appointment.time}</div>
+                              <div className="text-sm text-gray-500">{new Date(appointment.appointmentDate).toLocaleDateString('fr-FR')}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                appointment.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                                appointment.status === 'scheduled' ? 'bg-blue-100 text-blue-800' :
+                                appointment.status === 'completed' ? 'bg-gray-100 text-gray-800' :
+                                'bg-red-100 text-red-800'
+                              }`}>
+                                {t(appointment.status)}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div className="flex space-x-2">
+                                {appointment.status === 'scheduled' && (
+                                  <button
+                                    onClick={() => updateAppointmentStatus(appointment.id, 'confirmed')}
+                                    className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  >
+                                    {t('confirm')}
+                                  </button>
+                                )}
+                                {appointment.status === 'confirmed' && (
+                                  <button
+                                    onClick={() => updateAppointmentStatus(appointment.id, 'completed')}
+                                    className="bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500"
+                                  >
+                                    {t('complete')}
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => {
+                                    setSelectedAppointment(appointment);
+                                    setShowAppointmentDetails(true);
+                                  }}
+                                  className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                  {t('view_details')}
+                                </button>
+                                {appointment.status !== 'completed' && appointment.status !== 'cancelled' && (
+                                  <button
+                                    onClick={() => updateAppointmentStatus(appointment.id, 'cancelled')}
+                                    className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+                                  >
+                                    {t('cancel')}
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {currentView === 'reminder-management' && (
+            <ReminderManagement
+              currentLanguage={currentLanguage}
+              clinicId="clinic-001"
+              onConfigUpdate={(config) => {
+                console.log('Reminder config updated:', config);
+              }}
+            />
+          )}
+
+          {currentView === 'prescriptions' && renderPrescriptions()}
+
+          {currentView === 'pharmacy' && renderPharmacy()}
+
+          {currentView === 'admin' && renderAdministration()}
         </main>
       </div>
+
+      {/* Appointment Details Modal */}
+      {showAppointmentDetails && selectedAppointment && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-xl font-semibold text-gray-900">
+                  Détails du Rendez-vous #{selectedAppointment.appointmentNumber}
+                </h3>
+                <button
+                  onClick={() => setShowAppointmentDetails(false)}
+                  className="text-gray-400 hover:text-gray-600 focus:outline-none"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Patient</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.patientName}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Médecin</label>
+                    <p className="mt-1 text-sm text-gray-900">Dr. {selectedAppointment.doctorName}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Service</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.serviceName}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Type</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.type}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Date</label>
+                    <p className="mt-1 text-sm text-gray-900">
+                      {new Date(selectedAppointment.appointmentDate).toLocaleDateString('fr-FR')}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Heure</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.time}</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Durée</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.duration} minutes</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Statut</label>
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                      selectedAppointment.status === 'confirmed' ? 'bg-green-100 text-green-800' :
+                      selectedAppointment.status === 'scheduled' ? 'bg-blue-100 text-blue-800' :
+                      selectedAppointment.status === 'completed' ? 'bg-gray-100 text-gray-800' :
+                      'bg-red-100 text-red-800'
+                    }`}>
+                      {t(selectedAppointment.status)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Coût Total</label>
+                  <p className="mt-1 text-sm text-gray-900">{selectedAppointment.totalCost.toLocaleString()} CFA</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Priorité</label>
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                    selectedAppointment.priority === 'urgent' ? 'bg-red-100 text-red-800' :
+                    selectedAppointment.priority === 'high' ? 'bg-orange-100 text-orange-800' :
+                    'bg-gray-100 text-gray-800'
+                  }`}>
+                    {t(selectedAppointment.priority)}
+                  </span>
+                </div>
+
+                {selectedAppointment.notes && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Notes</label>
+                    <p className="mt-1 text-sm text-gray-900">{selectedAppointment.notes}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-8 flex justify-between">
+                <div className="flex space-x-3">
+                  {selectedAppointment.status === 'scheduled' && (
+                    <button
+                      onClick={() => {
+                        updateAppointmentStatus(selectedAppointment.id, 'confirmed');
+                        setShowAppointmentDetails(false);
+                      }}
+                      className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                    >
+                      {t('confirm')}
+                    </button>
+                  )}
+                  {selectedAppointment.status === 'confirmed' && (
+                    <button
+                      onClick={() => {
+                        updateAppointmentStatus(selectedAppointment.id, 'completed');
+                        setShowAppointmentDetails(false);
+                      }}
+                      className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                    >
+                      {t('complete')}
+                    </button>
+                  )}
+                  {selectedAppointment.status !== 'completed' && selectedAppointment.status !== 'cancelled' && (
+                    <button
+                      onClick={() => {
+                        updateAppointmentStatus(selectedAppointment.id, 'cancelled');
+                        setShowAppointmentDetails(false);
+                      }}
+                      className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                    >
+                      {t('cancel')}
+                    </button>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowAppointmentDetails(false)}
+                  className="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors"
+                >
+                  Fermer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* New Appointment Form Modal */}
+      {showAppointmentForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-xl font-semibold text-gray-900">
+                  {t('new_appointment')}
+                </h3>
+                <button
+                  onClick={() => setShowAppointmentForm(false)}
+                  className="text-gray-400 hover:text-gray-600 focus:outline-none"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <form className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Patient</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                      <option value="">Sélectionner un patient</option>
+                      {patients.map(patient => (
+                        <option key={patient.id} value={patient.id}>
+                          {patient.firstName} {patient.lastName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Service</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                      <option value="">Sélectionner un service</option>
+                      <option value="general">Médecine Générale</option>
+                      <option value="pediatric">Pédiatrie</option>
+                      <option value="antenatal">Soins Prénatals</option>
+                      <option value="emergency">Urgence</option>
+                      <option value="follow-up">Suivi</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Date</label>
+                    <input
+                      type="date"
+                      className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Heure</label>
+                    <input
+                      type="time"
+                      className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Durée (minutes)</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                      <option value="30">30 minutes</option>
+                      <option value="45">45 minutes</option>
+                      <option value="60">60 minutes</option>
+                      <option value="90">90 minutes</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Priorité</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                      <option value="normal">Normal</option>
+                      <option value="high">Élevé</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Notes</label>
+                  <textarea
+                    rows={3}
+                    className="mt-1 block w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    placeholder="Notes supplémentaires..."
+                  ></textarea>
+                </div>
+
+                <div className="flex justify-end space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowAppointmentForm(false)}
+                    className="bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    className="bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors"
+                  >
+                    Créer le Rendez-vous
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

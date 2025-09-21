@@ -11,13 +11,13 @@
         "outputPath": "dist/apps/communication-domain",
         "main": "apps/communication-domain/src/main.ts",
         "tsConfig": "apps/communication-domain/tsconfig.app.json",
-        "assets": ["apps/communication-domain/src/assets"]
+        "assets": ["apps/communication-domain/src/assets", "apps/communication-domain/src/bootstrap.js"]
       }
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node dist/apps/communication-domain/main.js",
+        "command": "node dist/apps/communication-domain/src/bootstrap.js",
         "cwd": "{workspaceRoot}"
       },
       "dependsOn": ["build"]
@@ -37,7 +37,7 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
+      "executor": "@nx/eslint:eslint",
       "options": {
         "lintFilePatterns": ["apps/communication-domain/**/*.ts"]
       }

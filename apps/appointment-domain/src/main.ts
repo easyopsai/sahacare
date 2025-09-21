@@ -1,156 +1,107 @@
 /**
- * SahaCare Appointment Domain Service Entry Point.
+ * Main entry point for SahaCare Appointment Domain Service
  * 
- * Appointment booking and management service with Niger healthcare
- * compliance, cultural calendar integration, and SlotSnapshot caching
- * for atomic appointment reservation workflows.
+ * Initializes the appointment booking service with database connections,
+ * Redis caching, and REST API endpoints for Niger healthcare compliance.
  * 
- * @fileoverview Appointment domain microservice main entry point
+ * @fileoverview Appointment domain service main entry point
  * @version 1.0.0
- * @since 2025-08-23
+ * @since 2025-08-31
+ * @compliance Niger healthcare service initialization and lifecycle
  */
 
-import express from 'express';
-import cors from 'cors';
-// import { AppointmentController } from './controllers/appointment.controller';
+import { createApp } from './app';
+import { initializeServices, stopServices } from './services/service-container';
 
-// Simplified appointment controller for Phase 2
-class SimpleAppointmentController {
-  async bookAppointment(req: any, res: any) {
+/**
+ * Main application startup function.
+ */
+async function main(): Promise<void> {
     try {
-      const { patientId, providerId, preferredDate, serviceType = 'consultation' } = req.body;
-      
-      if (!patientId || !providerId || !preferredDate) {
-        return res.status(400).json({
-          success: false,
-          error: 'Missing required fields: patientId, providerId, preferredDate'
+        console.log('🏥 Starting SahaCare Appointment Domain Service...');
+        console.log('📍 Niger Healthcare Appointment Booking System');
+        console.log('🌍 Timezone: Africa/Niamey');
+        console.log('🗣️  Languages: Hausa, French');
+        console.log('');
+
+        // Initialize all services with dependency injection
+        const serviceContainer = await initializeServices();
+        
+        // Create and configure Express application
+        const app = createApp(serviceContainer);
+        
+        // Get port configuration
+        const port = process.env.APPOINTMENT_DOMAIN_PORT || 3003;
+        
+        // Start HTTP server
+        const server = app.listen(port, () => {
+            console.log('');
+            console.log('✅ SahaCare Appointment Domain Service started successfully');
+            console.log(`🌐 Server running on port ${port}`);
+            console.log(`📊 Service state: ${serviceContainer.getState()}`);
+            console.log('');
+            console.log('Available endpoints:');
+            console.log('  📋 Health: GET /health');
+            console.log('  🏥 Deep Health: GET /health/detailed');
+            console.log('  👥 Patients: /api/patients/*');
+            console.log('  📅 Appointments: /api/appointments/*');
+            console.log('  ⚡ Availability: GET /api/appointments/availability');
+            console.log('  📊 Metrics: GET /api/appointments/performance-metrics');
+            console.log('');
+            console.log('🚀 Ready to accept requests for Niger healthcare appointment booking!');
         });
-      }
 
-      const appointmentId = `APT_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      
-      res.json({
-        success: true,
-        data: {
-          appointmentId,
-          patientId,
-          providerId,
-          serviceType,
-          scheduledDateTime: new Date(preferredDate),
-          status: 'scheduled',
-          estimatedCost: 5000, // XOF
-          paymentRequired: true,
-          nextSteps: [
-            'Payment pre-authorization via mobile money',
-            'SMS confirmation will be sent',
-            'Appointment reminder 24 hours before'
-          ]
-        }
-      });
+        // Graceful shutdown handlers
+        const gracefulShutdown = async (signal: string) => {
+            console.log(`\n📤 Received ${signal}, starting graceful shutdown...`);
+            
+            // Stop accepting new connections
+            server.close(async (error) => {
+                if (error) {
+                    console.error('❌ Error closing HTTP server:', error);
+                }
+                
+                try {
+                    // Stop all services
+                    await stopServices();
+                    console.log('✅ SahaCare Appointment Domain Service shut down gracefully');
+                    process.exit(0);
+                } catch (shutdownError) {
+                    console.error('❌ Error during service shutdown:', shutdownError);
+                    process.exit(1);
+                }
+            });
+            
+            // Force shutdown after 10 seconds
+            setTimeout(() => {
+                console.error('❌ Forced shutdown due to timeout');
+                process.exit(1);
+            }, 10000);
+        };
+
+        // Register shutdown handlers
+        process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+        process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+        
+        // Handle uncaught exceptions
+        process.on('uncaughtException', (error) => {
+            console.error('💥 Uncaught Exception:', error);
+            gracefulShutdown('uncaughtException');
+        });
+        
+        // Handle unhandled promise rejections
+        process.on('unhandledRejection', (reason, promise) => {
+            console.error('💥 Unhandled Rejection at:', promise, 'reason:', reason);
+            gracefulShutdown('unhandledRejection');
+        });
+
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: 'Internal server error during appointment booking'
-      });
+        console.error('💥 Failed to start SahaCare Appointment Domain Service:', error);
+        process.exit(1);
     }
-  }
-
-  async getAppointment(req: any, res: any) {
-    const { appointmentId } = req.params;
-    res.json({
-      success: true,
-      data: {
-        appointmentId,
-        status: 'scheduled',
-        scheduledDateTime: new Date(),
-        serviceType: 'consultation'
-      }
-    });
-  }
-
-  async getAvailableSlots(req: any, res: any) {
-    const { providerId, date } = req.query;
-    
-    const mockSlots = [
-      { time: '09:00', available: true },
-      { time: '09:30', available: true },
-      { time: '10:00', available: false },
-      { time: '10:30', available: true },
-      { time: '11:00', available: true }
-    ];
-
-    res.json({
-      success: true,
-      data: {
-        providerId,
-        date,
-        availableSlots: mockSlots,
-        timezone: 'Africa/Niamey'
-      }
-    });
-  }
-
-  async cancelAppointment(req: any, res: any) {
-    const { appointmentId } = req.params;
-    res.json({
-      success: true,
-      data: {
-        appointmentId,
-        status: 'cancelled',
-        message: 'Appointment cancelled successfully'
-      }
-    });
-  }
 }
 
-const app = express();
-const PORT = process.env.PORT || 3003;
-
-// Middleware
-app.use(express.json());
-app.use(cors());
-
-// Initialize controllers
-const appointmentController = new SimpleAppointmentController();
-
-/**
- * Health check endpoint for service monitoring
- */
-app.get('/health', (_req, res) => {
-  res.json({
-    service: 'appointment-domain',
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    version: '1.0.0'
-  });
-});
-
-/**
- * Root endpoint with service information
- */
-app.get('/', (_req, res) => {
-  res.json({
-    service: 'SahaCare Appointment Domain',
-    description: 'Appointment booking service for Niger healthcare system',
-    version: '1.0.0',
-    endpoints: [
-      'GET /health - Health check',
-      'POST /api/appointments - Book appointment',
-      'GET /api/appointments/:id - Get appointment details',
-      'DELETE /api/appointments/:id - Cancel appointment',
-      'GET /api/slots - Get available appointment slots'
-    ]
-  });
-});
-
-// Appointment API routes
-app.post('/api/appointments', appointmentController.bookAppointment.bind(appointmentController));
-app.get('/api/appointments/:appointmentId', appointmentController.getAppointment.bind(appointmentController));
-app.delete('/api/appointments/:appointmentId', appointmentController.cancelAppointment.bind(appointmentController));
-app.get('/api/slots', appointmentController.getAvailableSlots.bind(appointmentController));
-
-app.listen(PORT, () => {
-  console.log(`Appointment Domain Service running on port ${PORT}`);
-});
-
-export default app;
+// Start the application
+if (require.main === module) {
+    main();
+}

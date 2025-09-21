@@ -69,7 +69,7 @@ export interface HealthcareQueryResult<T = any> {
 export class HealthcareQueryBuilder {
   private client: PoolClient;
   private auditLogging: boolean;
-  // private encryptionKey: string; // TODO: Implement encryption
+  // private encryptionKey: string;
 
   /**
    * Creates healthcare query builder instance.
@@ -86,7 +86,7 @@ export class HealthcareQueryBuilder {
   ) {
     this.client = client;
     this.auditLogging = options.auditLogging ?? true;
-    this.encryptionKey = options.encryptionKey ?? process.env.ENCRYPTION_KEY ?? 'default-dev-key';
+    // this.encryptionKey = options.encryptionKey ?? process.env.ENCRYPTION_KEY ?? 'default-dev-key';
   }
 
   /**

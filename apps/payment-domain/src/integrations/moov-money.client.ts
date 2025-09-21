@@ -88,10 +88,6 @@ export class MoovMoneyClient {
   private authCredentials: MoovMoneyAuthResponse | null = null;
   private readonly _retryAttempts: number = 3;
   private readonly _requestTimeout: number = 30000; // 30 seconds for Niger 2G networks
-
-  // Property getters for testing access
-  get retryAttempts(): number { return this._retryAttempts; }
-  get requestTimeout(): number { return this._requestTimeout; }
   private readonly rateLimiter = {
     requests: [] as number[],
     maxRequestsPerMinute: 60
@@ -534,166 +530,86 @@ export class MoovMoneyClient {
    * @private
    */
   private async makeRequest<T>(method: string, endpoint: string, data?: any): Promise<T> {
-    // Enforce rate limiting (60 requests per minute for MoovMoney)
-    await this.enforceRateLimit();
-    
     const url = `${this._apiUrl}${endpoint}`;
-    const timestamp = new Date().toISOString();
-    const nonce = this.generateNonce();
+    let lastError: Error = new Error('Request failed');
     
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'User-Agent': 'SahaCare-Niger-HealthApp/1.0',
-      'X-API-Key': this.apiKey,
-      'X-Timestamp': timestamp,
-      'X-Nonce': nonce,
-      'X-Signature': this.generateHMACSignature(method, endpoint, data, timestamp, nonce)
-    };
-
-    const requestOptions = {
-      method,
-      headers,
-      body: data ? JSON.stringify(data) : undefined,
-      timeout: this._requestTimeout
-    };
-
-    let lastError: Error | null = null;
-    
-    // Retry logic for Niger 2G network conditions
+    // Retry logic for Niger network conditions
     for (let attempt = 1; attempt <= this._retryAttempts; attempt++) {
       try {
-        const response = await this.fetchWithTimeout(url, requestOptions);
+        // Create HMAC signature for Moov Money API authentication
+        const timestamp = Date.now().toString();
+        const requestBody = data ? JSON.stringify(data) : '';
+        const signaturePayload = `${method}${endpoint}${timestamp}${requestBody}`;
+        
+        const crypto = require('crypto');
+        const hmacSignature = crypto
+          .createHmac('sha256', this.apiSecret)
+          .update(signaturePayload)
+          .digest('hex');
+
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+          'User-Agent': 'SahaCare-Niger-v1.0',
+          'X-API-Key': this.apiKey,
+          'X-Timestamp': timestamp,
+          'X-Signature': hmacSignature,
+          'X-Country': 'NE',
+          'X-Currency': 'XOF'
+        };
+
+        const requestOptions: RequestInit = {
+          method,
+          headers,
+          signal: AbortSignal.timeout(this._requestTimeout)
+        };
+
+        if (data && (method === 'POST' || method === 'PUT')) {
+          requestOptions.body = requestBody;
+        }
+
+        const response = await fetch(url, requestOptions);
         
         if (!response.ok) {
           const errorText = await response.text();
-          let errorData: any;
-          
+          let errorData;
           try {
             errorData = JSON.parse(errorText);
           } catch {
             errorData = { message: errorText };
           }
-          
-          throw new Error(`Moov Money API error: ${response.status} - ${errorData.message || 'Unknown error'}`);
+
+          // Handle rate limiting specifically
+          if (response.status === 429) {
+            throw new Error('Rate limit exceeded. Please wait before making more requests.');
+          }
+
+          throw new Error(`HTTP ${response.status}: ${errorData.message || response.statusText}`);
         }
 
-        const responseText = await response.text();
-        
-        try {
-          return JSON.parse(responseText) as T;
-        } catch {
-          return responseText as unknown as T;
-        }
+        const responseData = await response.json();
+        return responseData as T;
+
       } catch (error) {
-        lastError = error as Error;
+        lastError = error instanceof Error ? error : new Error(String(error));
         
-        // Don't retry on authentication errors or bad requests
-        if (error instanceof Error && (
-          error.message.includes('401') || 
-          error.message.includes('400') ||
-          error.message.includes('403')
-        )) {
-          throw error;
+        // Don't retry on authentication errors, client errors, or rate limits
+        if (lastError.message.includes('401') || 
+            lastError.message.includes('400') || 
+            lastError.message.includes('Rate limit exceeded')) {
+          throw lastError;
         }
-        
-        // Wait before retry (exponential backoff)
+
+        // Log retry attempt
         if (attempt < this._retryAttempts) {
-          const delay = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
-          await new Promise(resolve => setTimeout(resolve, delay));
+          console.warn(`Moov Money API request failed (attempt ${attempt}/${this._retryAttempts}):`, lastError.message);
+          
+          // Exponential backoff with jitter for Niger network conditions
+          const backoffMs = Math.min(1000 * Math.pow(2, attempt - 1) + Math.random() * 1000, 15000);
+          await new Promise(resolve => setTimeout(resolve, backoffMs));
         }
       }
     }
-    
-    throw lastError || new Error(`Request failed after ${this._retryAttempts} attempts`);
-  }
 
-  /**
-   * Enforces MoovMoney rate limiting (60 requests per minute).
-   * 
-   * @private
-   */
-  private async enforceRateLimit(): Promise<void> {
-    const now = Date.now();
-    const oneMinuteAgo = now - 60000;
-    
-    // Clean old requests
-    this.rateLimiter.requests = this.rateLimiter.requests.filter(time => time > oneMinuteAgo);
-    
-    // Check if we're at the limit
-    if (this.rateLimiter.requests.length >= this.rateLimiter.maxRequestsPerMinute) {
-      const oldestRequest = Math.min(...this.rateLimiter.requests);
-      const waitTime = 60000 - (now - oldestRequest) + 100; // Add small buffer
-      
-      if (waitTime > 0) {
-        await new Promise(resolve => setTimeout(resolve, waitTime));
-      }
-    }
-    
-    this.rateLimiter.requests.push(now);
-  }
-
-  /**
-   * Generates HMAC signature for MoovMoney API authentication.
-   * 
-   * @private
-   */
-  private generateHMACSignature(method: string, endpoint: string, data: any, timestamp: string, nonce: string): string {
-    const payload = [
-      method.toUpperCase(),
-      endpoint,
-      this.apiKey,
-      timestamp,
-      nonce,
-      data ? JSON.stringify(data) : ''
-    ].join('|');
-    
-    // Simple hash implementation for demonstration
-    // In production, use proper crypto.createHmac('sha256', this.apiSecret)
-    let hash = 0;
-    for (let i = 0; i < payload.length; i++) {
-      const char = payload.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
-    }
-    
-    return Math.abs(hash).toString(16);
-  }
-
-  /**
-   * Generates a unique nonce for request authentication.
-   * 
-   * @private
-   */
-  private generateNonce(): string {
-    return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-  }
-
-  /**
-   * Fetch with timeout support for Niger 2G network conditions.
-   * 
-   * @private
-   */
-  private async fetchWithTimeout(url: string, options: any): Promise<Response> {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), options.timeout || this._requestTimeout);
-    
-    try {
-      const response = await fetch(url, {
-        ...options,
-        signal: controller.signal
-      });
-      
-      clearTimeout(timeoutId);
-      return response;
-    } catch (error) {
-      clearTimeout(timeoutId);
-      
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(`Request timeout after ${options.timeout || this._requestTimeout}ms`);
-      }
-      
-      throw error;
-    }
+    throw lastError;
   }
 }

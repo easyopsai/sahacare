@@ -307,6 +307,55 @@ export interface PaymentWebhookNotification {
 }
 
 /**
+ * Payment transaction entity for database persistence.
+ * 
+ * Core payment transaction record supporting pre-authorization holds,
+ * Niger Central Bank compliance, and healthcare audit trails.
+ * 
+ * @interface PaymentTransaction
+ */
+export interface PaymentTransaction {
+  /** Unique transaction identifier (UUID) */
+  id: string;
+  
+  /** Associated appointment reference */
+  appointmentId: string;
+  
+  /** Patient identifier for healthcare compliance */
+  patientId: string;
+  
+  /** Mobile money provider used for transaction */
+  provider: 'airtel' | 'moov';
+  
+  /** Transaction amount in XOF cents */
+  amount: number;
+  
+  /** Transaction type for processing workflow */
+  type: 'pre_auth' | 'capture' | 'refund';
+  
+  /** Current transaction status */
+  status: 'pending' | 'success' | 'failed' | 'expired' | 'refunded';
+  
+  /** Provider-specific transaction reference */
+  providerTransactionId: string | null;
+  
+  /** Raw API response from provider for debugging */
+  providerResponse: Record<string, any>;
+  
+  /** Pre-authorization expiration timestamp (48 hours) */
+  expiresAt: Date | null;
+  
+  /** Transaction processing completion timestamp */
+  processedAt: Date | null;
+  
+  /** Transaction creation timestamp */
+  createdAt: Date;
+  
+  /** Last update timestamp */
+  updatedAt: Date;
+}
+
+/**
  * Payment dispute resolution tracking.
  * 
  * Manages payment disputes specific to healthcare appointments
@@ -364,14 +413,324 @@ export interface PaymentDispute {
   healthcareContext: {
     /** Associated appointment ID */
     appointmentId: string;
-    
+
     /** Clinic involved in dispute */
     clinicId: string;
-    
+
     /** Service provided status */
     serviceProvided: boolean;
-    
+
     /** Medical service completion status */
     serviceCompletionStatus: string;
+  };
+}
+
+/**
+ * Payment verification request for mobile money transaction status.
+ *
+ * Enables real-time verification of payment status with mobile money providers
+ * for immediate payment confirmation and receipt generation.
+ *
+ * @interface PaymentVerificationRequest
+ */
+export interface PaymentVerificationRequest {
+  /** Original transaction ID to verify */
+  transactionId: string;
+
+  /** Mobile money provider to query */
+  provider: PaymentProvider;
+
+  /** Provider-specific transaction reference */
+  providerTransactionId: string;
+
+  /** Maximum verification attempts (default: 3) */
+  maxAttempts?: number;
+
+  /** Verification timeout in milliseconds (default: 10000) */
+  timeoutMs?: number;
+
+  /** Verification request metadata */
+  metadata: {
+    /** Patient ID for healthcare compliance */
+    patientId: string;
+
+    /** Appointment ID for payment-appointment linking */
+    appointmentId: string;
+
+    /** Verification initiated by (system, clinic-staff, patient) */
+    initiatedBy: 'system' | 'clinic-staff' | 'patient';
+
+    /** Verification request timestamp */
+    requestedAt: Date;
+  };
+}
+
+/**
+ * Payment verification response with detailed status information.
+ *
+ * Provides comprehensive payment status verification results from mobile money
+ * providers with error handling for Niger network conditions.
+ *
+ * @interface PaymentVerificationResponse
+ */
+export interface PaymentVerificationResponse {
+  /** Original transaction ID verified */
+  transactionId: string;
+
+  /** Mobile money provider response */
+  provider: PaymentProvider;
+
+  /** Current verified payment status */
+  status: PaymentStatus;
+
+  /** Provider verification details */
+  verification: {
+    /** Provider confirmation of transaction existence */
+    transactionExists: boolean;
+
+    /** Provider transaction status */
+    providerStatus: string;
+
+    /** Provider confirmation code (if completed) */
+    confirmationCode?: string;
+
+    /** Transaction completion timestamp from provider */
+    completedAt?: Date;
+
+    /** Amount verified by provider */
+    verifiedAmount?: PaymentAmount;
+  };
+
+  /** Verification metadata */
+  metadata: {
+    /** Verification attempt number */
+    attemptNumber: number;
+
+    /** Verification duration in milliseconds */
+    verificationDuration: number;
+
+    /** Provider API response time */
+    providerResponseTime: number;
+
+    /** Verification timestamp */
+    verifiedAt: Date;
+  };
+
+  /** Error information if verification failed */
+  error?: {
+    /** Verification error type */
+    type: 'network-error' | 'provider-error' | 'timeout-error' | 'not-found';
+
+    /** Error code from provider */
+    providerErrorCode?: string;
+
+    /** Error message */
+    message: string;
+
+    /** Whether verification is retryable */
+    retryable: boolean;
+  };
+}
+
+/**
+ * Digital payment receipt with QR code verification.
+ *
+ * Generates standardized payment receipts for Niger healthcare transactions
+ * with QR code verification and bilingual support.
+ *
+ * @interface PaymentReceipt
+ */
+export interface PaymentReceipt {
+  /** Unique receipt identifier */
+  receiptId: string;
+
+  /** Receipt number for patient reference */
+  receiptNumber: string;
+
+  /** Original payment transaction ID */
+  transactionId: string;
+
+  /** Mobile money provider */
+  provider: PaymentProvider;
+
+  /** Payment details */
+  payment: {
+    /** Payment amount details */
+    amount: PaymentAmount;
+
+    /** Provider confirmation code */
+    confirmationCode: string;
+
+    /** Payment completion timestamp */
+    completedAt: Date;
+
+    /** Provider transaction reference */
+    providerReference: string;
+  };
+
+  /** Patient information for receipt */
+  patient: {
+    /** Patient ID (partially masked for privacy) */
+    patientId: string;
+
+    /** Patient name */
+    name: string;
+
+    /** Patient phone number (partially masked) */
+    phoneNumber: string;
+
+    /** Preferred language for receipt */
+    language: 'hausa' | 'french';
+  };
+
+  /** Appointment details on receipt */
+  appointment: {
+    /** Appointment reference number */
+    appointmentReference: string;
+
+    /** Clinic name */
+    clinicName: string;
+
+    /** Service type */
+    serviceType: string;
+
+    /** Scheduled appointment date and time */
+    scheduledDateTime: Date;
+  };
+
+  /** Receipt verification */
+  verification: {
+    /** QR code for receipt verification */
+    qrCode: string;
+
+    /** QR code verification URL */
+    verificationUrl: string;
+
+    /** Receipt digital signature */
+    digitalSignature: string;
+
+    /** Receipt hash for integrity verification */
+    receiptHash: string;
+  };
+
+  /** Receipt compliance information */
+  compliance: {
+    /** Niger Central Bank transaction reference */
+    centralBankReference: string;
+
+    /** Healthcare payment category */
+    healthcareCategory: 'consultation' | 'treatment' | 'medication' | 'other';
+
+    /** Audit trail reference */
+    auditTrailReference: string;
+
+    /** Data retention period (7 years for healthcare) */
+    retentionPeriod: number;
+  };
+
+  /** Receipt generation metadata */
+  metadata: {
+    /** Receipt generation timestamp */
+    generatedAt: Date;
+
+    /** Receipt format version */
+    formatVersion: string;
+
+    /** System that generated receipt */
+    generatedBy: string;
+
+    /** Receipt delivery status */
+    deliveryStatus: 'pending' | 'sent' | 'delivered' | 'failed';
+  };
+}
+
+/**
+ * Receipt delivery configuration for SMS and digital channels.
+ *
+ * Manages receipt delivery through multiple channels with cultural calendar
+ * integration for optimal delivery timing in Niger.
+ *
+ * @interface ReceiptDeliveryConfig
+ */
+export interface ReceiptDeliveryConfig {
+  /** Receipt to deliver */
+  receipt: PaymentReceipt;
+
+  /** Delivery channels configuration */
+  channels: {
+    /** SMS delivery configuration */
+    sms: {
+      /** Enable SMS receipt delivery */
+      enabled: boolean;
+
+      /** Phone number for SMS delivery */
+      phoneNumber: string;
+
+      /** SMS message language */
+      language: 'hausa' | 'french';
+
+      /** Cultural timing preferences */
+      culturalTiming: {
+        /** Respect prayer times for delivery */
+        respectPrayerTimes: boolean;
+
+        /** Preferred delivery time window */
+        deliveryWindow: {
+          /** Start time (24-hour format) */
+          startTime: string;
+
+          /** End time (24-hour format) */
+          endTime: string;
+        };
+
+        /** Avoid Islamic holidays for delivery */
+        avoidIslamicHolidays: boolean;
+      };
+    };
+
+    /** Email delivery configuration */
+    email?: {
+      /** Enable email receipt delivery */
+      enabled: boolean;
+
+      /** Email address for delivery */
+      emailAddress: string;
+
+      /** Email format (html, pdf) */
+      format: 'html' | 'pdf';
+    };
+
+    /** USSD delivery for receipt access */
+    ussd?: {
+      /** Enable USSD receipt access */
+      enabled: boolean;
+
+      /** USSD session timeout for receipt display */
+      sessionTimeout: number;
+    };
+  };
+
+  /** Delivery retry configuration */
+  retry: {
+    /** Maximum delivery attempts */
+    maxAttempts: number;
+
+    /** Retry interval in minutes */
+    retryInterval: number;
+
+    /** Backoff multiplier for retries */
+    backoffMultiplier: number;
+  };
+
+  /** Delivery confirmation requirements */
+  confirmation: {
+    /** Require delivery confirmation */
+    requireConfirmation: boolean;
+
+    /** Confirmation timeout in hours */
+    confirmationTimeout: number;
+
+    /** Resend receipt if not confirmed */
+    resendIfNotConfirmed: boolean;
   };
 }
