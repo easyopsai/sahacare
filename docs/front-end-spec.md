@@ -1,55 +1,42 @@
 # SahaCare UI/UX Specification
 
+This document defines the user experience goals, information architecture, user flows, and visual design specifications for SahaCare's user interface. It serves as the foundation for visual design and frontend development, ensuring a cohesive and user-centered experience.
+
 ## Introduction
 
-This document defines the user experience goals, information architecture, user flows, and visual design specifications for SahaCare's user interface. It serves as the foundation for visual design and frontend development, ensuring a cohesive and user-centered experience optimized for Niger's 2G networks, cultural context, and healthcare requirements.
+This specification establishes a **"Respectful Healthcare Technology"** approach - creating digital systems that honor Niger's cultural traditions while delivering modern healthcare efficiency. Built through comprehensive user research with clinic staff and patients, this document addresses the unique challenge of introducing appointment booking to walk-in clinic cultures while respecting Islamic practices and multi-generational healthcare needs.
 
 ### Overall UX Goals & Principles
 
 #### Target User Personas
 
-**👩‍⚕️ Amina - Senior Clinic Receptionist (45, Niamey)**
-- **Tech Comfort:** Medium-Low (learned mobile money, wary of new systems)
-- **Language:** Hausa primary, French for formal/medical terms  
-- **Islamic Practice Impact:** Checks prayer times before scheduling afternoon appointments
-- **Family Dynamics:** Often deals with male family members booking for female patients
-- **Error Behavior:** When system errors occur, immediately reverts to paper and waits for "expert" help
-- **Network Response:** During outages, tells patients "come back after prayer time" rather than explaining technical issues
-- **Language Pattern:** Uses Hausa with patients, switches to French for official documentation
-- **Success Drivers:** Large buttons, visual confirmations, 10-second undo functionality
+**Primary Users:**
+- **Fatima - Pragmatic Clinic Coordinator**: Paper-based staff transitioning to digital, managing prayer-aware scheduling and dual-mode operations (appointments + walk-ins)
+- **Ibrahim - Tech-Savvy Young Patient**: Mobile money user comfortable with USSD, books for family members, respects cultural/religious timing
+- **Hajia Aisha - Resistant Elder**: Prefers walk-ins and face-to-face interaction, represents significant user segment that must be accommodated
 
-**👨‍⚕️ Ibrahim - Young Clinic Administrator (28, Maradi)**
-- **Tech Comfort:** High (smartphone user, comfortable with apps)
-- **Language:** French primary, Hausa conversational
-- **Cultural Navigation:** Comfortable with technology but defers to senior staff on cultural protocols
-- **Efficiency vs Respect:** Struggles with system speed vs patient dignity (doesn't rush elderly patients)
-- **Prayer Time Integration:** Plans data-heavy tasks around prayer schedules
-- **Network Adaptation:** Uses mobile hotspot as backup, but worries about data costs
-- **Success Drivers:** Fast workflows, batch operations, keyboard navigation
+**Detailed Personas:**
 
-**👵 Fatima - Rural Patient (52, Dosso Region)**
-- **Tech Experience:** Mobile money only, basic feature phone
-- **Language:** Hausa only (limited French)
-- **Family Involvement:** Adult son helps with initial USSD setup, then she uses independently
-- **Trust Patterns:** Will repeat transactions that worked before, hesitant to try new menu options
-- **Economic Anxiety:** Abandons booking if costs aren't clearly shown upfront
-- **Cultural Timing:** Avoids booking during farming season peaks, prefers mornings before household duties
-- **Success Drivers:** Voice prompts, simple linear flows, clear pricing
+**👩‍⚕️ Fatima - Pragmatic Clinic Coordinator (35, Niamey)**
+- **Current Reality:** Manages walk-in patients using paper/memory, no formal appointment system exists
+- **Pain Points:** Can't predict busy days, patients wait hours without information, no capacity planning
+- **Cultural Context:** Respects prayer times, manages mixed-gender patient considerations
+- **Technology Comfort:** Limited tech exposure, needs zero learning curve solutions
+- **Success Needs:** Simple daily view of scheduled + walk-in capacity, patient communication tools
 
-**👨 Moussa - Urban Patient (35, Niamey)**
-- **Tech Experience:** Smartphone user, multiple mobile money services
-- **Language:** Bilingual, French-preferred for medical terms
-- **Key Behaviors:** Expects efficiency, compares options, uses shortcuts
-- **Pain Points:** Slow systems, limited features, poor mobile optimization
-- **Success Drivers:** Quick booking, status updates, mobile-responsive design
+**👨 Ibrahim - Tech-Savvy Young Patient (28, Maradi)**
+- **Current Reality:** Shows up at clinic and asks "when will doctor be available?"
+- **Pain Points:** Wastes entire day at clinic, no way to plan around work/family
+- **Technology Comfort:** Uses *99# for mobile money, comfortable with USSD interfaces
+- **Cultural Role:** Often books appointments for elderly family members
+- **Success Needs:** Time slot selection, wait time estimates, family booking capability
 
-**👨‍👧 Abdoulaye - Adult Child Proxy (32, Niamey)**
-- **Role:** Books appointments for elderly parents, manages family medical coordination
-- **Tech Comfort:** High, but must explain everything to parents
-- **Language:** Bilingual, translates medical French terms to Hausa for parents
-- **Key Behavior:** Books multiple family members in sequence, needs appointment bundling
-- **Pain Points:** System doesn't recognize family relationships, can't transfer confirmations
-- **Success Drivers:** Family account linking, multi-patient booking, SMS forwarding to multiple numbers
+**👵 Hajia Aisha - Resistant Elder (65, Rural Niger)**
+- **Current Reality:** Walks into clinic when feeling sick, prefers spontaneous healthcare
+- **Technology Barriers:** "Technology ignorance," fears making mistakes with phones
+- **Cultural Preferences:** Trusts face-to-face conversation, prefers direct staff interaction
+- **Family Dynamics:** Adult children may attempt to book for her, but she prefers walk-ins
+- **Success Needs:** System must accommodate walk-ins, staff bridge digital-analog preferences
 
 #### Usability Goals
 
